@@ -202,6 +202,8 @@ class ChannelInfoRequest:
 
 _log = logging.getLogger(__name__)
 
+_REQUIRED_EVENTS = frozenset({"READY", "RESUMED"})
+
 
 async def logging_coroutine(coroutine: Coroutine[Any, Any, T], *, info: str) -> None:
     try:
@@ -248,6 +250,18 @@ class ConnectionState:
         self.max_messages: int | None = options.get("max_messages", 1000)
         if self.max_messages is not None and self.max_messages <= 0:
             self.max_messages = 1000
+
+        disabled_events = set()
+        for name in options.pop("disabled_events", ()):
+            if not isinstance(name, str):
+                raise TypeError("disabled_events must contain event name strings")
+            disabled_events.add(name.upper())
+        self.disabled_events: frozenset[str] = frozenset(disabled_events)
+        if invalid := self.disabled_events & _REQUIRED_EVENTS:
+            raise ValueError(
+                "disabled_events cannot include required events: "
+                + ", ".join(sorted(invalid))
+            )
 
         self.cache_provider = options.pop("cache_provider", None)
         if self.cache_provider is None:

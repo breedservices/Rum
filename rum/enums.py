@@ -104,6 +104,8 @@ __all__ = (
     "ApplicationEventWebhookStatus",
     "InviteTargetUsersJobStatusCode",
     "SharedClientThemeBaseType",
+    "DisplayNameFont",
+    "DisplayNameEffect",
 )
 
 
@@ -1280,6 +1282,50 @@ class SharedClientThemeBaseType(Enum):
     light = 2
     darker = 3
     midnight = 4
+
+
+class DisplayNameFont(Enum):
+    """Fonts available for display name styles."""
+
+    bangers = 1
+    bio_rhyme = 2
+    cherry_bomb = 3
+    chicle = 4
+    compagnon = 5
+    museo_moderno = 6
+    neo_castel = 7
+    pixelify = 8
+    ribes = 9
+    sinistre = 10
+    default = 11
+    zilla_slab = 12
+    playpen_sans = 13
+    orbitron = 14
+    new_rocker = 15
+    kalam = 16
+
+    # Aliases
+    cherry_bomb_one = 3
+    pixelify_sans = 8
+
+    def __int__(self):
+        return self.value
+
+
+class DisplayNameEffect(Enum):
+    """Effects available for display name styles."""
+
+    solid = 1
+    gradient = 2
+    neon = 3
+    toon = 4
+    pop = 5
+    glow = 6
+    prism = 7
+    gummy = 8
+
+    def __int__(self):
+        return self.value
 
 
 T = TypeVar("T")

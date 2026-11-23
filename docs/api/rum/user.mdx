@@ -109,7 +109,7 @@ Specifies if the user has MFA turned on and working.
 #### `edit()`
 
 ```python
-edit(*, username: str = ..., avatar: bytes = ..., banner: bytes = ...) -> ClientUser
+edit(*, username: str = ..., avatar: bytes = ..., banner: bytes = ..., display_name_font: DisplayNameFont | int | None = ..., display_name_effect: DisplayNameEffect | int | None = ..., display_name_colors: Sequence[Colour | int] | None = ...) -> ClientUser
 ```
 
 *(coroutine)*
@@ -125,6 +125,9 @@ Edits the current profile of the client.
 
 *Changed in 2.6 The `banner` keyword-only parameter was added.*
 
+> [!NOTE]
+> Display name styles can only be changed by accounts with an applicable premium plan. Bots should set a style per guild with `Member.edit` instead.
+
 #### Parameters
 
 username: `str`  
@@ -135,6 +138,21 @@ A `bytes-like object` representing the image to upload. Could be `None` to denot
 
 banner: `bytes`  
 A `bytes-like object` representing the image to upload. Could be `None` to denote no banner.
+
+display_name_font: `DisplayNameFont` | `int` | `None`  
+The global display name font. Pass `None` to reset to the default font.
+
+*Added in 2.9.*
+
+display_name_effect: `DisplayNameEffect` | `int` | `None`  
+The global display name effect. Pass `None` to reset to the default effect.
+
+*Added in 2.9.*
+
+display_name_colors: Sequence\[`Colour` | `int`\] | `None`  
+Up to two colours, encoded as integers, used by the display name effect. Pass `None` to reset to the default colours.
+
+*Added in 2.9.*
 
 #### Returns
 
@@ -147,7 +165,7 @@ HTTPException
 Editing your profile failed.
 
 InvalidArgument  
-Wrong image format passed for `avatar` or `banner`.
+Wrong image format passed for `avatar` or `banner`, or more than two display name colours.
 
 ### `User`
 

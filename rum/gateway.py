@@ -369,6 +369,7 @@ class DiscordWebSocket:
 
         # an empty dispatcher to prevent crashes
         self._dispatch: Callable[..., Any] = lambda *args: None
+        self._disabled_events: frozenset[str] = frozenset()
         # generic event listeners
         self._dispatch_listeners: list[EventListener] = []
         # the keep alive
@@ -422,6 +423,7 @@ class DiscordWebSocket:
         ws.token = client.http.token
         ws._connection = client._connection
         ws._discord_parsers = client._connection.parsers
+        ws._disabled_events = client._connection.disabled_events
         ws._dispatch = client.dispatch
         ws.gateway = gateway
         ws.call_hooks = client._connection.call_hooks
@@ -613,12 +615,13 @@ class DiscordWebSocket:
                 ", ".join(trace),
             )
 
-        try:
-            func = self._discord_parsers[event]
-        except KeyError:
-            _log.debug("Unknown event %s.", event)
-        else:
-            func(data)
+        if event not in self._disabled_events:
+            try:
+                func = self._discord_parsers[event]
+            except KeyError:
+                _log.debug("Unknown event %s.", event)
+            else:
+                func(data)
 
         # remove the dispatched listeners
         removed = []

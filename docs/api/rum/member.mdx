@@ -142,7 +142,7 @@ Kicks this member. Equivalent to `Guild.kick`.
 #### `edit()`
 
 ```python
-edit(*, nick: str | None = ..., mute: bool = ..., deafen: bool = ..., suppress: bool = ..., roles: list[rum.abc.Snowflake] = ..., voice_channel: VocalGuildChannel | None = ..., reason: str | None = None, communication_disabled_until: datetime.datetime | None = ..., bypass_verification: bool | None = ..., banner: bytes | None = ..., avatar: bytes | None = ..., bio: str | None = ...) -> Member | None
+edit(*, nick: str | None = ..., mute: bool = ..., deafen: bool = ..., suppress: bool = ..., roles: list[rum.abc.Snowflake] = ..., voice_channel: VocalGuildChannel | None = ..., reason: str | None = None, communication_disabled_until: datetime.datetime | None = ..., bypass_verification: bool | None = ..., banner: bytes | None = ..., avatar: bytes | None = ..., bio: str | None = ..., display_name_font: DisplayNameFont | int | None = ..., display_name_effect: DisplayNameEffect | int | None = ..., display_name_colors: Sequence[Colour | int] | None = ...) -> Member | None
 ```
 
 *(coroutine)*
@@ -209,6 +209,9 @@ Depending on the parameter passed, this requires different permissions listed be
 > - `avatar`
 > - `banner`
 > - `bio`
+> - `display_name_font`
+> - `display_name_effect`
+> - `display_name_colors`
 
 All parameters are optional.
 
@@ -272,6 +275,27 @@ This is only available when editing the bot's own member (i.e. `Guild.me`).
 
 *Added in 2.7.*
 
+display_name_font: `DisplayNameFont` | `int` | `None`  
+The font to use for the bot's display name in this guild. Pass `None` to reset to the default font.
+
+This is only available when editing the bot's own member (i.e. `Guild.me`).
+
+*Added in 2.9.*
+
+display_name_effect: `DisplayNameEffect` | `int` | `None`  
+The visual effect to apply to the bot's display name in this guild. Pass `None` to reset to the default effect.
+
+This is only available when editing the bot's own member (i.e. `Guild.me`).
+
+*Added in 2.9.*
+
+display_name_colors: Sequence\[`Colour` | `int`\] | `None`  
+Up to two colours, encoded as integers, used by the display name effect. Pass `None` to reset to the default colours.
+
+This is only available when editing the bot's own member (i.e. `Guild.me`).
+
+*Added in 2.9.*
+
 #### Returns
 
 `.Member` | `None`  
@@ -286,7 +310,7 @@ HTTPException
 The operation failed.
 
 InvalidArgument  
-You tried to edit the avatar, banner, or bio of a member that is not the bot.
+You tried to edit the avatar, banner, bio, or display name style of a member that is not the bot, or passed more than two display name colours.
 
 #### `timeout()`
 

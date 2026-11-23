@@ -30,6 +30,7 @@ import datetime
 import inspect
 import itertools
 import sys
+from collections.abc import Sequence
 from operator import attrgetter
 from typing import TYPE_CHECKING, Any, TypeVar
 
@@ -40,7 +41,7 @@ from .activity import ActivityTypes, create_activity
 from .asset import Asset
 from .collectibles import Collectibles
 from .colour import Colour
-from .enums import Status, try_enum
+from .enums import DisplayNameEffect, DisplayNameFont, Status, try_enum
 from .errors import InvalidArgument
 from .flags import MemberFlags
 from .object import Object
@@ -917,6 +918,9 @@ class Member(rum.abc.Messageable, _UserTag):
         banner: bytes | None = MISSING,
         avatar: bytes | None = MISSING,
         bio: str | None = MISSING,
+        display_name_font: DisplayNameFont | int | None = MISSING,
+        display_name_effect: DisplayNameEffect | int | None = MISSING,
+        display_name_colors: Sequence[Colour | int] | None = MISSING,
     ) -> Member | None:
         """|coro|
 
@@ -959,6 +963,9 @@ class Member(rum.abc.Messageable, _UserTag):
             - ``avatar``
             - ``banner``
             - ``bio``
+            - ``display_name_font``
+            - ``display_name_effect``
+            - ``display_name_colors``
 
         All parameters are optional.
 
@@ -1017,6 +1024,27 @@ class Member(rum.abc.Messageable, _UserTag):
             This is only available when editing the bot's own member (i.e. :attr:`Guild.me`).
 
             .. versionadded:: 2.7
+        display_name_font: :class:`DisplayNameFont` | :class:`int` | :obj:`None`
+            The font to use for the bot's display name in this guild.
+            Pass ``None`` to reset to the default font.
+
+            This is only available when editing the bot's own member (i.e. :attr:`Guild.me`).
+
+            .. versionadded:: 2.9
+        display_name_effect: :class:`DisplayNameEffect` | :class:`int` | :obj:`None`
+            The visual effect to apply to the bot's display name in this guild.
+            Pass ``None`` to reset to the default effect.
+
+            This is only available when editing the bot's own member (i.e. :attr:`Guild.me`).
+
+            .. versionadded:: 2.9
+        display_name_colors: Sequence[:class:`Colour` | :class:`int`] | :obj:`None`
+            Up to two colours, encoded as integers, used by the display name effect.
+            Pass ``None`` to reset to the default colours.
+
+            This is only available when editing the bot's own member (i.e. :attr:`Guild.me`).
+
+            .. versionadded:: 2.9
 
         Returns
         -------
@@ -1031,7 +1059,8 @@ class Member(rum.abc.Messageable, _UserTag):
         HTTPException
             The operation failed.
         InvalidArgument
-            You tried to edit the avatar, banner, or bio of a member that is not the bot.
+            You tried to edit the avatar, banner, bio, or display name style of a member that is not the bot,
+            or passed more than two display name colours.
         """
         http = self._state.http
         guild_id = self.guild.id
@@ -1105,10 +1134,35 @@ class Member(rum.abc.Messageable, _UserTag):
         if bio is not MISSING:
             bot_payload["bio"] = bio or ""
 
+        if display_name_font is not MISSING:
+            bot_payload["display_name_font_id"] = (
+                None if display_name_font is None else int(display_name_font)
+            )
+
+        if display_name_effect is not MISSING:
+            bot_payload["display_name_effect_id"] = (
+                None if display_name_effect is None else int(display_name_effect)
+            )
+
+        if display_name_colors is not MISSING:
+            if display_name_colors is None:
+                bot_payload["display_name_colors"] = None
+            else:
+                colors = [int(colour) for colour in display_name_colors]
+                if len(colors) > 2:
+                    raise InvalidArgument(
+                        "display_name_colors accepts at most two colours."
+                    )
+                bot_payload["display_name_colors"] = colors
+
         if bot_payload and not me:
             raise InvalidArgument(
-                "Can only edit avatar, banner, or bio for the bot's member."
+                "Can only edit avatar, banner, bio, or display name style for the bot's member."
             )
+
+        if me and payload and bot_payload:
+            bot_payload.update(payload)
+            payload = {}
 
         if payload:
             data = await http.edit_member(guild_id, self.id, reason=reason, **payload)

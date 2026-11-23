@@ -170,6 +170,13 @@ class Client:
         If not given, defaults to a regularly constructed :class:`Intents` class.
 
         .. versionadded:: 1.5
+    disabled_events: Iterable[:class:`str`]
+        Gateway event names to drop before parsing, e.g. ``{"TYPING_START", "MESSAGE_CREATE"}``.
+        Names are case-insensitive. Dropped events do not update caches or dispatch
+        any corresponding events, including ``raw_*`` ones. ``READY`` and ``RESUMED``
+        cannot be disabled. Low-level socket events are unaffected.
+
+        .. versionadded:: 2.9
     capabilities: :class:`GatewayCapabilities`
         Gateway capabilities to include with the IDENTIFY payload. Defaults to
         :meth:`GatewayCapabilities.none`. These are mostly undocumented and may not

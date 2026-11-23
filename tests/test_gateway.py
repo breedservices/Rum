@@ -28,6 +28,7 @@ Tests for the gateway transport: the websocket and the zstd compression.
 
 import asyncio
 import json
+from types import SimpleNamespace
 
 import h11
 import pytest
@@ -39,6 +40,7 @@ from wsproto.utilities import generate_accept_token
 from rum import AutoShardedClient, Intents
 from rum.gateway import DiscordWebSocket, _WebSocketAdapter, _ZstdStream
 from rum.http import HTTPClient
+from rum.state import ConnectionState
 
 try:  # Python 3.14 and later
     from compression import zstd
@@ -207,3 +209,82 @@ async def test_shards_identify_in_buckets(monkeypatch):
     assert launched[0][1] is True
     assert all(initial is False for _, initial in launched[1:])
     assert sleeps == [5.0, 5.0]
+
+
+def make_state(**options):
+    return ConnectionState(
+        dispatch=lambda *args, **kwargs: None,
+        handlers={},
+        hooks={},
+        http=None,
+        loop=None,
+        intents=Intents.default(),
+        **options,
+    )
+
+
+def test_disabled_events_are_normalized():
+    state = make_state(disabled_events=["typing_start", "MESSAGE_CREATE"])
+    assert state.disabled_events == frozenset({"TYPING_START", "MESSAGE_CREATE"})
+
+
+def test_disabled_events_reject_required_events():
+    with pytest.raises(ValueError, match="READY"):
+        make_state(disabled_events=["ready"])
+
+
+def test_disabled_events_reject_non_strings():
+    with pytest.raises(TypeError, match="event name strings"):
+        make_state(disabled_events=[1])
+
+
+@pytest.mark.asyncio
+async def test_gateway_skips_parsers_for_disabled_events():
+    gateway = DiscordWebSocket(object(), loop=asyncio.get_running_loop())
+    gateway.shard_id = 0
+    gateway._disabled_events = frozenset({"TYPING_START"})
+    calls = []
+    gateway._discord_parsers = {
+        "TYPING_START": lambda data: calls.append(("typing", data)),
+        "MESSAGE_CREATE": lambda data: calls.append(("message", data)),
+    }
+
+    await gateway.received_message(
+        json.dumps({"op": 0, "t": "TYPING_START", "s": 1, "d": {"x": 1}})
+    )
+    await gateway.received_message(
+        json.dumps({"op": 0, "t": "MESSAGE_CREATE", "s": 2, "d": {"y": 2}})
+    )
+
+    assert calls == [("message", {"y": 2})]
+
+
+@pytest.mark.asyncio
+async def test_from_client_wires_disabled_events(monkeypatch):
+    state = make_state(disabled_events=["typing_start"])
+
+    class FakeHTTP:
+        token = "token"
+
+        async def get_gateway(self):
+            return "wss://example.invalid"
+
+        async def ws_connect(self, gateway):
+            return object()
+
+    client = SimpleNamespace(
+        http=FakeHTTP(),
+        loop=asyncio.get_running_loop(),
+        _connection=state,
+        dispatch=lambda *args: None,
+        _enable_debug_events=False,
+    )
+
+    async def noop(self, *args, **kwargs):
+        return None
+
+    monkeypatch.setattr(DiscordWebSocket, "poll_event", noop)
+    monkeypatch.setattr(DiscordWebSocket, "identify", noop)
+
+    ws = await DiscordWebSocket.from_client(client)
+    assert ws._disabled_events == frozenset({"TYPING_START"})

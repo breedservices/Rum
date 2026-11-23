@@ -26,6 +26,7 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, TypeVar
 
 import rum.abc
@@ -33,6 +34,8 @@ import rum.abc
 from .asset import Asset
 from .collectibles import Collectibles, Nameplate
 from .colour import Colour
+from .enums import DisplayNameEffect, DisplayNameFont
+from .errors import InvalidArgument
 from .flags import PublicUserFlags
 from .iterators import EntitlementIterator
 from .monetization import Entitlement
@@ -496,6 +499,9 @@ class ClientUser(BaseUser):
         username: str = MISSING,
         avatar: bytes = MISSING,
         banner: bytes = MISSING,
+        display_name_font: DisplayNameFont | int | None = MISSING,
+        display_name_effect: DisplayNameEffect | int | None = MISSING,
+        display_name_colors: Sequence[Colour | int] | None = MISSING,
     ) -> ClientUser:
         """|coro|
 
@@ -516,6 +522,11 @@ class ClientUser(BaseUser):
         .. versionchanged:: 2.6
             The ``banner`` keyword-only parameter was added.
 
+        .. note::
+
+            Display name styles can only be changed by accounts with an applicable premium plan.
+            Bots should set a style per guild with :meth:`Member.edit` instead.
+
         Parameters
         ----------
         username: :class:`str`
@@ -526,6 +537,19 @@ class ClientUser(BaseUser):
         banner: :class:`bytes`
             A :term:`py:bytes-like object` representing the image to upload.
             Could be ``None`` to denote no banner.
+        display_name_font: :class:`DisplayNameFont` | :class:`int` | :obj:`None`
+            The global display name font. Pass ``None`` to reset to the default font.
+
+            .. versionadded:: 2.9
+        display_name_effect: :class:`DisplayNameEffect` | :class:`int` | :obj:`None`
+            The global display name effect. Pass ``None`` to reset to the default effect.
+
+            .. versionadded:: 2.9
+        display_name_colors: Sequence[:class:`Colour` | :class:`int`] | :obj:`None`
+            Up to two colours, encoded as integers, used by the display name effect.
+            Pass ``None`` to reset to the default colours.
+
+            .. versionadded:: 2.9
 
         Returns
         -------
@@ -537,7 +561,7 @@ class ClientUser(BaseUser):
         HTTPException
             Editing your profile failed.
         InvalidArgument
-            Wrong image format passed for ``avatar`` or ``banner``.
+            Wrong image format passed for ``avatar`` or ``banner``, or more than two display name colours.
         """
         payload: dict[str, Any] = {}
         if username is not MISSING:
@@ -552,6 +576,27 @@ class ClientUser(BaseUser):
             payload["banner"] = None
         elif banner is not MISSING:
             payload["banner"] = _bytes_to_base64_data(banner)
+
+        if display_name_font is not MISSING:
+            payload["display_name_font_id"] = (
+                None if display_name_font is None else int(display_name_font)
+            )
+
+        if display_name_effect is not MISSING:
+            payload["display_name_effect_id"] = (
+                None if display_name_effect is None else int(display_name_effect)
+            )
+
+        if display_name_colors is not MISSING:
+            if display_name_colors is None:
+                payload["display_name_colors"] = None
+            else:
+                colors = [int(colour) for colour in display_name_colors]
+                if len(colors) > 2:
+                    raise InvalidArgument(
+                        "display_name_colors accepts at most two colours."
+                    )
+                payload["display_name_colors"] = colors
 
         data: UserPayload = await self._state.http.edit_profile(payload)
         return ClientUser(state=self._state, data=data)
