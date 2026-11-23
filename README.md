@@ -86,6 +86,25 @@ See the examples for working implementations:
 - [`examples/cache_rules.py`](./examples/cache_rules.py) — per-kind cache rules, so
   one guild's members can be cached while presences are not, with TTLs and size caps
 
+## Benchmarks
+
+![Animated comparison of Discord Python libraries](./docs/assets/library-benchmark.svg)
+
+The chart comes from `benchmark/benchmark.py`: an offline harness that feeds synthetic
+gateway payloads into each library's own connection state and points its real HTTP client
+at a local mock API. All six libraries run with every intent and member-cache flag
+enabled and with stock caches.
+
+To regenerate the data and the chart:
+
+```sh
+uv run python benchmark/benchmark.py --repeat 3 --out benchmark/results.json
+uv run python benchmark/render_svg.py
+```
+
+The workload, per-library notes and caveats are documented at the top of
+`benchmark/benchmark.py`.
+
 ## Music (Lavalink / NodeLink)
 
 `rum.ext.music` provides a low-RAM client for **Lavalink v4** and **NodeLink v3**

@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="800" viewBox="0 0 1240 800" role="img" aria-label="Benchmark comparison of six Discord Python libraries">
+<title>Discord library benchmarks</title>
+<desc>Animated comparison of import memory, cache RAM, peak RSS, fill CPU and HTTP requests per second for rum, pycord, disnake, discord.py, nextcord and shoal.</desc>
+<rect width="100%" height="100%" fill="#0d1117"/>
+<text x="30" y="46" fill="#e6edf3" font-size="28" font-weight="700" font-family="Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif">Discord libraries, measured</text>
+<text x="30" y="72" fill="#8b949e" font-size="14" font-family="Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif">20,000 guilds · 25 members, 25 presences, 5 roles, 6 channels each · 1,000 messages · all intents and cache flags · 3-run median</text>
+<rect x="30" y="86" width="0" height="3" rx="1.5" fill="#A371F7"><animate attributeName="width" from="0" to="1180" begin="0.1s" dur="1.4s" fill="freeze"/></rect>
+<g font-family="Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<rect x="30" y="112" width="380" height="290" rx="12" fill="#161b22" stroke="#30363d"/>
+<text x="46" y="140" fill="#e6edf3" font-size="17" font-weight="700">Base import RSS</text>
+<text x="46" y="160" fill="#8b949e" font-size="12">lower is better</text>
+<text x="46" y="200" fill="#A371F7" font-size="13" font-weight="600">rum</text>
+<rect x="126" y="188" width="0" height="14" rx="4" fill="#A371F7" opacity="0.85"><animate attributeName="width" from="0" to="124.4" begin="0.25s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="394" y="200" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">19.9 MiB<animate attributeName="opacity" from="0" to="1" begin="0.85s" dur="0.25s" fill="freeze"/></text>
+<text x="46" y="232" fill="#F0883E" font-size="13" font-weight="600">pycord</text>
+<rect x="126" y="220" width="0" height="14" rx="4" fill="#F0883E" opacity="0.85"><animate attributeName="width" from="0" to="176.0" begin="0.31s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="394" y="232" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">28.1 MiB<animate attributeName="opacity" from="0" to="1" begin="0.91s" dur="0.25s" fill="freeze"/></text>
+<text x="46" y="264" fill="#DB61A2" font-size="13" font-weight="600">disnake</text>
+<rect x="126" y="252" width="0" height="14" rx="4" fill="#DB61A2" opacity="0.85"><animate attributeName="width" from="0" to="155.2" begin="0.37s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="394" y="264" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">24.8 MiB<animate attributeName="opacity" from="0" to="1" begin="0.97s" dur="0.25s" fill="freeze"/></text>
+<text x="46" y="296" fill="#5865F2" font-size="13" font-weight="600">discord.py</text>
+<rect x="126" y="284" width="0" height="14" rx="4" fill="#5865F2" opacity="0.85"><animate attributeName="width" from="0" to="161.3" begin="0.43s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="394" y="296" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">25.8 MiB<animate attributeName="opacity" from="0" to="1" begin="1.03s" dur="0.25s" fill="freeze"/></text>
+<text x="46" y="328" fill="#3FB950" font-size="13" font-weight="600">nextcord</text>
+<rect x="126" y="316" width="0" height="14" rx="4" fill="#3FB950" opacity="0.85"><animate attributeName="width" from="0" to="151.0" begin="0.49s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="394" y="328" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">24.1 MiB<animate attributeName="opacity" from="0" to="1" begin="1.09s" dur="0.25s" fill="freeze"/></text>
+<text x="46" y="360" fill="#39C5CF" font-size="13" font-weight="600">shoal</text>
+<rect x="126" y="348" width="0" height="14" rx="4" fill="#39C5CF" opacity="0.85"><animate attributeName="width" from="0" to="2.0" begin="0.55s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="394" y="360" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">20 KiB<animate attributeName="opacity" from="0" to="1" begin="1.15s" dur="0.25s" fill="freeze"/></text>
+<rect x="122" y="344" width="10.0" height="22" rx="7" fill="none" stroke="#39C5CF" stroke-width="1.2" opacity="0"><animate attributeName="opacity" values="0;0.85;0" begin="1.6s" dur="2.6s" repeatCount="indefinite"/></rect>
+</g>
+<g font-family="Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<rect x="430" y="112" width="380" height="290" rx="12" fill="#161b22" stroke="#30363d"/>
+<text x="446" y="140" fill="#e6edf3" font-size="17" font-weight="700">After client setup</text>
+<text x="446" y="160" fill="#8b949e" font-size="12">lower is better</text>
+<text x="446" y="200" fill="#A371F7" font-size="13" font-weight="600">rum</text>
+<rect x="526" y="188" width="0" height="14" rx="4" fill="#A371F7" opacity="0.85"><animate attributeName="width" from="0" to="124.9" begin="0.35s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="794" y="200" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">20.0 MiB<animate attributeName="opacity" from="0" to="1" begin="0.95s" dur="0.25s" fill="freeze"/></text>
+<rect x="522" y="184" width="132.9" height="22" rx="7" fill="none" stroke="#A371F7" stroke-width="1.2" opacity="0"><animate attributeName="opacity" values="0;0.85;0" begin="1.6s" dur="2.6s" repeatCount="indefinite"/></rect>
+<text x="446" y="232" fill="#F0883E" font-size="13" font-weight="600">pycord</text>
+<rect x="526" y="220" width="0" height="14" rx="4" fill="#F0883E" opacity="0.85"><animate attributeName="width" from="0" to="176.0" begin="0.41s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="794" y="232" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">28.1 MiB<animate attributeName="opacity" from="0" to="1" begin="1.01s" dur="0.25s" fill="freeze"/></text>
+<text x="446" y="264" fill="#DB61A2" font-size="13" font-weight="600">disnake</text>
+<rect x="526" y="252" width="0" height="14" rx="4" fill="#DB61A2" opacity="0.85"><animate attributeName="width" from="0" to="155.3" begin="0.47s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="794" y="264" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">24.8 MiB<animate attributeName="opacity" from="0" to="1" begin="1.07s" dur="0.25s" fill="freeze"/></text>
+<text x="446" y="296" fill="#5865F2" font-size="13" font-weight="600">discord.py</text>
+<rect x="526" y="284" width="0" height="14" rx="4" fill="#5865F2" opacity="0.85"><animate attributeName="width" from="0" to="161.2" begin="0.53s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="794" y="296" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">25.8 MiB<animate attributeName="opacity" from="0" to="1" begin="1.13s" dur="0.25s" fill="freeze"/></text>
+<text x="446" y="328" fill="#3FB950" font-size="13" font-weight="600">nextcord</text>
+<rect x="526" y="316" width="0" height="14" rx="4" fill="#3FB950" opacity="0.85"><animate attributeName="width" from="0" to="150.9" begin="0.59s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="794" y="328" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">24.1 MiB<animate attributeName="opacity" from="0" to="1" begin="1.19s" dur="0.25s" fill="freeze"/></text>
+<text x="446" y="360" fill="#39C5CF" font-size="13" font-weight="600">shoal</text>
+<rect x="526" y="348" width="0" height="14" rx="4" fill="#39C5CF" opacity="0.85"><animate attributeName="width" from="0" to="165.0" begin="0.65s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="794" y="360" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">26.4 MiB<animate attributeName="opacity" from="0" to="1" begin="1.25s" dur="0.25s" fill="freeze"/></text>
+</g>
+<g font-family="Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<rect x="830" y="112" width="380" height="290" rx="12" fill="#161b22" stroke="#30363d"/>
+<text x="846" y="140" fill="#e6edf3" font-size="17" font-weight="700">Cache RAM (total)</text>
+<text x="846" y="160" fill="#8b949e" font-size="12">lower is better</text>
+<text x="846" y="200" fill="#A371F7" font-size="13" font-weight="600">rum</text>
+<rect x="926" y="188" width="0" height="14" rx="4" fill="#A371F7" opacity="0.85"><animate attributeName="width" from="0" to="65.7" begin="0.45s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="1194" y="200" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">443.6 MiB<animate attributeName="opacity" from="0" to="1" begin="1.05s" dur="0.25s" fill="freeze"/></text>
+<rect x="922" y="184" width="73.7" height="22" rx="7" fill="none" stroke="#A371F7" stroke-width="1.2" opacity="0"><animate attributeName="opacity" values="0;0.85;0" begin="1.6s" dur="2.6s" repeatCount="indefinite"/></rect>
+<text x="846" y="232" fill="#F0883E" font-size="13" font-weight="600">pycord</text>
+<rect x="926" y="220" width="0" height="14" rx="4" fill="#F0883E" opacity="0.85"><animate attributeName="width" from="0" to="89.9" begin="0.51s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="1194" y="232" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">606.8 MiB<animate attributeName="opacity" from="0" to="1" begin="1.11s" dur="0.25s" fill="freeze"/></text>
+<text x="846" y="264" fill="#DB61A2" font-size="13" font-weight="600">disnake</text>
+<rect x="926" y="252" width="0" height="14" rx="4" fill="#DB61A2" opacity="0.85"><animate attributeName="width" from="0" to="87.3" begin="0.57s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="1194" y="264" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">589.6 MiB<animate attributeName="opacity" from="0" to="1" begin="1.17s" dur="0.25s" fill="freeze"/></text>
+<text x="846" y="296" fill="#5865F2" font-size="13" font-weight="600">discord.py</text>
+<rect x="926" y="284" width="0" height="14" rx="4" fill="#5865F2" opacity="0.85"><animate attributeName="width" from="0" to="76.0" begin="0.63s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="1194" y="296" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">513.4 MiB<animate attributeName="opacity" from="0" to="1" begin="1.23s" dur="0.25s" fill="freeze"/></text>
+<text x="846" y="328" fill="#3FB950" font-size="13" font-weight="600">nextcord</text>
+<rect x="926" y="316" width="0" height="14" rx="4" fill="#3FB950" opacity="0.85"><animate attributeName="width" from="0" to="84.7" begin="0.69s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="1194" y="328" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">571.7 MiB<animate attributeName="opacity" from="0" to="1" begin="1.29s" dur="0.25s" fill="freeze"/></text>
+<text x="846" y="360" fill="#39C5CF" font-size="13" font-weight="600">shoal</text>
+<rect x="926" y="348" width="0" height="14" rx="4" fill="#39C5CF" opacity="0.85"><animate attributeName="width" from="0" to="176.0" begin="0.75s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="1194" y="360" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">1188.2 MiB<animate attributeName="opacity" from="0" to="1" begin="1.35s" dur="0.25s" fill="freeze"/></text>
+</g>
+<g font-family="Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<rect x="30" y="422" width="380" height="290" rx="12" fill="#161b22" stroke="#30363d"/>
+<text x="46" y="450" fill="#e6edf3" font-size="17" font-weight="700">Peak RSS</text>
+<text x="46" y="470" fill="#8b949e" font-size="12">lower is better</text>
+<text x="46" y="510" fill="#A371F7" font-size="13" font-weight="600">rum</text>
+<rect x="126" y="498" width="0" height="14" rx="4" fill="#A371F7" opacity="0.85"><animate attributeName="width" from="0" to="68.4" begin="0.55s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="394" y="510" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">472.8 MiB<animate attributeName="opacity" from="0" to="1" begin="1.15s" dur="0.25s" fill="freeze"/></text>
+<rect x="122" y="494" width="76.4" height="22" rx="7" fill="none" stroke="#A371F7" stroke-width="1.2" opacity="0"><animate attributeName="opacity" values="0;0.85;0" begin="1.6s" dur="2.6s" repeatCount="indefinite"/></rect>
+<text x="46" y="542" fill="#F0883E" font-size="13" font-weight="600">pycord</text>
+<rect x="126" y="530" width="0" height="14" rx="4" fill="#F0883E" opacity="0.85"><animate attributeName="width" from="0" to="92.0" begin="0.61s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="394" y="542" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">636.0 MiB<animate attributeName="opacity" from="0" to="1" begin="1.21s" dur="0.25s" fill="freeze"/></text>
+<text x="46" y="574" fill="#DB61A2" font-size="13" font-weight="600">disnake</text>
+<rect x="126" y="562" width="0" height="14" rx="4" fill="#DB61A2" opacity="0.85"><animate attributeName="width" from="0" to="89.5" begin="0.67s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="394" y="574" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">618.9 MiB<animate attributeName="opacity" from="0" to="1" begin="1.27s" dur="0.25s" fill="freeze"/></text>
+<text x="46" y="606" fill="#5865F2" font-size="13" font-weight="600">discord.py</text>
+<rect x="126" y="594" width="0" height="14" rx="4" fill="#5865F2" opacity="0.85"><animate attributeName="width" from="0" to="78.5" begin="0.73s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="394" y="606" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">542.6 MiB<animate attributeName="opacity" from="0" to="1" begin="1.33s" dur="0.25s" fill="freeze"/></text>
+<text x="46" y="638" fill="#3FB950" font-size="13" font-weight="600">nextcord</text>
+<rect x="126" y="626" width="0" height="14" rx="4" fill="#3FB950" opacity="0.85"><animate attributeName="width" from="0" to="86.9" begin="0.79s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="394" y="638" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">600.9 MiB<animate attributeName="opacity" from="0" to="1" begin="1.39s" dur="0.25s" fill="freeze"/></text>
+<text x="46" y="670" fill="#39C5CF" font-size="13" font-weight="600">shoal</text>
+<rect x="126" y="658" width="0" height="14" rx="4" fill="#39C5CF" opacity="0.85"><animate attributeName="width" from="0" to="176.0" begin="0.85s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="394" y="670" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">1217.3 MiB<animate attributeName="opacity" from="0" to="1" begin="1.45s" dur="0.25s" fill="freeze"/></text>
+</g>
+<g font-family="Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<rect x="430" y="422" width="380" height="290" rx="12" fill="#161b22" stroke="#30363d"/>
+<text x="446" y="450" fill="#e6edf3" font-size="17" font-weight="700">Fill CPU</text>
+<text x="446" y="470" fill="#8b949e" font-size="12">lower is better</text>
+<text x="446" y="510" fill="#A371F7" font-size="13" font-weight="600">rum</text>
+<rect x="526" y="498" width="0" height="14" rx="4" fill="#A371F7" opacity="0.85"><animate attributeName="width" from="0" to="117.7" begin="0.65s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="794" y="510" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">22.0s<animate attributeName="opacity" from="0" to="1" begin="1.25s" dur="0.25s" fill="freeze"/></text>
+<rect x="522" y="494" width="125.7" height="22" rx="7" fill="none" stroke="#A371F7" stroke-width="1.2" opacity="0"><animate attributeName="opacity" values="0;0.85;0" begin="1.6s" dur="2.6s" repeatCount="indefinite"/></rect>
+<text x="446" y="542" fill="#F0883E" font-size="13" font-weight="600">pycord</text>
+<rect x="526" y="530" width="0" height="14" rx="4" fill="#F0883E" opacity="0.85"><animate attributeName="width" from="0" to="119.7" begin="0.71s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="794" y="542" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">22.4s<animate attributeName="opacity" from="0" to="1" begin="1.31s" dur="0.25s" fill="freeze"/></text>
+<text x="446" y="574" fill="#DB61A2" font-size="13" font-weight="600">disnake</text>
+<rect x="526" y="562" width="0" height="14" rx="4" fill="#DB61A2" opacity="0.85"><animate attributeName="width" from="0" to="123.2" begin="0.77s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="794" y="574" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">23.1s<animate attributeName="opacity" from="0" to="1" begin="1.37s" dur="0.25s" fill="freeze"/></text>
+<text x="446" y="606" fill="#5865F2" font-size="13" font-weight="600">discord.py</text>
+<rect x="526" y="594" width="0" height="14" rx="4" fill="#5865F2" opacity="0.85"><animate attributeName="width" from="0" to="176.0" begin="0.83s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="794" y="606" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">33.0s<animate attributeName="opacity" from="0" to="1" begin="1.43s" dur="0.25s" fill="freeze"/></text>
+<text x="446" y="638" fill="#3FB950" font-size="13" font-weight="600">nextcord</text>
+<rect x="526" y="626" width="0" height="14" rx="4" fill="#3FB950" opacity="0.85"><animate attributeName="width" from="0" to="166.4" begin="0.89s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="794" y="638" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">31.2s<animate attributeName="opacity" from="0" to="1" begin="1.49s" dur="0.25s" fill="freeze"/></text>
+<text x="446" y="670" fill="#39C5CF" font-size="13" font-weight="600">shoal</text>
+<rect x="526" y="658" width="0" height="14" rx="4" fill="#39C5CF" opacity="0.85"><animate attributeName="width" from="0" to="173.6" begin="0.95s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="794" y="670" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">32.5s<animate attributeName="opacity" from="0" to="1" begin="1.55s" dur="0.25s" fill="freeze"/></text>
+</g>
+<g font-family="Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<rect x="830" y="422" width="380" height="290" rx="12" fill="#161b22" stroke="#30363d"/>
+<text x="846" y="450" fill="#e6edf3" font-size="17" font-weight="700">HTTP requests / s</text>
+<text x="846" y="470" fill="#8b949e" font-size="12">higher is better</text>
+<text x="846" y="510" fill="#A371F7" font-size="13" font-weight="600">rum</text>
+<rect x="926" y="498" width="0" height="14" rx="4" fill="#A371F7" opacity="0.85"><animate attributeName="width" from="0" to="176.0" begin="0.75s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="1194" y="510" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">1,418<animate attributeName="opacity" from="0" to="1" begin="1.35s" dur="0.25s" fill="freeze"/></text>
+<rect x="922" y="494" width="184.0" height="22" rx="7" fill="none" stroke="#A371F7" stroke-width="1.2" opacity="0"><animate attributeName="opacity" values="0;0.85;0" begin="1.6s" dur="2.6s" repeatCount="indefinite"/></rect>
+<text x="846" y="542" fill="#F0883E" font-size="13" font-weight="600">pycord</text>
+<rect x="926" y="530" width="0" height="14" rx="4" fill="#F0883E" opacity="0.85"><animate attributeName="width" from="0" to="166.4" begin="0.81s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="1194" y="542" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">1,340<animate attributeName="opacity" from="0" to="1" begin="1.41s" dur="0.25s" fill="freeze"/></text>
+<text x="846" y="574" fill="#DB61A2" font-size="13" font-weight="600">disnake</text>
+<rect x="926" y="562" width="0" height="14" rx="4" fill="#DB61A2" opacity="0.85"><animate attributeName="width" from="0" to="127.9" begin="0.87s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="1194" y="574" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">1,030<animate attributeName="opacity" from="0" to="1" begin="1.47s" dur="0.25s" fill="freeze"/></text>
+<text x="846" y="606" fill="#5865F2" font-size="13" font-weight="600">discord.py</text>
+<rect x="926" y="594" width="0" height="14" rx="4" fill="#5865F2" opacity="0.85"><animate attributeName="width" from="0" to="107.8" begin="0.93s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="1194" y="606" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">869<animate attributeName="opacity" from="0" to="1" begin="1.53s" dur="0.25s" fill="freeze"/></text>
+<text x="846" y="638" fill="#3FB950" font-size="13" font-weight="600">nextcord</text>
+<rect x="926" y="626" width="0" height="14" rx="4" fill="#3FB950" opacity="0.85"><animate attributeName="width" from="0" to="6.2" begin="0.99s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="1194" y="638" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">50<animate attributeName="opacity" from="0" to="1" begin="1.59s" dur="0.25s" fill="freeze"/></text>
+<text x="846" y="670" fill="#39C5CF" font-size="13" font-weight="600">shoal</text>
+<rect x="926" y="658" width="0" height="14" rx="4" fill="#39C5CF" opacity="0.85"><animate attributeName="width" from="0" to="6.4" begin="1.05s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 0.8 0.3 1"/></rect>
+<text x="1194" y="670" fill="#e6edf3" font-size="12" text-anchor="end" opacity="0">52<animate attributeName="opacity" from="0" to="1" begin="1.65s" dur="0.25s" fill="freeze"/></text>
+</g>
+<text x="30" y="748" fill="#8b949e" font-size="12" font-family="Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif">Base import is measured before client setup; Total RAM is resident memory above the interpreter baseline.</text>
+<text x="30" y="770" fill="#8b949e" font-size="12" font-family="Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif">Nextcord and shoal keep a stock 50 req/s global limiter, which caps their HTTP bars. Generated from benchmark/results.json.</text>
+</svg>

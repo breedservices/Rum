@@ -193,3 +193,7 @@ rum-cache.sqlite3-wal
 
 # Vendored wreq-python (separate upstream repo, not part of this project)
 /wreq-python/
+
+# benchmark virtual environments and results
+benchmark/.venvs/
+benchmark/results.json

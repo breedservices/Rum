@@ -12,11 +12,23 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Added
 
+- Added an offline benchmark harness (`benchmark/benchmark.py`) that compares stock memory, CPU and HTTP throughput across Rum, Pycord, disnake, discord.py, Nextcord and Shoal using synthetic gateway payloads and a local mock API.
+- Added an animated benchmark comparison to the README, generated from `benchmark/results.json` by `benchmark/render_svg.py`.
 - Added separate music examples for Lavalink v4 and NodeLink v3
   (`examples/music_lavalink.py`, `examples/music_nodelink.py`).
 - Added `docs/ext/music/index.mdx` guide and updated extension/docs layout references.
+- Added display name style support: `Member.edit` now accepts `display_name_font`,
+  `display_name_effect`, and `display_name_colors` for the bot's own member in a guild,
+  and `ClientUser.edit` accepts the same fields for the current user globally.
+- Added `DisplayNameFont` and `DisplayNameEffect` enums.
+- Added a `disabled_events` client option to drop gateway events before parsing, avoiding
+  object construction, cache writes, and callbacks for high-volume events. `READY` and
+  `RESUMED` cannot be disabled.
 
 ### Changed
+
+- Reused the HTTP transport now keeps a bounded pool of connections per host instead of a single one, and enables `TCP_NODELAY` on its sockets. Requests to different routes can run in parallel; per-bucket rate limits still apply.
+- Caches without a TTL no longer keep a per-entry timestamp, and a cache rule that applies no limits, TTL or field trimming now uses a plain dict. This lowers memory and CPU use on bots with large caches without changing what is cached or when it expires.
 
 ### Fixed
 
