@@ -34,7 +34,7 @@ import asyncio
 
 import pytest
 
-from rum import utils
+from rum import transport, utils
 from rum.errors import LoginFailure
 from rum.http import BanGuard, HTTPClient, Route, _ResponseProxy, parse_response
 
@@ -116,6 +116,53 @@ def test_response_proxy_headers_are_decoded():
     proxy = _ResponseProxy(response)
     assert proxy.headers.get("content-type") == "application/json"
     assert proxy.status == 200
+
+
+@pytest.mark.asyncio
+async def test_session_pools_connections(monkeypatch):
+    opened = []
+
+    class FakeLock:
+        def __init__(self) -> None:
+            self.held = False
+
+        def locked(self) -> bool:
+            return self.held
+
+        async def __aenter__(self):
+            self.held = True
+            return self
+
+        async def __aexit__(self, *args):
+            self.held = False
+
+    class FakeConnection:
+        def __init__(self, host, port, *, ssl_context, timeout) -> None:
+            self.closed = False
+            self._lock = FakeLock()
+            opened.append(self)
+
+        async def open(self) -> None:
+            pass
+
+        async def close(self) -> None:
+            self.closed = True
+
+    monkeypatch.setattr(transport, "_Connection", FakeConnection)
+    session = transport.Session(max_connections=2)
+
+    first = await session._acquire("example.com", 443)
+    async with first._lock:
+        second = await session._acquire("example.com", 443)
+        assert second is not first
+        async with second._lock:
+            third = await session._acquire("example.com", 443)
+            assert third in (first, second)
+
+    assert await session._acquire("example.com", 443) is first
+    await session.aclose()
+    assert len(opened) == 2
+    assert all(connection.closed for connection in opened)
 
 
 def test_parse_ratelimit_header():

@@ -36,6 +36,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import os
+import socket
 import ssl
 import uuid
 from collections.abc import AsyncIterator, Iterable, Mapping
@@ -183,6 +184,9 @@ class _Connection:
             ),
             self._timeout,
         )
+        sock = self._writer.get_extra_info("socket")
+        if sock is not None:
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         self._h11 = h11.Connection(h11.CLIENT)
 
     async def close(self) -> None:
@@ -273,8 +277,8 @@ class _Connection:
 class Session:
     """The HTTP session of the client.
 
-    The session keeps one connection per host alive and reuses it, the way a
-    browser does.
+    The session keeps a pool of connections per host and reuses them, the way
+    a browser does. Each connection carries one request at a time.
 
     Parameters
     ----------
@@ -282,13 +286,47 @@ class Session:
         The proxy every request of the session goes through.
     timeout: :class:`float`
         How long a request may take, in seconds.
+    max_connections: :class:`int`
+        The most connections kept per host. Defaults to 100.
     """
 
-    __slots__ = ("_connections", "_timeout")
+    __slots__ = ("_connections", "_limit", "_pool_lock", "_timeout")
 
-    def __init__(self, *, proxy: str | None = None, timeout: float = 30.0) -> None:
+    def __init__(
+        self,
+        *,
+        proxy: str | None = None,
+        timeout: float = 30.0,
+        max_connections: int = 100,
+    ) -> None:
         self._timeout = timeout
-        self._connections: dict[tuple[str, int], _Connection] = {}
+        self._limit = max_connections
+        self._pool_lock = asyncio.Lock()
+        self._connections: dict[tuple[str, int], list[_Connection]] = {}
+
+    async def _acquire(self, host: str, port: int) -> _Connection:
+        async with self._pool_lock:
+            pool = self._connections.setdefault((host, port), [])
+            pool[:] = [connection for connection in pool if not connection.closed]
+            for connection in pool:
+                if not connection._lock.locked():
+                    return connection
+            if len(pool) < self._limit:
+                connection = _Connection(
+                    host, port, ssl_context=None, timeout=self._timeout
+                )
+                await connection.open()
+                pool.append(connection)
+                return connection
+            # Every connection is busy and the pool is full: the caller waits
+            # on this connection's lock, which keeps the request bounded.
+            return pool[0]
+
+    @asynccontextmanager
+    async def _connection(self, host: str, port: int) -> AsyncIterator[_Connection]:
+        connection = await self._acquire(host, port)
+        async with connection._lock:
+            yield connection
 
     @asynccontextmanager
     async def request(
@@ -348,15 +386,7 @@ class Session:
         request_headers = [("Host", parts.netloc)]
         request_headers.extend(headers.items())
 
-        connection = self._connections.get((host, port))
-        if connection is None or connection.closed:
-            connection = _Connection(
-                host, port, ssl_context=None, timeout=self._timeout
-            )
-            await connection.open()
-            self._connections[(host, port)] = connection
-
-        async with connection._lock:
+        async with self._connection(host, port) as connection:
             await connection.send(method, target, request_headers, body)
             return await connection.receive()
 
@@ -383,24 +413,18 @@ class Session:
         request_headers = [("Host", parts.netloc)]
         request_headers.extend((headers or {}).items())
 
-        connection = self._connections.get((host, port))
-        if connection is None or connection.closed:
-            connection = _Connection(
-                host, port, ssl_context=None, timeout=self._timeout
-            )
-            await connection.open()
-            self._connections[(host, port)] = connection
-
-        await connection.send(method, target, request_headers, None)
-        async for chunk in connection.stream():
-            yield chunk
+        async with self._connection(host, port) as connection:
+            await connection.send(method, target, request_headers, None)
+            async for chunk in connection.stream():
+                yield chunk
 
     async def aclose(self) -> None:
         """Closes the session and its connections."""
-        connections = list(self._connections.values())
+        pools = list(self._connections.values())
         self._connections.clear()
-        for connection in connections:
-            await connection.close()
+        for pool in pools:
+            for connection in pool:
+                await connection.close()
 
     async def __aenter__(self) -> Session:
         return self

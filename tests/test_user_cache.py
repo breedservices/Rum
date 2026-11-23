@@ -30,7 +30,7 @@ import gc
 import time
 
 import rum
-from rum.cache import LRUCache
+from rum.cache import CacheRule, LRUCache, RuledCache
 from rum.member import Member
 from rum.state import ConnectionState
 
@@ -106,6 +106,31 @@ def test_provider_bounds_the_user_and_member_caches():
     assert isinstance(provider.create_user_cache(), LRUCache)
     assert isinstance(provider.create_guild_member_cache(None), LRUCache)
     assert not isinstance(rum.DefaultCacheProvider().create_user_cache(), LRUCache)
+
+
+def test_cache_without_a_rule_is_a_plain_dict():
+    cache = rum.DefaultCacheProvider().create_guild_cache()
+    assert type(cache) is dict
+
+
+def test_caches_without_a_ttl_do_not_keep_timestamps():
+    ruled = RuledCache({}, CacheRule())
+    lru = LRUCache(2)
+    for cache in (ruled, lru):
+        cache["a"] = 1
+        assert cache._stamps is None
+        del cache["a"]
+        assert "a" not in cache
+
+
+def test_caches_with_a_ttl_still_expire():
+    ruled = RuledCache({}, CacheRule(ttl=0.01))
+    lru = LRUCache(2, ttl=0.01)
+    for cache in (ruled, lru):
+        cache["a"] = 1
+        assert cache._stamps is not None
+        time.sleep(0.02)
+        assert "a" not in cache
 
 
 def test_member_status_is_offline_without_a_presence():

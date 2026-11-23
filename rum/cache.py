@@ -164,13 +164,15 @@ class RuledCache(MutableMapping):
     ) -> None:
         self._container = container
         self._rule = rule or CacheRule()
-        self._stamps: dict[Any, float] = {}
+        self._stamps: dict[Any, float] | None = (
+            {} if self._rule.ttl is not None else None
+        )
 
     def __getitem__(self, key: Any) -> Any:
         value = self._container[key]
         if self._expired(key):
             del self._container[key]
-            self._stamps.pop(key, None)
+            self._forget(key)
             raise KeyError(key)
         return value
 
@@ -178,16 +180,21 @@ class RuledCache(MutableMapping):
         if self._rule.fields is not None:
             trim_fields(value, self._rule.fields)
         self._container[key] = value
-        self._stamps[key] = time.monotonic()
+        if self._stamps is not None:
+            self._stamps[key] = time.monotonic()
         if self._rule.max_entries is not None:
             while len(self._container) > self._rule.max_entries:
                 oldest = next(iter(self._container))
                 del self._container[oldest]
-                self._stamps.pop(oldest, None)
+                self._forget(oldest)
 
     def __delitem__(self, key: Any) -> None:
         del self._container[key]
-        self._stamps.pop(key, None)
+        self._forget(key)
+
+    def _forget(self, key: Any) -> None:
+        if self._stamps is not None:
+            self._stamps.pop(key, None)
 
     def __iter__(self) -> Iterator[Any]:
         # A read may drop an expired entry from the container, so the keys are
@@ -200,7 +207,7 @@ class RuledCache(MutableMapping):
         return len(self._container)
 
     def _expired(self, key: Any) -> bool:
-        if self._rule.ttl is None:
+        if self._stamps is None or self._rule.ttl is None:
             return False
         stamp = self._stamps.get(key)
         if stamp is None:
@@ -242,13 +249,13 @@ class LRUCache(MutableMapping):
         self.ttl = ttl
         self.fields = fields
         self._data: OrderedDict[Any, Any] = OrderedDict()
-        self._stamps: dict[Any, float] = {}
+        self._stamps: dict[Any, float] | None = {} if ttl is not None else None
 
     def __getitem__(self, key: Any) -> Any:
         value = self._data[key]
         if self._expired(key):
             del self._data[key]
-            self._stamps.pop(key, None)
+            self._forget(key)
             raise KeyError(key)
         self._data.move_to_end(key)
         return value
@@ -258,14 +265,19 @@ class LRUCache(MutableMapping):
             trim_fields(value, self.fields)
         self._data[key] = value
         self._data.move_to_end(key)
-        self._stamps[key] = time.monotonic()
+        if self._stamps is not None:
+            self._stamps[key] = time.monotonic()
         while len(self._data) > self.max_entries:
             evicted, _ = self._data.popitem(last=False)
-            self._stamps.pop(evicted, None)
+            self._forget(evicted)
 
     def __delitem__(self, key: Any) -> None:
         del self._data[key]
-        self._stamps.pop(key, None)
+        self._forget(key)
+
+    def _forget(self, key: Any) -> None:
+        if self._stamps is not None:
+            self._stamps.pop(key, None)
 
     def __iter__(self) -> Iterator[Any]:
         # Iterating a mapping reads every key, and reading promotes it, so the
@@ -273,7 +285,7 @@ class LRUCache(MutableMapping):
         for key in list(self._data):
             if self._expired(key):
                 del self._data[key]
-                self._stamps.pop(key, None)
+                self._forget(key)
                 continue
             yield key
 
@@ -281,7 +293,7 @@ class LRUCache(MutableMapping):
         return len(self._data)
 
     def _expired(self, key: Any) -> bool:
-        if self.ttl is None:
+        if self._stamps is None or self.ttl is None:
             return False
         stamp = self._stamps.get(key)
         if stamp is None:
@@ -398,6 +410,8 @@ class DefaultCacheProvider:
             max_entries = rule.max_entries
         if container is not None:
             return RuledCache(container, rule)
+        if max_entries is None and rule.ttl is None and rule.fields is None:
+            return {}
         if max_entries is None:
             return RuledCache({}, rule)
         return LRUCache(
