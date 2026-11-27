@@ -12,6 +12,7 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Fixed
 
+- Fixed `Guild.create_role` and `Role.edit` raising `AttributeError` when stripping gradient colours on guilds without enhanced role colours.
 - Fixed music players dropping the port from Discord voice endpoints, which could prevent Lavalink and NodeLink from completing the voice handshake.
 
 ## [0.2.4] - 2026-11-27

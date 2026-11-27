@@ -358,10 +358,18 @@ class RoleColours:
         """The secondary colour of the role."""
         return Colour(self._secondary) if self._secondary is not None else None
 
+    @secondary.setter
+    def secondary(self, value: Colour | None) -> None:
+        self._secondary = value.value if value is not None else None
+
     @property
     def tertiary(self) -> Colour | None:
         """The tertiary colour of the role."""
         return Colour(self._tertiary) if self._tertiary is not None else None
+
+    @tertiary.setter
+    def tertiary(self, value: Colour | None) -> None:
+        self._tertiary = value.value if value is not None else None
 
     @classmethod
     def _from_payload(cls, data: RoleColoursPayload) -> Self:
