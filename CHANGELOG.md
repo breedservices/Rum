@@ -10,6 +10,8 @@ possible (see our [Version Guarantees](docs/version_guarantees.mdx) for more inf
 
 These changes are available on the `master` branch, but have not yet been released.
 
+## [0.2.4] - 2026-11-27
+
 ### Added
 
 - Added an offline benchmark harness (`benchmark/benchmark.py`) that compares stock memory, CPU and HTTP throughput across Rum, Pycord, disnake, discord.py, Nextcord and Shoal using synthetic gateway payloads and a local mock API.
@@ -96,6 +98,7 @@ These changes are available on the `master` branch, but have not yet been releas
   packaging files (`setup.py`, `MANIFEST.in`, `requirements/*.txt`) replaced by the
   Hatchling configuration.
 
-[unreleased]: https://github.com/breedservices/Rum/compare/v0.2.1...HEAD
+[unreleased]: https://github.com/breedservices/Rum/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/breedservices/Rum/releases/tag/v0.2.4
 [0.2.1]: https://github.com/breedservices/Rum/releases/tag/v0.2.1
 [0.2.0]: https://github.com/breedservices/Rum/releases/tag/v0.2.0
