@@ -205,7 +205,7 @@ class Player(VoiceProtocol):
             return
         voice = {
             "token": token,
-            "endpoint": endpoint.split(":", 1)[0]
+            "endpoint": endpoint.removeprefix("wss://")
             if isinstance(endpoint, str)
             else endpoint,
             "sessionId": session_id,

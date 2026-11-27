@@ -10,6 +10,10 @@ possible (see our [Version Guarantees](docs/version_guarantees.mdx) for more inf
 
 These changes are available on the `master` branch, but have not yet been released.
 
+### Fixed
+
+- Fixed music players dropping the port from Discord voice endpoints, which could prevent Lavalink and NodeLink from completing the voice handshake.
+
 ## [0.2.4] - 2026-11-27
 
 ### Added
