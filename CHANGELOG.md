@@ -10,6 +10,11 @@ possible (see our [Version Guarantees](docs/version_guarantees.mdx) for more inf
 
 These changes are available on the `master` branch, but have not yet been released.
 
+### Added
+
+- Added embedded Activity support: `InteractionResponse.launch_activity` responds with `LAUNCH_ACTIVITY` (type `12`), and `InteractionCallback.activity_instance_id` exposes the launched Activity instance.
+- Added `examples/activity_games_command.py`, a `/games` slash command that launches an Activity.
+
 ### Fixed
 
 - Fixed `Guild.create_role` and `Role.edit` raising `AttributeError` when stripping gradient colours on guilds without enhanced role colours.

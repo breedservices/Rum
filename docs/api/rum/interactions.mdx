@@ -469,6 +469,13 @@ Information about the status of the interaction response.
 
 *Added in 2.7.*
 
+#### Attributes
+
+activity_instance_id: `str` | None  
+The ID of the Activity instance that was launched or joined, if any.
+
+*Added in 2.10.*
+
 #### `is_loading()`
 
 ```python
@@ -709,6 +716,39 @@ This should rarely be used.
 
 HTTPException  
 Ponging the interaction failed.
+
+InteractionResponded  
+This interaction has already been responded to before.
+
+#### `launch_activity()`
+
+```python
+launch_activity() -> Interaction
+```
+
+*(coroutine)*
+
+Responds to this interaction by launching the application's Activity.
+
+This can only be used with the following interaction types:
+
+- `InteractionType.application_command`
+- `InteractionType.component`
+- `InteractionType.modal_submit`
+
+The launched instance's ID is available through `InteractionCallback.activity_instance_id`.
+
+*Added in 2.10.*
+
+#### Returns
+
+`.Interaction`  
+The interaction object associated with the response.
+
+#### Raises
+
+HTTPException  
+Launching the Activity failed.
 
 InteractionResponded  
 This interaction has already been responded to before.

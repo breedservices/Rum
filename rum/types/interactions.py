@@ -246,7 +246,7 @@ class InteractionApplicationCommandCallbackData(TypedDict, total=False):
     components: list[Component]
 
 
-InteractionResponseType = Literal[1, 4, 5, 6, 7, 8, 9, 10]
+InteractionResponseType = Literal[1, 4, 5, 6, 7, 8, 9, 10, 12]
 
 
 class InteractionResponse(TypedDict):

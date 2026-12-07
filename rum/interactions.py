@@ -1035,6 +1035,49 @@ class InteractionResponse:
             self._responded = True
             await self._process_callback_response(callback_response)
 
+    async def launch_activity(self) -> Interaction:
+        """|coro|
+
+        Responds to this interaction by launching the application's Activity.
+
+        This can only be used with the following interaction types:
+
+        - :attr:`InteractionType.application_command`
+        - :attr:`InteractionType.component`
+        - :attr:`InteractionType.modal_submit`
+
+        The launched instance's ID is available through
+        :attr:`InteractionCallback.activity_instance_id`.
+
+        .. versionadded:: 2.10
+
+        Raises
+        ------
+        HTTPException
+            Launching the Activity failed.
+        InteractionResponded
+            This interaction has already been responded to before.
+        """
+        if self._responded:
+            raise InteractionResponded(self._parent)
+
+        parent = self._parent
+        adapter = async_context.get()
+        http = parent._state.http
+        callback_response: InteractionCallbackResponse = await self._locked_response(
+            adapter.create_interaction_response(
+                parent.id,
+                parent.token,
+                session=parent._session,
+                proxy=http.proxy,
+                proxy_auth=http.proxy_auth,
+                type=InteractionResponseType.launch_activity.value,
+            )
+        )
+        self._responded = True
+        await self._process_callback_response(callback_response)
+        return self._parent
+
     async def _process_callback_response(
         self, callback_response: InteractionCallbackResponse
     ):
@@ -1916,6 +1959,13 @@ class AuthorizingIntegrationOwners:
 class InteractionCallback:
     """Information about the status of the interaction response.
 
+    Attributes
+    ----------
+    activity_instance_id: :class:`str` | :obj:`None`
+        The ID of the Activity instance that was launched or joined, if any.
+
+        .. versionadded:: 2.10
+
     .. versionadded:: 2.7
     """
 
@@ -1926,12 +1976,14 @@ class InteractionCallback:
         self._response_message_ephemeral: bool = data.get(
             "response_message_ephemeral", False
         )
+        self.activity_instance_id: str | None = data.get("activity_instance_id")
 
     def __repr__(self):
         return (
             f"<InteractionCallback "
             f"_response_message_loading={self._response_message_loading} "
-            f"_response_message_ephemeral={self._response_message_ephemeral}>"
+            f"_response_message_ephemeral={self._response_message_ephemeral} "
+            f"activity_instance_id={self.activity_instance_id!r}>"
         )
 
     def is_loading(self) -> bool:

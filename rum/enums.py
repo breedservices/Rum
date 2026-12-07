@@ -778,6 +778,7 @@ class InteractionResponseType(Enum):
     auto_complete_result = 8  # for autocomplete interactions
     modal = 9  # for modal dialogs
     premium_required = 10
+    launch_activity = 12  # for launching an Activity
 
 
 class VideoQualityMode(Enum):
