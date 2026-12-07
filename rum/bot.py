@@ -437,6 +437,8 @@ class ApplicationCommandMixin(ABC):
 
         # Now let's see if there are any commands on discord that we need to delete
         for cmd, value_ in registered_commands_dict.items():
+            if value_.get("type") == 4:
+                continue
             match = get(pending, name=registered_commands_dict[cmd]["name"])
             if match is None:
                 # We have this command registered but not in our list
@@ -658,6 +660,9 @@ class ApplicationCommandMixin(ABC):
                     )
                     for cmd in filtered_deleted
                 ]
+                for cmd in prefetched_commands:
+                    if cmd.get("type") == 4:
+                        data.append(cmd)
                 # If there's nothing to update, don't bother
                 if len(filtered_no_action) == 0:
                     _log.debug("Skipping bulk command update: Commands are up to date")
