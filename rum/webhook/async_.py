@@ -178,14 +178,14 @@ class AsyncWebhookAdapter:
                         )
                         raw = await response.text()
                         data = raw or None
-                        headers = dict(response.headers)
-                        ctype = headers.get("Content-Type") or headers.get(
-                            "content-type"
-                        )
+                        # Keep the response headers separate: `headers` holds
+                        # the request headers and is reused when retrying.
+                        response_headers = dict(response.headers)
+                        ctype = response_headers.get("content-type")
                         if data and ctype and "application/json" in ctype:
                             data = json.loads(data)
 
-                        remaining = headers.get("X-Ratelimit-Remaining")
+                        remaining = response_headers.get("x-ratelimit-remaining")
                         if remaining == "0" and status != 429:
                             delta = utils._parse_ratelimit_header(response)
                             _log.debug(
@@ -202,7 +202,7 @@ class AsyncWebhookAdapter:
                             return data
 
                         if status == 429:
-                            via = headers.get("Via")
+                            via = response_headers.get("via")
                             if not via:
                                 raise HTTPException(response, data)
 
@@ -210,9 +210,11 @@ class AsyncWebhookAdapter:
                             if isinstance(data, dict):
                                 retry_after = data.get("retry_after")
                             if retry_after is None:
-                                retry_after = headers.get(
-                                    "Retry-After"
-                                ) or headers.get("X-Ratelimit-Reset-After")
+                                retry_after = response_headers.get(
+                                    "retry-after"
+                                ) or response_headers.get(
+                                    "x-ratelimit-reset-after"
+                                )
                             try:
                                 retry_after = float(retry_after)
                             except (TypeError, ValueError):

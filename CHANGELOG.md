@@ -10,6 +10,11 @@ possible (see our [Version Guarantees](docs/version_guarantees.mdx) for more inf
 
 These changes are available on the `master` branch, but have not yet been released.
 
+### Fixed
+
+- Fixed pooled HTTP connections being reused after a cancelled or timed-out response, which poisoned the connection and made every later request fail with `h11 LocalProtocolError: not in a reusable state`.
+- Fixed webhook retries sending response headers as request headers, which could cause `conflicting Content-Length headers`.
+
 ## [0.2.5] - 2026-12-07
 
 ### Added

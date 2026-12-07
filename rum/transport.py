@@ -215,9 +215,18 @@ class _Connection:
     ) -> None:
         """Sends a request."""
         assert self._h11 is not None and self._writer is not None
-        if self._h11.our_state is h11.DONE:
+        if self._h11.our_state is h11.DONE and self._h11.their_state is h11.DONE:
             # h11 keeps the state of one request, the next one starts a new cycle
             self._h11.start_next_cycle()
+        elif (
+            self._h11.our_state is not h11.IDLE
+            or self._h11.their_state is not h11.IDLE
+        ):
+            # The previous exchange did not finish cleanly (it was cancelled,
+            # timed out, or the server asked to close), so this connection
+            # cannot be reused. Start over on a fresh one.
+            await self.close()
+            await self.open()
         self._writer.write(
             self._h11.send(
                 h11.Request(
@@ -250,9 +259,19 @@ class _Connection:
                         break
                     elif body_event is h11.NEED_DATA:
                         await self._read_more()
+                    elif isinstance(body_event, h11.ConnectionClosed) or (
+                        body_event is h11.PAUSED
+                    ):
+                        raise ConnectionError(
+                            "the connection was closed before the response completed"
+                        )
                 return Response(event.status_code, list(event.headers), bytes(body))
-            if event is h11.NEED_DATA:
+            elif event is h11.NEED_DATA:
                 await self._read_more()
+            elif isinstance(event, h11.ConnectionClosed) or event is h11.PAUSED:
+                raise ConnectionError(
+                    "the connection was closed before the response completed"
+                )
 
     async def stream(self) -> AsyncIterator[bytes]:
         """Yields the body of the response as it comes in."""
@@ -265,6 +284,10 @@ class _Connection:
                 return
             elif event is h11.NEED_DATA:
                 await self._read_more()
+            elif isinstance(event, h11.ConnectionClosed) or event is h11.PAUSED:
+                raise ConnectionError(
+                    "the connection was closed before the response completed"
+                )
 
     async def _read_more(self) -> None:
         assert self._reader is not None and self._h11 is not None
@@ -326,7 +349,17 @@ class Session:
     async def _connection(self, host: str, port: int) -> AsyncIterator[_Connection]:
         connection = await self._acquire(host, port)
         async with connection._lock:
-            yield connection
+            try:
+                yield connection
+            except BaseException:
+                # The exchange did not complete (error, timeout or
+                # cancellation), so the connection may be mid-response and
+                # must not be reused by the next request.
+                try:
+                    await connection.close()
+                except BaseException:
+                    pass
+                raise
 
     @asynccontextmanager
     async def request(
@@ -374,7 +407,11 @@ class Session:
             body = utils._to_json(json).encode("utf-8")
             headers.setdefault("Content-Type", "application/json")
         if body is not None:
-            headers.setdefault("Content-Length", str(len(body)))
+            # The body decides the length; drop any stale header (for example
+            # one copied from a previous response) that h11 would reject.
+            for key in [key for key in headers if key.lower() == "content-length"]:
+                del headers[key]
+            headers["Content-Length"] = str(len(body))
 
         parts = urlsplit(url)
         host = parts.hostname or ""
