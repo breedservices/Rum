@@ -327,6 +327,74 @@ Creates a copy of this command.
 `MessageCommand`  
 A new instance of this command.
 
+### `PrimaryEntryPointCommand`
+
+```python
+class PrimaryEntryPointCommand(*args, **kwargs) -> PrimaryEntryPointCommand
+```
+
+A class that implements the protocol for an Activity entry point command.
+
+This registers a `PRIMARY_ENTRY_POINT` (type `4`) command, the primary way to invoke an app's [Activity](https://docs.discord.com/developers/activities/overview).
+
+These are not created manually, instead they are created via the decorator or functional interface.
+
+*Added in 0.2.5.*
+
+#### Attributes
+
+name: `str`  
+The name of the command.
+
+callback: `coroutine <coroutine>`  
+The coroutine that is executed when the command is called.
+
+description: `str`  
+The description for the command. 1-100 characters.
+
+handler: `int` | `None`  
+Which handler Discord uses: `1` (APP_HANDLER, the app responds, e.g. with `.InteractionResponse.launch_activity`) or `2` (DISCORD_LAUNCH_ACTIVITY, Discord launches the Activity itself). Only settable for applications with Activities.
+
+guild_ids: List\[`int`\] | `None`  
+The ids of the guilds where this command will be registered. Not applicable; `PRIMARY_ENTRY_POINT` commands are global only.
+
+nsfw: `bool`  
+Whether the command should be restricted to 18+ channels and users. Apps intending to be listed in the App Directory cannot have NSFW commands.
+
+default_member_permissions: `discord.Permissions`  
+The default permissions a member needs to be able to run the command.
+
+cog: `Cog` | `None`  
+The cog that this command belongs to. `None` if there isn't one.
+
+checks: List\[Callable\[\[`.ApplicationContext`\], `bool`\]\]  
+A list of predicates that verifies if the command could be executed with the given `.ApplicationContext` as the sole parameter.
+
+cooldown: `discord.ext.commands.Cooldown` | `None`  
+The cooldown applied when the command is invoked. `None` if the command doesn't have a cooldown.
+
+name_localizations: Dict\[`str`, `str`\]  
+The name localizations for this command. The values of this should be `"locale": "name"`.
+
+integration_types: Set\[`IntegrationType`\]  
+The type of installation this command should be available to. Not applicable for guild commands.
+
+contexts: Set\[`InteractionContextType`\]  
+The location where this command can be used. Not applicable for guild commands.
+
+#### `copy()`
+
+```python
+copy()
+```
+
+Creates a copy of this command.
+
+#### Returns
+
+`PrimaryEntryPointCommand`  
+A new instance of this command.
+
 ### `SlashCommand`
 
 ```python
@@ -760,6 +828,21 @@ Decorator for message commands that invokes `application_command`.
 
 Callable\[..., `.MessageCommand`\]  
 A decorator that converts the provided method into a `.MessageCommand`.
+
+### `primary_entry_point_command()`
+
+```python
+primary_entry_point_command(*, checks: list[Callable[[ApplicationContext], bool]] | None = ..., cog: Cog | None = ..., contexts: set[InteractionContextType] | None = ..., cooldown: Cooldown | None = ..., default_member_permissions: Permissions | None = ..., description: str | None = ..., handler: int | None = ..., integration_types: set[IntegrationType] | None = ..., name: str | None = ..., name_localizations: dict[str, str] | None = ..., nsfw: bool | None = ..., **kwargs: Never) -> Callable[..., PrimaryEntryPointCommand]
+```
+
+Decorator for Activity entry point commands that invokes `application_command`.
+
+*Added in 0.2.5.*
+
+#### Returns
+
+Callable\[..., `.PrimaryEntryPointCommand`\]  
+A decorator that converts the provided method into a `.PrimaryEntryPointCommand`.
 
 ### `slash_command()`
 

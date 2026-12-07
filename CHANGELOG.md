@@ -10,6 +10,10 @@ possible (see our [Version Guarantees](docs/version_guarantees.mdx) for more inf
 
 These changes are available on the `master` branch, but have not yet been released.
 
+### Added
+
+- Added `PrimaryEntryPointCommand`, a type-4 `PRIMARY_ENTRY_POINT` Activity command, with `primary_entry_point_command` and `Bot.primary_entry_point_command`. It can request `handler` `APP_HANDLER` (`1`, respond with `InteractionResponse.launch_activity`) or `DISCORD_LAUNCH_ACTIVITY` (`2`).
+
 ### Fixed
 
 - Fixed pooled HTTP connections being reused after a cancelled or timed-out response, which poisoned the connection and made every later request fail with `h11 LocalProtocolError: not in a reusable state`.

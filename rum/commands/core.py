@@ -81,6 +81,8 @@ __all__ = (
     "ContextMenuCommand",
     "UserCommand",
     "MessageCommand",
+    "PrimaryEntryPointCommand",
+    "primary_entry_point_command",
 )
 
 if TYPE_CHECKING:
@@ -1991,6 +1993,199 @@ class MessageCommand(ContextMenuCommand):
             return self.copy()
 
 
+class PrimaryEntryPointCommand(ApplicationCommand):
+    r"""A class that implements the protocol for an Activity entry point command.
+
+    This registers a ``PRIMARY_ENTRY_POINT`` (type ``4``) command, the primary
+    way to invoke an app's `Activity
+    <https://docs.discord.com/developers/activities/overview>`_.
+
+    These are not created manually, instead they are created via the
+    decorator or functional interface.
+
+    .. versionadded:: 0.2.5
+
+    Attributes
+    -----------
+    name: :class:`str`
+        The name of the command.
+    callback: :ref:`coroutine <coroutine>`
+        The coroutine that is executed when the command is called.
+    description: :class:`str`
+        The description for the command. 1-100 characters.
+    handler: :class:`int` | :obj:`None`
+        Which handler Discord uses: ``1`` (APP_HANDLER, the app responds,
+        e.g. with :meth:`.InteractionResponse.launch_activity`) or ``2``
+        (DISCORD_LAUNCH_ACTIVITY, Discord launches the Activity itself).
+        Only settable for applications with Activities.
+    guild_ids: List[:class:`int`] | :obj:`None`
+        The ids of the guilds where this command will be registered. Not
+        applicable; ``PRIMARY_ENTRY_POINT`` commands are global only.
+    nsfw: :class:`bool`
+        Whether the command should be restricted to 18+ channels and users.
+        Apps intending to be listed in the App Directory cannot have NSFW commands.
+    default_member_permissions: :class:`~discord.Permissions`
+        The default permissions a member needs to be able to run the command.
+    cog: :class:`Cog` | :obj:`None`
+        The cog that this command belongs to. ``None`` if there isn't one.
+    checks: List[Callable[[:class:`.ApplicationContext`], :class:`bool`]]
+        A list of predicates that verifies if the command could be executed
+        with the given :class:`.ApplicationContext` as the sole parameter.
+    cooldown: :class:`~discord.ext.commands.Cooldown` | :obj:`None`
+        The cooldown applied when the command is invoked. ``None`` if the
+        command doesn't have a cooldown.
+    name_localizations: Dict[:class:`str`, :class:`str`]
+        The name localizations for this command. The values of this should be ``"locale": "name"``.
+    integration_types: Set[:class:`IntegrationType`]
+        The type of installation this command should be available to. Not applicable for guild commands.
+    contexts: Set[:class:`InteractionContextType`]
+        The location where this command can be used. Not applicable for guild commands.
+    """
+
+    type = 4
+
+    def __new__(cls, *args, **kwargs) -> PrimaryEntryPointCommand:
+        self = super().__new__(cls)
+
+        self.__original_kwargs__ = kwargs.copy()
+        return self
+
+    def __init__(self, func: Callable, *args, **kwargs) -> None:
+        super().__init__(func, **kwargs)
+        if not asyncio.iscoroutinefunction(func):
+            raise TypeError("Callback must be a coroutine.")
+        self.callback = func
+
+        self.name_localizations: dict[str, str] = kwargs.get(
+            "name_localizations", MISSING
+        )
+        _validate_names(self)
+
+        description = kwargs.get("description") or (
+            inspect.cleandoc(func.__doc__).splitlines()[0]
+            if func.__doc__ is not None
+            else func.__name__.replace("_", " ")
+        )
+        if not isinstance(description, str):
+            raise TypeError("Description of a command must be a string.")
+        if not 1 <= len(description) <= 100:
+            raise ValueError(
+                "Description of a command must be between 1 and 100 characters."
+            )
+        self.description: str = description
+
+        handler = kwargs.get("handler")
+        if handler is not None and handler not in (1, 2):
+            raise ValueError("handler must be 1 (APP_HANDLER) or 2 (DISCORD_LAUNCH_ACTIVITY)")
+        self.handler: int | None = handler
+
+        self.cog = None
+        self.id = None
+
+        self._before_invoke = None
+        self._after_invoke = None
+
+        self.validate_parameters()
+
+        # Entry Point commands can't have parents
+        self.parent = None
+
+    def validate_parameters(self):
+        params = self._get_signature_parameters()
+        params_list = list(params.items())
+        if params_list and params_list[0][0] == "self":
+            params_list.pop(0)
+        params = iter(params_list)
+
+        # next we have the 'ctx' as the next parameter
+        try:
+            next(params)
+        except StopIteration:
+            raise ClientException(
+                f'Callback for {self.name} command is missing "ctx" parameter.'
+            )
+
+        # there should be no more parameters
+        try:
+            next(params)
+            raise ClientException(
+                f"Callback for {self.name} command has too many parameters."
+            )
+        except StopIteration:
+            pass
+
+    @property
+    def qualified_name(self):
+        return self.name
+
+    def to_dict(self) -> dict[str, Any]:
+        as_dict: dict[str, Any] = {
+            "name": self.name,
+            "description": self.description,
+            "type": self.type,
+        }
+
+        if not self.guild_ids:
+            as_dict["integration_types"] = [
+                it.value for it in self.integration_types
+            ]
+            as_dict["contexts"] = [ctx.value for ctx in self.contexts]
+
+        if self.nsfw is not None:
+            as_dict["nsfw"] = self.nsfw
+
+        if self.default_member_permissions is not None:
+            as_dict["default_member_permissions"] = (
+                self.default_member_permissions.value
+            )
+
+        if self.name_localizations:
+            as_dict["name_localizations"] = self.name_localizations
+
+        if self.handler is not None:
+            as_dict["handler"] = self.handler
+
+        return as_dict
+
+    async def _invoke(self, ctx: ApplicationContext) -> None:
+        if self.cog is not None:
+            await self.callback(self.cog, ctx)
+        else:
+            await self.callback(ctx)
+
+    def copy(self):
+        """Creates a copy of this command.
+
+        Returns
+        -------
+        :class:`PrimaryEntryPointCommand`
+            A new instance of this command.
+        """
+        ret = self.__class__(self.callback, **self.__original_kwargs__)
+        return self._ensure_assignment_on_copy(ret)
+
+    def _ensure_assignment_on_copy(self, other):
+        other._before_invoke = self._before_invoke
+        other._after_invoke = self._after_invoke
+        if self.checks != other.checks:
+            other.checks = self.checks.copy()
+
+        try:
+            other.on_error = self.on_error
+        except AttributeError:
+            pass
+        return other
+
+    def _update_copy(self, kwargs: dict[str, Any]):
+        if kwargs:
+            kw = kwargs.copy()
+            kw.update(self.__original_kwargs__)
+            copy = self.__class__(self.callback, **kw)
+            return self._ensure_assignment_on_copy(copy)
+        else:
+            return self.copy()
+
+
 def slash_command(
     *,
     checks: list[Callable[[ApplicationContext], bool]] | None = MISSING,
@@ -2114,6 +2309,47 @@ def message_command(
         default_member_permissions=default_member_permissions,
         guild_ids=guild_ids,
         guild_only=guild_only,
+        integration_types=integration_types,
+        name=name,
+        name_localizations=name_localizations,
+        nsfw=nsfw,
+        **kwargs,
+    )
+
+
+def primary_entry_point_command(
+    *,
+    checks: list[Callable[[ApplicationContext], bool]] | None = MISSING,
+    cog: Cog | None = MISSING,
+    contexts: set[InteractionContextType] | None = MISSING,
+    cooldown: Cooldown | None = MISSING,
+    default_member_permissions: Permissions | None = MISSING,
+    description: str | None = MISSING,
+    handler: int | None = MISSING,
+    integration_types: set[IntegrationType] | None = MISSING,
+    name: str | None = MISSING,
+    name_localizations: dict[str, str] | None = MISSING,
+    nsfw: bool | None = MISSING,
+    **kwargs: Never,
+) -> Callable[..., PrimaryEntryPointCommand]:
+    """Decorator for Activity entry point commands that invokes :func:`application_command`.
+
+    .. versionadded:: 0.2.5
+
+    Returns
+    -------
+    Callable[..., :class:`.PrimaryEntryPointCommand`]
+        A decorator that converts the provided method into a :class:`.PrimaryEntryPointCommand`.
+    """
+    return application_command(
+        cls=PrimaryEntryPointCommand,
+        checks=checks,
+        cog=cog,
+        contexts=contexts,
+        cooldown=cooldown,
+        default_member_permissions=default_member_permissions,
+        description=description,
+        handler=handler,
         integration_types=integration_types,
         name=name,
         name_localizations=name_localizations,

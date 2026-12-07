@@ -51,6 +51,7 @@ from .commands import (
     ApplicationContext,
     AutocompleteContext,
     MessageCommand,
+    PrimaryEntryPointCommand,
     SlashCommand,
     SlashCommandGroup,
     UserCommand,
@@ -349,9 +350,25 @@ class ApplicationCommandMixin(ABC):
                     ],
                     "contexts": None,
                     "integration_types": None,
+                    "handler": None,
                 }
                 for check, value in to_check.items():
-                    if type(to_check[check]) == list:
+                    if check == "handler" and getattr(cmd, check, None) is None:
+                        # handler unset locally: leave whatever Discord has
+                        continue
+                    if check in ("contexts", "integration_types"):
+                        # Discord returns plain ints; locally these are enums
+                        attr_vals = sorted(
+                            getattr(item, "value", item)
+                            for item in (getattr(cmd, check, None) or [])
+                        )
+                        found_vals = sorted(
+                            getattr(item, "value", item)
+                            for item in (match.get(check) or [])
+                        )
+                        if attr_vals != found_vals:
+                            return True
+                    elif type(to_check[check]) == list:
                         # We need to do some falsy conversion here
                         # The API considers False (autocomplete) and [] (choices) to be falsy values
                         falsy_vals = (False, [])
@@ -1107,6 +1124,58 @@ class ApplicationCommandMixin(ABC):
             default_member_permissions=default_member_permissions,
             guild_ids=guild_ids,
             guild_only=guild_only,
+            integration_types=integration_types,
+            name=name,
+            name_localizations=name_localizations,
+            nsfw=nsfw,
+            **kwargs,
+        )
+
+    def primary_entry_point_command(
+        self,
+        *,
+        checks: list[Callable[[ApplicationContext], bool]] | None = MISSING,
+        cog: Cog | None = MISSING,
+        contexts: set[InteractionContextType] | None = MISSING,
+        cooldown: Cooldown | None = MISSING,
+        default_member_permissions: Permissions | None = MISSING,
+        description: str | None = MISSING,
+        handler: int | None = MISSING,
+        integration_types: set[IntegrationType] | None = MISSING,
+        name: str | None = MISSING,
+        name_localizations: dict[str, str] | None = MISSING,
+        nsfw: bool | None = MISSING,
+        **kwargs: Never,
+    ) -> Callable[..., PrimaryEntryPointCommand]:
+        """A shortcut decorator for adding a type-4 Activity entry point command.
+
+        This is equivalent to using :meth:`application_command`, providing
+        the :class:`PrimaryEntryPointCommand` class.
+
+        .. versionadded:: 0.2.5
+
+        Parameters
+        ----------
+        handler: :class:`int` | :obj:`None`
+            ``1`` (APP_HANDLER, the app responds, e.g. with
+            :meth:`.InteractionResponse.launch_activity`) or ``2``
+            (DISCORD_LAUNCH_ACTIVITY, Discord launches the Activity itself).
+
+        Returns
+        -------
+        Callable[..., :class:`PrimaryEntryPointCommand`]
+            A decorator that converts the provided function into a :class:`.PrimaryEntryPointCommand`,
+            adds it to the bot, and returns it.
+        """
+        return self.application_command(
+            cls=PrimaryEntryPointCommand,
+            checks=checks,
+            cog=cog,
+            contexts=contexts,
+            cooldown=cooldown,
+            default_member_permissions=default_member_permissions,
+            description=description,
+            handler=handler,
             integration_types=integration_types,
             name=name,
             name_localizations=name_localizations,

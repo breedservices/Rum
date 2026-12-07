@@ -287,6 +287,26 @@ A shortcut decorator for adding a message command to the bot. This is equivalent
 Callable\[..., `MessageCommand`\]  
 A decorator that converts the provided function into a `.MessageCommand`, adds it to the bot, and returns it.
 
+#### `primary_entry_point_command()`
+
+```python
+primary_entry_point_command(*, checks: list[Callable[[ApplicationContext], bool]] | None = ..., cog: Cog | None = ..., contexts: set[InteractionContextType] | None = ..., cooldown: Cooldown | None = ..., default_member_permissions: Permissions | None = ..., description: str | None = ..., handler: int | None = ..., integration_types: set[IntegrationType] | None = ..., name: str | None = ..., name_localizations: dict[str, str] | None = ..., nsfw: bool | None = ..., **kwargs: Never) -> Callable[..., PrimaryEntryPointCommand]
+```
+
+A shortcut decorator for adding a type-4 Activity entry point command. This is equivalent to using `application_command`, providing the `PrimaryEntryPointCommand` class.
+
+*Added in 0.2.5.*
+
+#### Parameters
+
+handler: `int` | `None`  
+`1` (APP_HANDLER, the app responds, e.g. with `.InteractionResponse.launch_activity`) or `2` (DISCORD_LAUNCH_ACTIVITY, Discord launches the Activity itself).
+
+#### Returns
+
+Callable\[..., `PrimaryEntryPointCommand`\]  
+A decorator that converts the provided function into a `.PrimaryEntryPointCommand`, adds it to the bot, and returns it.
+
 #### `application_command()`
 
 ```python

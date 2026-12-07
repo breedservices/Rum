@@ -70,8 +70,6 @@ __all__ = (
 )
 
 if TYPE_CHECKING:
-    from .http import Session as ClientSession
-
     from .channel import (
         CategoryChannel,
         DMChannel,
@@ -84,6 +82,7 @@ if TYPE_CHECKING:
     from .client import Client
     from .commands import ApplicationCommand, OptionChoice
     from .embeds import Embed
+    from .http import Session as ClientSession
     from .mentions import AllowedMentions
     from .poll import Poll
     from .state import ConnectionState
@@ -1049,7 +1048,7 @@ class InteractionResponse:
         The launched instance's ID is available through
         :attr:`InteractionCallback.activity_instance_id`.
 
-        .. versionadded:: 2.10
+        .. versionadded:: 0.2.5
 
         Raises
         ------
@@ -1964,7 +1963,7 @@ class InteractionCallback:
     activity_instance_id: :class:`str` | :obj:`None`
         The ID of the Activity instance that was launched or joined, if any.
 
-        .. versionadded:: 2.10
+        .. versionadded:: 0.2.5
 
     .. versionadded:: 2.7
     """
