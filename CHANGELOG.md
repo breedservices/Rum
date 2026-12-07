@@ -17,6 +17,7 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Fixed
 
+- Fixed a crash when parsing `GUILD_SCHEDULED_EVENT_USER_ADD` / `GUILD_SCHEDULED_EVENT_USER_REMOVE` for events without a subscriber count.
 - Fixed `Guild.create_role` and `Role.edit` raising `AttributeError` when stripping gradient colours on guilds without enhanced role colours.
 - Fixed music players dropping the port from Discord voice endpoints, which could prevent Lavalink and NodeLink from completing the voice handshake.
 

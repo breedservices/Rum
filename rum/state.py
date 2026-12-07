@@ -1962,7 +1962,7 @@ class ConnectionState:
                 utils._get_as_snowflake(data, "guild_scheduled_event_id")
             )
             if event:
-                event.subscriber_count += 1
+                event.subscriber_count = (event.subscriber_count or 0) + 1
                 guild._add_scheduled_event(event)
                 self.dispatch("scheduled_event_user_add", event, member)
 
@@ -1988,7 +1988,7 @@ class ConnectionState:
                 utils._get_as_snowflake(data, "guild_scheduled_event_id")
             )
             if event:
-                event.subscriber_count -= 1
+                event.subscriber_count = max((event.subscriber_count or 0) - 1, 0)
                 guild._add_scheduled_event(event)
                 self.dispatch("scheduled_event_user_remove", event, member)
 
