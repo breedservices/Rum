@@ -10,6 +10,8 @@ possible (see our [Version Guarantees](docs/version_guarantees.mdx) for more inf
 
 These changes are available on the `master` branch, but have not yet been released.
 
+## [0.2.5] - 2026-12-07
+
 ### Added
 
 - Added embedded Activity support: `InteractionResponse.launch_activity` responds with `LAUNCH_ACTIVITY` (type `12`), and `InteractionCallback.activity_instance_id` exposes the launched Activity instance.
@@ -109,7 +111,8 @@ These changes are available on the `master` branch, but have not yet been releas
   packaging files (`setup.py`, `MANIFEST.in`, `requirements/*.txt`) replaced by the
   Hatchling configuration.
 
-[unreleased]: https://github.com/breedservices/Rum/compare/v0.2.4...HEAD
+[unreleased]: https://github.com/breedservices/Rum/compare/v0.2.5...HEAD
+[0.2.5]: https://github.com/breedservices/Rum/releases/tag/v0.2.5
 [0.2.4]: https://github.com/breedservices/Rum/releases/tag/v0.2.4
 [0.2.1]: https://github.com/breedservices/Rum/releases/tag/v0.2.1
 [0.2.0]: https://github.com/breedservices/Rum/releases/tag/v0.2.0
