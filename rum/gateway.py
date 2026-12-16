@@ -465,6 +465,17 @@ class DiscordWebSocket:
             event=event, predicate=predicate, result=result, future=future
         )
         self._dispatch_listeners.append(entry)
+
+        def _discard(fut: asyncio.Future[Any]) -> None:
+            # A cancelled wait is otherwise kept until an event with the same
+            # name is dispatched, which may never happen.
+            if fut.cancelled():
+                try:
+                    self._dispatch_listeners.remove(entry)
+                except ValueError:
+                    pass
+
+        future.add_done_callback(_discard)
         return future
 
     async def identify(self) -> None:

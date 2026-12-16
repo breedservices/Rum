@@ -21,16 +21,22 @@ class Queue:
 
     __slots__ = ("_history", "_queue", "loop_mode", "max_size")
 
-    def __init__(self, *, max_size: int | None = None) -> None:
+    def __init__(
+        self, *, max_size: int | None = None, max_history: int | None = 100
+    ) -> None:
         """Create a queue.
 
         Parameters
         ----------
         max_size:
             Optional maximum number of queued (upcoming) tracks.
+        max_history:
+            Maximum number of played tracks kept in :attr:`history`. Older
+            entries are dropped once the limit is reached. Defaults to 100;
+            pass ``None`` to keep every played track.
         """
         self._queue: deque[Track] = deque()
-        self._history: deque[Track] = deque()
+        self._history: deque[Track] = deque(maxlen=max_history)
         self.max_size = max_size
         self.loop_mode: str | None = None  # "track", "queue", or None
 

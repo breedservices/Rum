@@ -1016,14 +1016,30 @@ class ViewStore:
         self.__verify_integrity()
 
         view._start_listening_from_store(self)
+        # A persistent view that is reused for many messages only needs one
+        # message-less entry, which dispatch already falls back to. Keeping a
+        # per-message copy for every send would grow forever, as persistent
+        # views never finish. A different persistent view sharing a custom id
+        # keeps the per-message key so it still wins for its own messages.
+        key_message_id = message_id
+        if view.is_persistent():
+            key_message_id = None
+            for item in view.walk_children():
+                if not item.is_storable():
+                    continue
+                stored = self._views.get((item.type.value, None, item.custom_id))
+                if stored is not None and stored[0] is not view:
+                    key_message_id = message_id
+                    break
+
         for item in view.walk_children():
             if item.is_storable():
-                self._views[(item.type.value, message_id, item.custom_id)] = (
+                self._views[(item.type.value, key_message_id, item.custom_id)] = (
                     view,
                     item,
                 )  # type: ignore
 
-        if message_id is not None:
+        if message_id is not None and key_message_id is not None:
             self._synced_message_views[message_id] = view
 
     def remove_view(self, view: BaseView):

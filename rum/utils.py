@@ -1023,6 +1023,11 @@ async def sane_wait_for(futures, *, timeout):
     )
 
     if len(pending) != 0:
+        # asyncio.wait does not cancel the futures it leaves pending. Without
+        # this they keep running (and holding their arguments) after the
+        # caller has already given up on them.
+        for fut in pending:
+            fut.cancel()
         raise TimeoutError()
 
     return done

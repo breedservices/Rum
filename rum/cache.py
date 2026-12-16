@@ -345,6 +345,10 @@ class DefaultCacheProvider:
         Maximum number of members to keep per guild. The least recently used
         members are dropped beyond that. ``None`` keeps every member, which is
         the default.
+    max_polls: Optional[:class:`int`]
+        Maximum number of polls to keep. Polls hold a reference to their message,
+        so they are dropped least-recently-used beyond that. ``None`` keeps every
+        poll. Defaults to ``1000``.
 
     Attributes
     ----------
@@ -367,11 +371,13 @@ class DefaultCacheProvider:
         max_messages: int | None = 1000,
         max_users: int | None = None,
         max_members: int | None = None,
+        max_polls: int | None = 1000,
         rules: Mapping[CacheKind, CacheRule] | None = None,
     ) -> None:
         self.max_messages = max_messages
         self.max_users = max_users
         self.max_members = max_members
+        self.max_polls = max_polls
         self.rules: dict[CacheKind, CacheRule] = dict(rules or {})
         self.state: ConnectionState | None = None
         self.keeps_object_references: bool = True
@@ -435,7 +441,10 @@ class DefaultCacheProvider:
         return self.cache_for(CacheKind.STICKER)
 
     def create_poll_cache(self) -> MutableMapping[int, Any]:
-        return {}
+        # A poll holds its whole message, so the cache must not grow forever.
+        if self.max_polls is None:
+            return {}
+        return LRUCache(self.max_polls)
 
     def create_private_channel_cache(self) -> MutableMapping[int, Any]:
         return {}

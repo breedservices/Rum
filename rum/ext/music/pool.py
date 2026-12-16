@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import re
+import weakref
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from .enums import ServerType
@@ -29,8 +30,13 @@ class NodePool:
     compatibility). Events are dispatched as ``on_music_*`` handlers.
     """
 
-    __slots__ = ("_nodes", "bot")
-    _pools: ClassVar[dict[int, NodePool]] = {}
+    __slots__ = ("_nodes", "bot", "__weakref__")
+    # A weak registry so a pool (and the bot it holds) is not kept alive just
+    # because it was once created. The bot itself keeps its pool alive through
+    # ``bot.music``.
+    _pools: ClassVar[weakref.WeakValueDictionary[int, NodePool]] = (
+        weakref.WeakValueDictionary()
+    )
 
     def __init__(self, bot: rum.Client) -> None:
         """Create and attach a node pool to ``bot``."""

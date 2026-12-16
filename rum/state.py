@@ -138,7 +138,15 @@ class ChunkRequest:
     def get_future(self) -> asyncio.Future[list[Member]]:
         future = self.loop.create_future()
         self.waiters.append(future)
+        # A future cancelled by a timeout would otherwise stay in waiters.
+        future.add_done_callback(self._discard_waiter)
         return future
+
+    def _discard_waiter(self, future: asyncio.Future[Any]) -> None:
+        try:
+            self.waiters.remove(future)
+        except ValueError:
+            pass
 
     def done(self) -> None:
         for future in self.waiters:
@@ -197,7 +205,15 @@ class ChannelInfoRequest:
     def get_future(self) -> asyncio.Future[list[ChannelInfo]]:
         future = self.loop.create_future()
         self.waiters.append(future)
+        # A future cancelled by a timeout would otherwise stay in waiters.
+        future.add_done_callback(self._discard_waiter)
         return future
+
+    def _discard_waiter(self, future: asyncio.Future[Any]) -> None:
+        try:
+            self.waiters.remove(future)
+        except ValueError:
+            pass
 
 
 _log = logging.getLogger(__name__)
@@ -378,6 +394,30 @@ class ConnectionState:
 
     def clear(self, *, views: bool = True) -> None:
         self.user: ClientUser | None = None
+
+        # Requests from the previous gateway session can never complete now,
+        # so release them (and whoever is waiting on them) instead of keeping
+        # their buffered members/channels alive forever.
+        for request in (
+            *getattr(self, "_chunk_requests", {}).values(),
+            *getattr(self, "_channel_info_requests", {}).values(),
+        ):
+            for future in request.waiters:
+                if not future.done():
+                    future.cancel()
+        self._chunk_requests = {}
+        self._channel_info_requests = {}
+
+        # Voice clients belong to the old session. Disconnect them before the
+        # mapping that keeps them reachable is replaced.
+        for voice in list(getattr(self, "_voice_clients", {}).values()):
+            try:
+                self.loop.create_task(voice.disconnect(force=True))
+            except RuntimeError:
+                _log.debug(
+                    "Could not schedule voice disconnect during state clear",
+                    exc_info=True,
+                )
         # Originally, this code used WeakValueDictionary to maintain references to the
         # global user mapping.
 
@@ -586,6 +626,9 @@ class ConnectionState:
         for sticker in guild.stickers:
             self._stickers.pop(sticker.id, None)
 
+        for sound in getattr(guild, "_sounds", {}).values():
+            self._sounds.pop(sound.id, None)
+
         del guild
 
     @property
@@ -757,6 +800,10 @@ class ConnectionState:
                 guild_id,
             )
             raise
+        finally:
+            # The request is only removed by a complete chunk response. If
+            # the wait fails or is cancelled, release it ourselves.
+            self._chunk_requests.pop(request.nonce, None)
 
     async def _delay_ready(self) -> None:
         if self.cache_app_emojis and self.application_id:
@@ -809,6 +856,7 @@ class ConnectionState:
                             guild.shard_id,
                             guild.id,
                         )
+                        self._chunk_requests.pop(guild.id, None)
                 if info_future:
                     try:
                         await asyncio.wait_for(info_future, timeout=5.0)
@@ -818,6 +866,7 @@ class ConnectionState:
                             guild.shard_id,
                             guild.id,
                         )
+                        self._channel_info_requests.pop(guild.id, None)
 
                 if guild.unavailable is False:
                     self.dispatch("guild_available", guild)
@@ -936,6 +985,8 @@ class ConnectionState:
         raw = RawMessageDeleteEvent(data)
         found = self._get_message(raw.message_id)
         raw.cached_message = found
+        self._polls.pop(raw.message_id, None)
+        self.purge_message_view(raw.message_id)
         self.dispatch("raw_message_delete", raw)
         if self._messages is not None and found is not None:
             self.dispatch("message_delete", found)
@@ -953,6 +1004,9 @@ class ConnectionState:
         else:
             found_messages = []
         raw.cached_messages = found_messages
+        for message_id in raw.message_ids:
+            self._polls.pop(message_id, None)
+            self.purge_message_view(message_id)
         self.dispatch("raw_bulk_message_delete", raw)
         if found_messages:
             self.dispatch("bulk_message_delete", found_messages)
@@ -1655,6 +1709,7 @@ class ConnectionState:
             await asyncio.wait_for(self.chunk_guild(guild), timeout=60.0)
         except asyncio.TimeoutError:
             _log.info("Somehow timed out waiting for chunks.")
+            self._chunk_requests.pop(guild.id, None)
 
         if unavailable is False:
             self.dispatch("guild_available", guild)

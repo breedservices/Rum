@@ -257,8 +257,6 @@ class VoiceConnectionState:
         self._disconnected = asyncio.Event()
         self._runner: asyncio.Task[None] | None = None
         self._connector: asyncio.Task[None] | None = None
-        self._socket_reader = SocketEventReader(self)
-        self._socket_reader.start()
         self.recording_done_callbacks: list[
             tuple[Callable[..., Coroutine[Any, Any, Any]], tuple[Any, ...]]
         ] = []
@@ -268,6 +266,11 @@ class VoiceConnectionState:
             raise RuntimeError("client self ID is not set")
         if not self.channel_id:
             raise RuntimeError("client channel being connected to is not set")
+
+        # Started only after the checks above: a failing constructor would
+        # otherwise leave a thread parked forever with no way to stop it.
+        self._socket_reader = SocketEventReader(self)
+        self._socket_reader.start()
 
         self.dave_session: davey.DaveSession | None = None
         self.dave_protocol_version: int = 0

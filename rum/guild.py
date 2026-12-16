@@ -727,7 +727,9 @@ class Guild(Hashable):
         self._state._add_sound(sound)
 
     def _remove_sound(self, sound_id: int) -> None:
-        self._sounds.pop(sound_id, None)
+        sound = self._sounds.pop(sound_id, None)
+        if sound is not None:
+            self._state._remove_sound(sound)
 
     async def fetch_sounds(self) -> list[SoundboardSound]:
         """|coro|
@@ -1248,6 +1250,11 @@ class Guild(Hashable):
         key = tuple(map(int, role_ids))
         shared = self._role_arrays.get(key)
         if shared is None:
+            if len(self._role_arrays) >= 1024:
+                # Sharing the arrays is only an optimisation; dropping the
+                # cache is safe and keeps historical role sets from piling up
+                # until the next GUILD_CREATE/UPDATE.
+                self._role_arrays.clear()
             shared = utils.SnowflakeList(key, is_sorted=True)
             self._role_arrays[key] = shared
         return shared

@@ -746,7 +746,13 @@ class FFmpegOpusAudio(FFmpegAudio):
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
         )
-        out, _ = proc.communicate(timeout=20)
+        try:
+            out, _ = proc.communicate(timeout=20)
+        except subprocess.TimeoutExpired:
+            # communicate() does not kill the child when it times out; the
+            # process would keep running with its reference dropped.
+            proc.kill()
+            out, _ = proc.communicate()
         output = out.decode("utf8")
         codec = bitrate = None
 
@@ -871,7 +877,13 @@ class AudioPlayer(threading.Thread):
                 self._resumed.wait()
                 continue
 
-            data = self.source.read()
+            source = self.source
+            data = source.read()
+
+            if source is not self.source:
+                # The source was swapped while reading; this data belongs to
+                # the old one and is discarded.
+                continue
 
             if not data:
                 self.stop()
@@ -927,6 +939,14 @@ class AudioPlayer(threading.Thread):
         self._end.set()
         self._resumed.set()
         self._speak(SpeakingState.none)
+        if self.is_alive():
+            # A source blocked in read() (a stalled ffmpeg/pipe/network input)
+            # would otherwise keep this thread and its subprocess alive
+            # forever. cleanup() closes the underlying stream so read returns.
+            try:
+                self.source.cleanup()
+            except Exception:
+                _log.exception("Exception cleaning up audio source on stop")
 
     def pause(self, *, update_speaking: bool = True) -> None:
         self._resumed.clear()
@@ -950,8 +970,16 @@ class AudioPlayer(threading.Thread):
     def set_source(self, source: AudioSource) -> None:
         with self._lock:
             self.pause(update_speaking=False)
+            old = self.source
             self.source = source
             self.resume(update_speaking=False)
+        if old is not source:
+            # Releases the old source (and unblocks a read in progress, which
+            # _do_run then discards).
+            try:
+                old.cleanup()
+            except Exception:
+                _log.exception("Exception cleaning up replaced audio source")
 
     def _speak(self, speaking: SpeakingState) -> None:
         try:

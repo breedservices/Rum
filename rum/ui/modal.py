@@ -61,6 +61,11 @@ if TYPE_CHECKING:
 
 M = TypeVar("M", bound="Modal", covariant=True)
 
+# Discord expires modal interactions after 15 minutes. Stored modals use this
+# as an implicit timeout so a dismissed modal does not stay in the store
+# forever when no explicit timeout was given.
+DEFAULT_MODAL_TIMEOUT: float = 15 * 60.0
+
 
 class BaseModal(ItemInterface):
     """The base class for creating pop-up modals.
@@ -104,13 +109,24 @@ class BaseModal(ItemInterface):
 
     def _start_listening_from_store(self, store: ModalStore, user_id: int) -> None:
         self._cancel_callback = partial(store.remove_modal, user_id=user_id)
-        if self.timeout:
-            loop = asyncio.get_running_loop()
-            if self._timeout_task is not None:
-                self._timeout_task.cancel()
+        loop = asyncio.get_running_loop()
+        if self._timeout_task is not None:
+            self._timeout_task.cancel()
 
+        if self.timeout:
             self._timeout_expiry = time.monotonic() + self.timeout
             self._timeout_task = loop.create_task(self._timeout_task_impl())
+        else:
+            self._timeout_task = loop.create_task(
+                self._expire_from_store(DEFAULT_MODAL_TIMEOUT)
+            )
+
+    async def _expire_from_store(self, timeout: float) -> None:
+        try:
+            await asyncio.sleep(timeout)
+        except asyncio.CancelledError:
+            return
+        self._dispatch_timeout()
 
     def _dispatch_timeout(self):
         if self._stopped.done():
