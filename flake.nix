@@ -10,12 +10,26 @@
     let
       inherit (nixpkgs) lib;
       forAllSystems = lib.genAttrs lib.systems.flakeExposed;
-
-      # Keep the package version in sync with pyproject.toml.
       version = (lib.importTOML ./pyproject.toml).project.version;
     in
     {
-      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
+      formatter = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        pkgs.writeShellApplication {
+          name = "nixfmt-formatter";
+          runtimeInputs = [ pkgs.nixfmt ];
+          text = ''
+            if [ "$#" -eq 0 ]; then
+              find . -name '*.nix' -not -path './.git/*' -not -path './.venv/*' -not -path './result*/*' -exec nixfmt {} +
+            else
+              nixfmt "$@"
+            fi
+          '';
+        }
+      );
 
       packages = forAllSystems (
         system:
@@ -45,8 +59,6 @@
                 ]
                 ++ lib.optional (lib.versionOlder python3.version "3.14") backports-zstd
                 ++ extraDeps;
-
-              # nixpkgs ships msgspec 0.21.x; pyproject.toml asks for ~=0.22.0.
               pythonRelaxDeps = [ "msgspec" ];
 
               pythonImportsCheck = [
@@ -63,9 +75,6 @@
             };
 
           rum = mkRum { extraDeps = [ ]; };
-
-          # The `voice` extra also needs `davey`, which is not in nixpkgs
-          # yet, so this currently only adds PyNaCl.
           rum-voice = mkRum {
             extraDeps = with python3.pkgs; [ pynacl ];
           };
@@ -87,20 +96,24 @@
             packages = [
               python3
               pkgs.uv
+              pkgs.git
             ];
 
             env = {
-              # Use the Nix-provided Python 3.13; never download one.
               UV_PYTHON_DOWNLOADS = "never";
               UV_PYTHON = python3.interpreter;
             };
 
-            # Install everything from uv.lock (runtime + voice extra +
-            # dev/test groups) into .venv, then activate it.
-            # `uv sync` is idempotent, so re-entering the shell is cheap.
             shellHook = ''
-              uv sync --locked --group dev --group test --extra voice
-              source .venv/bin/activate
+              repo_root="$(git rev-parse --show-toplevel 2>/dev/null || printf '%s' "$PWD")"
+              if [ -f "$repo_root/pyproject.toml" ] && [ -f "$repo_root/uv.lock" ]; then
+                if ! (cd "$repo_root" && uv sync --locked --group dev --group test --extra voice); then
+                  echo "warning: uv sync failed; using existing .venv if present" >&2
+                fi
+                if [ -f "$repo_root/.venv/bin/activate" ]; then
+                  source "$repo_root/.venv/bin/activate"
+                fi
+              fi
             '';
           };
         }

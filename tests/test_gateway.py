@@ -49,10 +49,10 @@ try:  # Python 3.14 and later
         return zstd.compress(data)
 
 except ImportError:  # pragma: no cover
-    import zstandard
+    from backports import zstd
 
     def compress(data: bytes) -> bytes:
-        return zstandard.ZstdCompressor().compress(data)
+        return zstd.compress(data)
 
 
 async def _echo_server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
