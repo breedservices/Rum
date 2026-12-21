@@ -197,3 +197,7 @@ rum-cache.sqlite3-wal
 # benchmark virtual environments and results
 benchmark/.venvs/
 benchmark/results.json
+
+# Nix
+/result
+/result-*
