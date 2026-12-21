@@ -1,0 +1,25 @@
+[package]
+name = "rum-native"
+version = "0.2.5"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+name = "rum_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.30.1", features = ["extension-module", "abi3-py311"] }
+
+# Fast compiles: no debug info, plenty of codegen units, no LTO.
+[profile.dev]
+opt-level = 1
+debug = false
+codegen-units = 256
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = false
+codegen-units = 16

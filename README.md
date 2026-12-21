@@ -175,9 +175,23 @@ uv sync --group dev --group test --extra voice
 # Run the tests
 uv run pytest
 
+# Run the tests with the pure-Python cache fallback
+uv run pytest --pure-cache
+
 # Build the sdist and wheel
 uv build
+
+# Build the optional Rust cache extension into rum/_native.*.so
+uv run python scripts/build_native.py
 ```
+
+The Rust cache extension is optional. When it is built, bounded or ruled caches
+use `LRUCache` or `RuledCache`; unbounded caches use plain dictionaries.
+`uv build` and editable installs compile it when `cargo` is installed, and `rum`
+falls back to the pure Python caches when it is missing or the build fails. Set
+`RUM_SKIP_NATIVE=1` to skip the build, or `RUM_NATIVE_REQUIRED=1` to make a failed
+build an error. Set `RUM_PURE=1` (or pass `--pure-cache` to pytest) to force the
+pure Python caches at runtime.
 
 Extras are selected with `--extra`, e.g. `uv sync --extra voice`.
 

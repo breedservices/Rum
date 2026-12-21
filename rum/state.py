@@ -418,18 +418,9 @@ class ConnectionState:
                     "Could not schedule voice disconnect during state clear",
                     exc_info=True,
                 )
-        # Originally, this code used WeakValueDictionary to maintain references to the
-        # global user mapping.
-
-        # However, profiling showed that this came with two cons:
-
-        # 1. The __weakref__ slot caused a non-trivial increase in memory
-        # 2. The performance of the mapping caused store_user to be a bottleneck.
-
-        # Since this is undesirable, a mapping is now used instead with stored
-        # references now using a regular dictionary with eviction being done
-        # using __del__. Testing this for memory leaks led to no discernible leaks,
-        # though more testing will have to be done.
+        # The caches come from the cache provider. Users are kept strongly,
+        # and a user is evicted from the cache when its object is garbage
+        # collected (see deref_user).
         provider = self.cache_provider
         self._users = provider.create_user_cache()
         self._emojis = provider.create_emoji_cache()
@@ -521,26 +512,24 @@ class ConnectionState:
 
     def store_user(self, data: UserPayload) -> User:
         user_id = int(data["id"])
-        try:
-            user = self._users[user_id]
-        except KeyError:
+        user = self._users.get(user_id)
+        if user is None:
             user = User(state=self, data=data)
             if user.discriminator != "0000":
                 self._users[user_id] = user
                 user._stored = True
             return user
-        else:
-            if user._matches(data):
-                # The cached user already holds this data, so there is no need
-                # for a copy of it.
-                return user
-            # Making sure we don't mutate the cached user
-            # because we cannot make sure it's up to date.
-            # but still return the updated version of the user.
-            # This make sure data like banner, etc are updated.
-            copied_user = user._copy(user)
-            copied_user._update(data)
-            return copied_user
+        if user._matches(data):
+            # The cached user already holds this data, so there is no need
+            # for a copy of it.
+            return user
+        # Making sure we don't mutate the cached user
+        # because we cannot make sure it's up to date.
+        # but still return the updated version of the user.
+        # This make sure data like banner, etc are updated.
+        copied_user = user._copy(user)
+        copied_user._update(data)
+        return copied_user
 
     def deref_user(self, user_id: int, user: User | None = None) -> None:
         # rum evicts a user from the cache when the User object is garbage
