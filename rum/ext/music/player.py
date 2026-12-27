@@ -21,6 +21,15 @@ _log = logging.getLogger(__name__)
 __all__ = ("Player",)
 
 
+def _coerce_track(track: Track | dict[str, Any]) -> Track:
+    """Normalize a :class:`Track` or raw node track payload into a :class:`Track`."""
+    if isinstance(track, Track):
+        return track
+    if isinstance(track, dict):
+        return Track.from_data(track)
+    raise TypeError("track must be a Track or a raw track dict")
+
+
 class Player(VoiceProtocol):
     """Voice protocol that plays audio through a Lavalink v4 or NodeLink v3 node.
 
@@ -247,7 +256,7 @@ class Player(VoiceProtocol):
 
     async def play(
         self,
-        track: Track,
+        track: Track | dict[str, Any],
         *,
         start: int = 0,
         end: int | None = None,
@@ -256,14 +265,19 @@ class Player(VoiceProtocol):
         pause: bool = False,
         user_data: dict[str, Any] | None = None,
         audio_track_id: str | None = None,
-        next_track: Track | None = None,
+        next_track: Track | dict[str, Any] | None = None,
         fading: AudioFading | dict[str, Any] | None = None,
     ) -> Track:
         """Play or replace a track.
 
+        ``track`` and ``next_track`` may be :class:`Track` instances or raw
+        Lavalink/NodeLink track dicts.
+
         Supports NodeLink/Lavalink options such as ``endTime`` (``end``),
         ``userData``, ``audioTrackId``, ``nextTrack`` preloading, and ``fading``.
         """
+        track = _coerce_track(track)
+        coerced_next = _coerce_track(next_track) if next_track is not None else None
         node = self.node
         guild_id = self.guild_id
         if not node or not guild_id:
@@ -274,8 +288,8 @@ class Player(VoiceProtocol):
         if audio_track_id:
             t["audioTrackId"] = audio_track_id
         payload: dict[str, Any] = {"track": t}
-        if next_track is not None:
-            payload["nextTrack"] = {"encoded": next_track.encoded}
+        if coerced_next is not None:
+            payload["nextTrack"] = {"encoded": coerced_next.encoded}
         if start:
             payload["position"] = start
         if end is not None:
