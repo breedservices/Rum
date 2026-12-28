@@ -33,6 +33,7 @@ from collections.abc import Callable
 from operator import itemgetter
 from typing import TYPE_CHECKING, Any, Literal
 
+from ...cache import _native as _native_cache
 from ..packets.core import OPUS_SILENCE
 from ..packets.rtp import ReceiverReportPacket, RTCPPacket, decode
 from ..utils.dependencies import HAS_DAVEY, HAS_NACL
@@ -66,7 +67,9 @@ __all__ = ("AudioReader",)
 
 
 def is_rtcp(data: bytes) -> bool:
-    return 200 <= data[1] <= 204
+    if _native_cache is not None:
+        return _native_cache.is_rtcp(data)
+    return len(data) > 1 and 200 <= data[1] <= 204
 
 
 class AudioReader:

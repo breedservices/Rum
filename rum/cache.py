@@ -63,6 +63,7 @@ __all__ = (
     "DefaultCacheProvider",
     "LRUCache",
     "MessageCache",
+    "NativeDict",
     "NativeMap",
     "NullCache",
     "RuledCache",
@@ -151,6 +152,9 @@ def trim_fields(value: Any, fields: frozenset[str]) -> None:
     The fields that say what an object is and where it belongs are always
     kept, and the private fields of the model are left alone.
     """
+    if _native is not None:
+        _native.trim_fields(value, fields)
+        return
     kept = fields | KEPT_FIELDS
     for name in getattr(type(value), "__slots__", ()):
         if name.startswith("_") or name in kept:
@@ -352,14 +356,58 @@ class _PureLRUCache(MutableMapping):
 if _native is not None:
     _BaseLRUCache = _native.LRUCache
     _BaseRuledCache = _native.RuledCache
+    _NativeMessageCache = _native.MessageCache
+
+    class NativeDict(_native.NativeDict):  # type: ignore[misc,valid-type]
+        """An unbounded mapping with inline integer keys.
+
+        It behaves like a plain dictionary and keeps insertion order, but
+        stores integer keys in native memory, which uses much less memory than
+        a ``dict``. It is used for the caches that keep every entry.
+        """
+
+        __slots__ = ()
+
+        def keys(self) -> KeysView[Any]:
+            return KeysView(self)
+
+        def values(self) -> ValuesView[Any]:
+            return ValuesView(self)
+
+        def items(self) -> ItemsView[Any, Any]:
+            return ItemsView(self)
+
+        def copy(self):
+            copied = type(self)()
+            copied.update(self.items())
+            return copied
+
+        def __copy__(self):
+            copied = type(self)()
+            copied.update(self.items())
+            return copied
+
+        def __deepcopy__(self, memo):
+            copied = type(self)()
+            memo[id(self)] = copied
+            for key, value in self.items():
+                copied[copy.deepcopy(key, memo)] = copy.deepcopy(value, memo)
+            return copied
+
+        def __reduce__(self):
+            return (type(self), (), {"entries": list(self.items())})
+
+        def __setstate__(self, state):
+            self.update(state["entries"])
+
 else:  # pragma: no cover - depends on the compiled extension
     _BaseLRUCache = _PureLRUCache
     _BaseRuledCache = _PureRuledCache
+    _NativeMessageCache = None
+    NativeDict = dict  # type: ignore[misc,assignment]
 
 
-# NativeMap is an alias for dict. The native table was slower than dict on
-# every hot operation and the memory saving was small, so default caches use
-# plain dictionaries. The alias keeps the public name and imports working.
+# NativeMap is kept as an alias for dict so existing imports keep working.
 NativeMap = dict  # type: ignore[misc,assignment]
 
 
@@ -610,9 +658,9 @@ class DefaultCacheProvider:
         if container is not None:
             return RuledCache(container, rule)
         if max_entries is None and rule.ttl is None and rule.fields is None:
-            return {}
+            return NativeDict()
         if max_entries is None:
-            return RuledCache({}, rule)
+            return RuledCache(NativeDict(), rule)
         return LRUCache(
             max_entries,
             ttl=rule.ttl,
@@ -636,20 +684,20 @@ class DefaultCacheProvider:
     def create_poll_cache(self) -> MutableMapping[int, Any]:
         # A poll holds its whole message, so the cache must not grow forever.
         if self.max_polls is None:
-            return {}
+            return NativeDict()
         return LRUCache(self.max_polls)
 
     def create_private_channel_cache(self) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_private_channel_by_user_cache(self) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_voice_client_cache(self) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_sound_cache(self) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     # Guild-level caches
 
@@ -660,21 +708,21 @@ class DefaultCacheProvider:
         return self.cache_for(CacheKind.MEMBER, max_entries=self.max_members)
 
     def create_guild_thread_cache(self, guild: Any) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_guild_voice_state_cache(self, guild: Any) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_guild_scheduled_event_cache(
         self, guild: Any
     ) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_guild_sound_cache(self, guild: Any) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_guild_stage_instance_cache(self, guild: Any) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_guild_role_cache(self, guild: Any) -> MutableMapping[int, Any]:
         return self.cache_for(CacheKind.ROLE)
@@ -682,6 +730,8 @@ class DefaultCacheProvider:
     def create_message_cache(self) -> MessageCache | None:
         if self.max_messages is None:
             return None
+        if _NativeMessageCache is not None:
+            return _NativeMessageCache(self.max_messages)
         return deque(maxlen=self.max_messages)
 
     def clear_message_cache(self, current: MessageCache | None) -> MessageCache | None:
@@ -693,6 +743,8 @@ class DefaultCacheProvider:
         if self.max_messages is None or current is None:
             return None
         maxlen = getattr(current, "maxlen", self.max_messages)
+        if _NativeMessageCache is not None:
+            return _NativeMessageCache(maxlen)
         return deque(maxlen=maxlen)
 
     # UI stores

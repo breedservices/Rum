@@ -44,6 +44,7 @@ try:
 except ImportError:
     HAS_DAVEY = False
 
+from .cache import _native as _native_cache
 from .errors import DiscordException
 
 if TYPE_CHECKING:
@@ -286,6 +287,8 @@ def libopus_loader(name: str) -> Any:
 
 def _load_default() -> bool:
     global _lib
+    if _native_cache is not None:
+        return _native_cache.load_default()
     try:
         if sys.platform == "win32":
             _basedir = os.path.dirname(os.path.abspath(__file__))
@@ -337,6 +340,9 @@ def load_opus(name: str) -> None:
         The filename of the shared library.
     """
     global _lib
+    if _native_cache is not None:
+        _native_cache.load_opus(name)
+        return
     _lib = libopus_loader(name)
 
 
@@ -351,6 +357,8 @@ def is_loaded() -> bool:
     :class:`bool`
         Indicates if the opus library has been loaded.
     """
+    if _native_cache is not None:
+        return _native_cache.is_loaded()
     global _lib  # noqa: F824
     return _lib is not None
 
@@ -366,7 +374,15 @@ class OpusError(DiscordException):
 
     def __init__(self, code: int = 0, message: str | None = None):
         self.code: int = code
-        msg = message or _lib.opus_strerror(self.code).decode("utf-8")
+        if message is None:
+            if _lib is not None:
+                msg = _lib.opus_strerror(self.code).decode("utf-8")
+            elif _native_cache is not None:
+                msg = _native_cache.opus_strerror(self.code)
+            else:
+                msg = f"libopus error {self.code}"
+        else:
+            msg = message
         _log.info('"%s" has happened', msg)
         super().__init__(msg)
 
@@ -386,6 +402,8 @@ class _OpusStruct:
 
     @staticmethod
     def get_opus_version() -> str:
+        if _native_cache is not None:
+            return _native_cache.get_opus_version()
         if not is_loaded() and not _load_default():
             raise OpusNotLoaded()
 
@@ -415,7 +433,10 @@ class Encoder(_OpusStruct):
         _OpusStruct.get_opus_version()
 
         self.application: int = application_ctl[application]
-        self._state: EncoderStruct = self._create_state()
+        if _native_cache is not None:
+            self._state = _native_cache.OpusEncoder(self.application)
+        else:
+            self._state: EncoderStruct = self._create_state()
 
         self.set_bitrate(bitrate)
         self.set_fec(fec)
@@ -425,6 +446,9 @@ class Encoder(_OpusStruct):
 
     def __del__(self) -> None:
         if hasattr(self, "_state"):
+            if _native_cache is not None:
+                self._state = None
+                return
             _lib.opus_encoder_destroy(self._state)
             # This is a destructor, so it's okay to assign None
             self._state = None  # type: ignore
@@ -438,7 +462,10 @@ class Encoder(_OpusStruct):
     def set_bitrate(self, kbps: int) -> int:
         kbps = min(512, max(16, int(kbps)))
 
-        _lib.opus_encoder_ctl(self._state, CTL_SET_BITRATE, kbps * 1024)
+        if _native_cache is not None:
+            self._state.ctl(CTL_SET_BITRATE, kbps * 1024)
+        else:
+            _lib.opus_encoder_ctl(self._state, CTL_SET_BITRATE, kbps * 1024)
         return kbps
 
     def set_bandwidth(self, req: BAND_CTL) -> None:
@@ -449,7 +476,10 @@ class Encoder(_OpusStruct):
             )
 
         k = band_ctl[req]
-        _lib.opus_encoder_ctl(self._state, CTL_SET_BANDWIDTH, k)
+        if _native_cache is not None:
+            self._state.ctl(CTL_SET_BANDWIDTH, k)
+        else:
+            _lib.opus_encoder_ctl(self._state, CTL_SET_BANDWIDTH, k)
 
     def set_signal_type(self, req: SIGNAL_CTL) -> None:
         if req not in signal_ctl:
@@ -459,15 +489,27 @@ class Encoder(_OpusStruct):
             )
 
         k = signal_ctl[req]
-        _lib.opus_encoder_ctl(self._state, CTL_SET_SIGNAL, k)
+        if _native_cache is not None:
+            self._state.ctl(CTL_SET_SIGNAL, k)
+        else:
+            _lib.opus_encoder_ctl(self._state, CTL_SET_SIGNAL, k)
 
     def set_fec(self, enabled: bool = True) -> None:
-        _lib.opus_encoder_ctl(self._state, CTL_SET_FEC, 1 if enabled else 0)
+        if _native_cache is not None:
+            self._state.ctl(CTL_SET_FEC, 1 if enabled else 0)
+        else:
+            _lib.opus_encoder_ctl(self._state, CTL_SET_FEC, 1 if enabled else 0)
 
     def set_expected_packet_loss_percent(self, percentage: float) -> None:
-        _lib.opus_encoder_ctl(self._state, CTL_SET_PLP, min(100, max(0, int(percentage * 100))))  # type: ignore
+        value = min(100, max(0, int(percentage * 100)))
+        if _native_cache is not None:
+            self._state.ctl(CTL_SET_PLP, value)
+        else:
+            _lib.opus_encoder_ctl(self._state, CTL_SET_PLP, value)  # type: ignore
 
     def encode(self, pcm: bytes, frame_size: int | None = None) -> bytes:
+        if _native_cache is not None:
+            return self._state.encode(pcm, frame_size)
         max_data_bytes = len(pcm)
         # bytes can be used to reference pointer
         pcm_ptr = ctypes.cast(pcm, c_int16_ptr)  # type: ignore
@@ -486,10 +528,16 @@ class Decoder(_OpusStruct):
     def __init__(self) -> None:
         _OpusStruct.get_opus_version()
 
-        self._state = self._create_state()
+        if _native_cache is not None:
+            self._state = _native_cache.OpusDecoder()
+        else:
+            self._state = self._create_state()
 
     def __del__(self):
         if hasattr(self, "_state"):
+            if _native_cache is not None:
+                self._state = None
+                return
             _lib.opus_decoder_destroy(self._state)
             self._state = None
 
@@ -502,16 +550,22 @@ class Decoder(_OpusStruct):
     @staticmethod
     def packet_get_nb_frames(data):
         """Gets the number of frames in an Opus packet"""
+        if _native_cache is not None:
+            return _native_cache.packet_get_nb_frames(data)
         return _lib.opus_packet_get_nb_frames(data, len(data))
 
     @staticmethod
     def packet_get_nb_channels(data):
         """Gets the number of channels in an Opus packet"""
+        if _native_cache is not None:
+            return _native_cache.packet_get_nb_channels(data)
         return _lib.opus_packet_get_nb_channels(data)
 
     @classmethod
     def packet_get_samples_per_frame(cls, data):
         """Gets the number of samples per frame from an Opus packet"""
+        if _native_cache is not None:
+            return _native_cache.packet_get_samples_per_frame(data, cls.SAMPLING_RATE)
         return _lib.opus_packet_get_samples_per_frame(data, cls.SAMPLING_RATE)
 
     def _set_gain(self, adjustment):
@@ -523,6 +577,8 @@ class Decoder(_OpusStruct):
         gain = 10**x/(20.0*256)
         (from opus_defines.h)
         """
+        if _native_cache is not None:
+            return self._state.ctl(CTL_SET_GAIN, adjustment)
         return _lib.opus_decoder_ctl(self._state, CTL_SET_GAIN, adjustment)
 
     def set_gain(self, dB):
@@ -538,11 +594,15 @@ class Decoder(_OpusStruct):
     def _get_last_packet_duration(self):
         """Gets the duration (in samples) of the last packet successfully decoded or concealed."""
 
+        if _native_cache is not None:
+            return self._state.get_last_packet_duration()
         ret = ctypes.c_int32()
         _lib.opus_decoder_ctl(self._state, CTL_LAST_PACKET_DURATION, ctypes.byref(ret))
         return ret.value
 
     def decode(self, data: bytes | None, *, fec: bool = True):
+        if _native_cache is not None:
+            return self._state.decode(data, fec)
         if data is None and fec:
             raise OpusError(
                 message="Invalid arguments: FEC cannot be used with null data"

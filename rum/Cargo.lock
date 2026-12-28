@@ -105,6 +105,7 @@ dependencies = [
 name = "rum-native"
 version = "0.2.5"
 dependencies = [
+ "libc",
  "pyo3",
 ]
 

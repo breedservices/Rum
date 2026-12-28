@@ -199,4 +199,4 @@ benchmark/.venvs/
 benchmark/results.json
 
 # Rust build output
-rust/target/
+rum/target/

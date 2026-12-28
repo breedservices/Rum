@@ -36,7 +36,7 @@ from collections.abc import MutableMapping
 import pytest
 
 import rum
-from rum.cache import CacheRule, LRUCache, RuledCache
+from rum.cache import CacheRule, LRUCache, NativeDict, RuledCache
 from rum.member import Member
 from rum.state import ConnectionState
 
@@ -113,13 +113,16 @@ def test_provider_bounds_the_user_and_member_caches():
     assert isinstance(provider.create_guild_member_cache(None), LRUCache)
     assert isinstance(provider.create_poll_cache(), LRUCache)
     assert not isinstance(rum.DefaultCacheProvider().create_user_cache(), LRUCache)
-    assert type(rum.DefaultCacheProvider(max_polls=None).create_poll_cache()) is dict
+    assert type(rum.DefaultCacheProvider(max_polls=None).create_poll_cache()) in (
+        dict,
+        NativeDict,
+    )
 
 
 def test_cache_without_a_rule_is_a_plain_dict():
     provider = rum.DefaultCacheProvider()
-    assert type(provider.create_guild_cache()) is dict
-    assert type(provider.create_guild_member_cache(None)) is dict
+    assert type(provider.create_guild_cache()) in (dict, NativeDict)
+    assert type(provider.create_guild_member_cache(None)) in (dict, NativeDict)
 
 
 def test_cache_key_cycles_are_collected():
@@ -152,6 +155,71 @@ def test_native_map_is_a_dict_alias():
     assert cache_module.NativeMap is dict
     if cache_module._native is not None:
         assert cache_module._native.NativeMap is dict
+
+
+def test_native_dict_behaves_like_a_dict():
+    cache = NativeDict()
+    cache[1] = "one"
+    cache["two"] = 2
+    cache[(3, 4)] = "tuple"
+    assert cache[1] == "one"
+    assert cache["two"] == 2
+    assert cache[(3, 4)] == "tuple"
+    assert list(cache) == [1, "two", (3, 4)]
+    assert list(cache.keys()) == [1, "two", (3, 4)]
+    assert list(cache.values()) == ["one", 2, "tuple"]
+    assert list(cache.items()) == [(1, "one"), ("two", 2), ((3, 4), "tuple")]
+    assert cache.get("missing", "default") == "default"
+    assert cache.setdefault("two", 9) == 2
+    assert cache.setdefault("three", 3) == 3
+    assert cache.pop("two") == 2
+    assert cache.pop("missing", None) is None
+    assert cache.popitem() == ("three", 3)
+    assert cache == {1: "one", (3, 4): "tuple"}
+    assert len(cache) == 2
+    assert "two" not in cache
+    cache.update([("a", 1)], b=2)
+    assert cache["a"] == 1 and cache["b"] == 2
+    copied = cache.copy()
+    assert copied == cache and copied is not cache
+    copied["c"] = 3
+    assert "c" not in cache
+    cache.clear()
+    assert not cache and len(cache) == 0
+    with pytest.raises(TypeError):
+        cache[[1]] = "unhashable"
+
+
+def test_native_dict_copy_deepcopy_and_pickle_match():
+    cache = NativeDict()
+    cache[1] = ["one"]
+    cache["two"] = {"nested": 2}
+    shallow = copy.copy(cache)
+    deep = copy.deepcopy(cache)
+    restored = pickle.loads(pickle.dumps(cache))
+    for clone in (shallow, deep, restored):
+        assert type(clone) is type(cache)
+        assert list(clone.items()) == list(cache.items())
+        assert clone == cache
+    assert shallow[1] is cache[1]
+    assert deep[1] is not cache[1]
+    assert restored[1] == cache[1] and restored[1] is not cache[1]
+    shallow["three"] = 3
+    assert "three" not in cache
+
+
+def test_native_dict_key_cycles_are_collected():
+    class Key:
+        pass
+
+    cache = NativeDict()
+    key = Key()
+    key.cache = cache
+    cache[key] = "value"
+    ref = weakref.ref(key)
+    del cache, key
+    gc.collect()
+    assert ref() is None
 
 
 def test_cache_copy_deepcopy_and_pickle_match():
@@ -1017,3 +1085,76 @@ def test_cached_message_does_not_keep_the_raw_payload():
     del payload
     gc.collect()
     assert ref() is None
+
+
+def test_message_cache_evicts_and_looks_up_by_id():
+    provider = rum.DefaultCacheProvider(max_messages=3)
+    cache = provider.create_message_cache()
+    assert cache is not None
+    assert cache.maxlen == 3
+
+    class Message:
+        def __init__(self, message_id: int) -> None:
+            self.id = message_id
+
+        def __eq__(self, other: object) -> bool:
+            return isinstance(other, Message) and other.id == self.id
+
+    messages = [Message(index) for index in range(5)]
+    for message in messages:
+        cache.append(message)
+
+    assert len(cache) == 3
+    assert list(cache) == [messages[2], messages[3], messages[4]]
+    assert list(reversed(cache)) == [messages[4], messages[3], messages[2]]
+
+    if rum.cache._native is not None:
+        assert isinstance(cache, rum.cache.MessageCache)
+        assert cache.get(4) is messages[4]
+        assert cache.get(0) is None
+        assert messages[3] in cache
+        assert messages[0] not in cache
+
+    cache.remove(messages[4])
+    assert list(cache) == [messages[2], messages[3]]
+    with pytest.raises(ValueError):
+        cache.remove(messages[4])
+
+    if rum.cache._native is not None:
+        copied = cache.copy()
+        assert list(copied) == list(cache)
+        copied.append(messages[4])
+        assert messages[4] not in cache
+
+    cleared = provider.clear_message_cache(cache)
+    assert cleared is not None
+    assert cleared.maxlen == 3
+    assert len(cleared) == 0
+    cache.clear()
+    assert not cache
+
+
+def test_trim_fields_keeps_named_and_private_fields():
+    class Thing:
+        __slots__ = ("id", "name", "topic", "_private")
+
+        def __init__(self) -> None:
+            self.id = 1
+            self.name = "name"
+            self.topic = "topic"
+            self._private = "private"
+
+    thing = Thing()
+    rum.trim_fields(thing, frozenset({"name"}))
+    assert thing.id == 1
+    assert thing.name == "name"
+    assert thing.topic is None
+    assert thing._private == "private"
+
+    class NoSlots:
+        pass
+
+    value = NoSlots()
+    value.name = "kept"
+    rum.trim_fields(value, frozenset())
+    assert value.name == "kept"

@@ -20,7 +20,7 @@ except ImportError:  # pragma: no cover - only when run outside a build backend
     BuildHookInterface = object  # type: ignore[assignment,misc]
 
 ROOT = Path(__file__).resolve().parent
-CRATE_DIR = ROOT / "rust"
+CRATE_DIR = ROOT / "rum"
 LIB_NAME = "rum_native"
 EXT_NAME = "_native.pyd" if os.name == "nt" else "_native.abi3.so"
 
@@ -33,6 +33,24 @@ def _artifact(profile: str) -> Path:
     else:
         name = f"lib{LIB_NAME}.so"
     return CRATE_DIR / "target" / profile / name
+
+
+def _cargo_env() -> dict[str, str]:
+    """Uses sccache and a fast linker when they are installed."""
+    env = os.environ.copy()
+    if "RUSTC_WRAPPER" not in env:
+        sccache = shutil.which("sccache")
+        if sccache:
+            env["RUSTC_WRAPPER"] = sccache
+    if sys.platform.startswith("linux"):
+        flags = env.get("RUSTFLAGS", "")
+        if "-fuse-ld=" not in flags and "-C linker" not in flags:
+            for linker in ("mold", "lld"):
+                if shutil.which(linker):
+                    flag = f"-C link-arg=-fuse-ld={linker}"
+                    env["RUSTFLAGS"] = f"{flags} {flag}".strip()
+                    break
+    return env
 
 
 def build_native(*, release: bool = True) -> Path | None:
@@ -50,7 +68,7 @@ def build_native(*, release: bool = True) -> Path | None:
     if release:
         command.append("--release")
     try:
-        result = subprocess.run(command, check=False)
+        result = subprocess.run(command, check=False, env=_cargo_env())
     except FileNotFoundError:
         print("rum: cargo was not found; skipping the native cache", file=sys.stderr)
         return None

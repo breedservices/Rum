@@ -34,6 +34,7 @@ import threading
 import time
 from typing import TYPE_CHECKING
 
+from ..cache import _native as _native_cache
 from ..types import snowflake
 from .errors import SinkException
 
@@ -105,24 +106,37 @@ class RawData:
     """
 
     def __init__(self, data, client):
-        self.data = bytearray(data)
         self.client = client
+        rtpsize = self.client.mode.endswith("_rtpsize")
 
-        unpacker = struct.Struct(">xxHII")
-        self.sequence, self.timestamp, self.ssrc = unpacker.unpack_from(self.data[:12])
-
-        # RFC3550 5.1: RTP Fixed Header Fields
-        if self.client.mode.endswith("_rtpsize"):
-            # If It Has CSRC Chunks
-            cutoff = 12 + (data[0] & 0b00_0_0_1111) * 4
-            # If It Has A Extension
-            if data[0] & 0b00_0_1_0000:
-                cutoff += 4
+        if _native_cache is not None:
+            (
+                self.sequence,
+                self.timestamp,
+                self.ssrc,
+                self.header,
+                payload,
+            ) = _native_cache.parse_rtp_raw(data, rtpsize)
+            self.data = bytearray(payload)
         else:
-            cutoff = 12
+            self.data = bytearray(data)
+            unpacker = struct.Struct(">xxHII")
+            self.sequence, self.timestamp, self.ssrc = unpacker.unpack_from(
+                self.data[:12]
+            )
 
-        self.header = data[:cutoff]
-        self.data = self.data[cutoff:]
+            # RFC3550 5.1: RTP Fixed Header Fields
+            if rtpsize:
+                # If It Has CSRC Chunks
+                cutoff = 12 + (data[0] & 0b00_0_0_1111) * 4
+                # If It Has A Extension
+                if data[0] & 0b00_0_1_0000:
+                    cutoff += 4
+            else:
+                cutoff = 12
+
+            self.header = data[:cutoff]
+            self.data = self.data[cutoff:]
 
         self.decrypted_data = getattr(self.client, f"_decrypt_{self.client.mode}")(
             self.header, self.data

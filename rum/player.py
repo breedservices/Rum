@@ -42,6 +42,7 @@ from collections.abc import Callable
 from math import floor
 from typing import IO, TYPE_CHECKING, Any, Generic, TypeVar
 
+from .cache import _native as _native_cache
 from .enums import SpeakingState
 from .errors import ClientException
 from .oggparse import OggStream
@@ -818,11 +819,13 @@ class PCMVolumeTransformer(AudioSource, Generic[AT]):
         self.original.cleanup()
 
     def read(self) -> bytes:
-        maxval = 0x7FFF
-        minval = -0x8000
-
         volume = min(self._volume, 2.0)
         ret = self.original.read()
+        if _native_cache is not None:
+            return _native_cache.pcm_volume(ret, volume)
+
+        maxval = 0x7FFF
+        minval = -0x8000
         samples = array.array("h")
         samples.frombytes(ret)
         for i in range(len(samples)):

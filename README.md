@@ -185,10 +185,16 @@ uv build
 uv run python scripts/build_native.py
 ```
 
-The Rust cache extension is optional. When it is built, bounded or ruled caches
-use `LRUCache` or `RuledCache`; unbounded caches use plain dictionaries.
+The Rust extension is optional. When it is built, bounded or ruled caches use
+`LRUCache` or `RuledCache`; unbounded caches use `NativeDict`, which behaves like
+a `dict` with inline integer keys and much lower memory use. The message cache
+uses `MessageCache`, and the audio pipeline uses native PCM volume, Ogg, RTP,
+and libopus helpers. Without the extension, the pure Python implementations are
+used.
 `uv build` and editable installs compile it when `cargo` is installed, and `rum`
-falls back to the pure Python caches when it is missing or the build fails. Set
+falls back to the pure Python caches when it is missing or the build fails. The
+crate lives in `rum/` (`rum/Cargo.toml`, `rum/src/lib.rs`). When `sccache` and
+`mold` or `lld` are installed, the build uses them automatically. Set
 `RUM_SKIP_NATIVE=1` to skip the build, or `RUM_NATIVE_REQUIRED=1` to make a failed
 build an error. Set `RUM_PURE=1` (or pass `--pure-cache` to pytest) to force the
 pure Python caches at runtime.
