@@ -5,7 +5,7 @@
 ### `Thumbnail`
 
 ```python
-class Thumbnail(url: str, *, description: str = None, spoiler: bool = False, id: int = None)
+class Thumbnail(url: str, *, description: str = None, spoiler: bool = False, size: ThumbnailSize = <ThumbnailSize.large_responsive: 0>, id: int = None)
 ```
 
 Represents a UI Thumbnail.
@@ -22,6 +22,9 @@ The thumbnail's description, up to 1024 characters.
 
 spoiler: `bool` | `None`  
 Whether the thumbnail has the spoiler overlay. Defaults to `False`.
+
+size: `ThumbnailSize`  
+The size of the thumbnail. Defaults to `ThumbnailSize.large_responsive`.
 
 id: `int` | `None`  
 The thumbnail's ID.

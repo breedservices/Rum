@@ -37,6 +37,7 @@ from ..utils import find, get
 from .button import Button
 from .file import File
 from .item import ItemCallbackType, ViewItem
+from .overflow_menu import OverflowMenu, OverflowMenuGroup
 from .select import Select
 
 __all__ = ("ActionRow",)
@@ -61,6 +62,7 @@ class ActionRow(ViewItem[V]):
 
     - :class:`discord.ui.Select`
     - :class:`discord.ui.Button`
+    - :class:`discord.ui.OverflowMenu`
 
     .. versionadded:: 2.7
 
@@ -150,12 +152,14 @@ class ActionRow(ViewItem[V]):
             A :class:`ViewItem` was not passed.
         """
 
-        if not isinstance(item, (Select, Button)):
-            raise TypeError(f"expected Select or Button, not {item.__class__!r}")
-        if item.row:
+        if not isinstance(item, (Select, Button, OverflowMenu)):
+            raise TypeError(
+                f"expected Select, Button, or OverflowMenu, not {item.__class__!r}"
+            )
+        if isinstance(item, (Button, Select)) and item.row:
             raise ValueError(f"{item.__class__!r}.row is not supported in ActionRow")
         if self.width + item.width > 5:
-            raise ValueError(f"Not enough space left on this ActionRow")
+            raise ValueError("Not enough space left on this ActionRow")
 
         item.parent = self
 
@@ -177,8 +181,11 @@ class ActionRow(ViewItem[V]):
         if item is None:
             return self
         try:
-            self.children.remove(item)
-            item.parent = None
+            if item.parent is self:
+                self.children.remove(item)
+                item.parent = None
+            elif item.parent is not None:
+                item.parent.remove_item(item)
         except ValueError:
             pass
         return self
@@ -201,7 +208,13 @@ class ActionRow(ViewItem[V]):
             return None
         attr = "id" if isinstance(id, int) else "custom_id"
         child = find(lambda i: getattr(i, attr, None) == id, self.children)
-        return child
+        if child is not None:
+            return child
+        for i in self.children:
+            if hasattr(i, "get_item"):
+                if found := i.get_item(id):
+                    return found
+        return None
 
     def add_button(
         self,
@@ -253,6 +266,27 @@ class ActionRow(ViewItem[V]):
         )
 
         return self.add_item(button)
+
+    def add_overflow_menu(
+        self,
+        *groups: OverflowMenuGroup,
+        id: int | None = None,
+    ) -> Self:
+        """Adds an :class:`OverflowMenu` to the action row.
+
+        To append a pre-existing :class:`OverflowMenu`, use the
+        :meth:`add_item` method instead.
+
+        Parameters
+        ----------
+        *groups: :class:`OverflowMenuGroup`
+            The groups of menu action items in the overflow menu.
+        id: :class:`int` | :obj:`None`
+            The overflow menu's ID.
+        """
+
+        menu = OverflowMenu(*groups, id=id)
+        return self.add_item(menu)
 
     @overload
     def add_select(
@@ -415,11 +449,20 @@ class ActionRow(ViewItem[V]):
         """Return the sum of the items' widths."""
         t = 0
         for item in self.children:
-            t += 1 if item.underlying.type is ComponentType.button else 5
+            t += (
+                1
+                if item.underlying.type
+                in (ComponentType.button, ComponentType.overflow_menu)
+                else 5
+            )
         return t
 
     def walk_items(self) -> Iterator[ViewItem]:
-        yield from self.children
+        for item in self.children:
+            if hasattr(item, "walk_items"):
+                yield from item.walk_items()
+            else:
+                yield item
 
     def to_component_dict(self) -> ActionRowPayload:
         self._underlying = self._generate_underlying()

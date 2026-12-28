@@ -1,0 +1,75 @@
+# `rum.ui.menu_action_item`
+
+## Classes
+
+### `MenuActionItem`
+
+```python
+class MenuActionItem(*, label: str, style: MenuActionItemStyle = <MenuActionItemStyle.default: 1>, custom_id: str | None = None, description: str | None = None, url: str | None = None, emoji: str | GuildEmoji | AppEmoji | PartialEmoji | None = None, disabled: bool = False, id: int | None = None)
+```
+
+Represents a UI menu action item used in an `OverflowMenu`.
+
+*Added in 2.8.*
+
+#### Parameters
+
+label: `str`  
+Text that appears on the item; 1-80 characters.
+
+style: `MenuActionItemStyle`  
+The style of the item. Defaults to `MenuActionItemStyle.default`.
+
+custom_id: `str` | `None`  
+The custom ID of the item that gets received during an interaction. Non-link items must have a custom ID; link items must not.
+
+description: `str` | `None`  
+Text that appears below the label; 1-100 characters.
+
+url: `str` | `None`  
+URL for link-style items; max 512 characters.
+
+emoji: `PartialEmoji` | `GuildEmoji` | `AppEmoji` | `str` | `None`  
+The emoji of the item, if available.
+
+disabled: `bool`  
+Whether the item is disabled. Defaults to `False`.
+
+id: `int` | `None`  
+The item's ID.
+
+#### `from_component()`
+
+```python
+from_component(component: MenuActionItemComponent) -> M
+```
+
+#### `to_component_dict()`
+
+```python
+to_component_dict() -> MenuActionItemComponentPayload
+```
+
+#### `is_dispatchable()`
+
+```python
+is_dispatchable() -> bool
+```
+
+#### `is_storable()`
+
+```python
+is_storable() -> bool
+```
+
+#### `is_persistent()`
+
+```python
+is_persistent() -> bool
+```
+
+#### `refresh_component()`
+
+```python
+refresh_component(component: MenuActionItemComponent) -> None
+```

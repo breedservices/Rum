@@ -32,9 +32,8 @@ from typing import TYPE_CHECKING, ClassVar, TypeVar
 
 from ..components import Section as SectionComponent
 from ..components import _component_factory
-from ..enums import ComponentType
+from ..enums import ComponentType, ThumbnailSize
 from ..utils import find, get
-from .button import Button
 from .item import ItemCallbackType, ViewItem
 from .text_display import TextDisplay
 from .thumbnail import Thumbnail
@@ -65,7 +64,8 @@ class Section(ViewItem[V]):
         Sections must have at least 1 item before being sent.
     accessory: :class:`ViewItem` | :obj:`None`
         The section's accessory. This is displayed in the top right of the section.
-        Currently only supports :class:`~discord.ui.Button` and :class:`~discord.ui.Thumbnail`.
+        Currently only supports :class:`~discord.ui.Button`, :class:`~discord.ui.Thumbnail`,
+        and :class:`~discord.ui.OverflowMenu`.
         Sections must have an accessory attached before being sent.
     id: :class:`int` | :obj:`None`
         The section's ID.
@@ -184,9 +184,12 @@ class Section(ViewItem[V]):
         try:
             if item is self.accessory:
                 self.accessory = None
-            else:
+                item.parent = None
+            elif item in self.items:
                 self.items.remove(item)
-            item.parent = None
+                item.parent = None
+            elif item.parent is not None:
+                item.parent.remove_item(item)
         except ValueError:
             pass
         return self
@@ -210,6 +213,9 @@ class Section(ViewItem[V]):
         attr = "id" if isinstance(id, int) else "custom_id"
         if self.accessory and id == getattr(self.accessory, attr, None):
             return self.accessory
+        if self.accessory and hasattr(self.accessory, "get_item"):
+            if found := self.accessory.get_item(id):
+                return found
         child = find(lambda i: getattr(i, attr, None) == id, self.items)
         return child
 
@@ -243,7 +249,8 @@ class Section(ViewItem[V]):
         ----------
         item: :class:`ViewItem`
             The item to set as accessory.
-            Currently only supports :class:`~discord.ui.Button` and :class:`~discord.ui.Thumbnail`.
+            Currently only supports :class:`~discord.ui.Button`, :class:`~discord.ui.Thumbnail`,
+            and :class:`~discord.ui.OverflowMenu`.
 
         Raises
         ------
@@ -266,6 +273,7 @@ class Section(ViewItem[V]):
         *,
         description: str | None = None,
         spoiler: bool = False,
+        size: ThumbnailSize = ThumbnailSize.large_responsive,
         id: int | None = None,
     ) -> Self:
         """Sets a :class:`Thumbnail` with the provided URL as the section's :attr:`accessory`.
@@ -278,11 +286,15 @@ class Section(ViewItem[V]):
             The thumbnail's description, up to 1024 characters.
         spoiler: :class:`bool` | :obj:`None`
             Whether the thumbnail has the spoiler overlay. Defaults to ``False``.
+        size: :class:`ThumbnailSize`
+            The size of the thumbnail. Defaults to :attr:`ThumbnailSize.large_responsive`.
         id: :class:`int` | :obj:`None`
             The thumbnail's ID.
         """
 
-        thumbnail = Thumbnail(url, description=description, spoiler=spoiler, id=id)
+        thumbnail = Thumbnail(
+            url, description=description, spoiler=spoiler, size=size, id=id
+        )
 
         return self.set_accessory(thumbnail)
 
@@ -296,7 +308,7 @@ class Section(ViewItem[V]):
         return self.accessory and self.accessory.is_dispatchable()
 
     def is_persistent(self) -> bool:
-        if not isinstance(self.accessory, Button):
+        if self.accessory is None:
             return True
         return self.accessory.is_persistent()
 
@@ -342,11 +354,16 @@ class Section(ViewItem[V]):
         return self
 
     def walk_items(self) -> Iterator[ViewItem]:
-        r = self.items
+        for item in self.items:
+            if hasattr(item, "walk_items"):
+                yield from item.walk_items()
+            else:
+                yield item
         if self.accessory:
-            yield from r + [self.accessory]
-        else:
-            yield from r
+            if hasattr(self.accessory, "walk_items"):
+                yield from self.accessory.walk_items()
+            else:
+                yield self.accessory
 
     def to_component_dict(self) -> SectionComponentPayload:
         self._underlying = self._generate_underlying()

@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from ..enums import ComponentType
 from ..utils import _get_event_loop, find
+from .color_picker import ColorPicker
 from .core import ItemInterface
 from .input_text import InputText
 from .item import ModalItem
@@ -469,6 +470,10 @@ class DesignerModal(BaseModal):
                 raise TypeError(
                     "DesignerModal does not accept InputText directly. Use Label instead."
                 )
+            if isinstance(item, ColorPicker):
+                raise TypeError(
+                    "DesignerModal does not accept ColorPicker directly. Use Label instead."
+                )
         self._children = value
         for item in self._children:
             item.modal = self
@@ -486,6 +491,10 @@ class DesignerModal(BaseModal):
         if isinstance(item, (InputText,)):
             raise TypeError(
                 f"DesignerModal does not accept InputText directly. Use Label instead."
+            )
+        if isinstance(item, ColorPicker):
+            raise TypeError(
+                "DesignerModal does not accept ColorPicker directly. Use Label instead."
             )
 
         super().add_item(item)

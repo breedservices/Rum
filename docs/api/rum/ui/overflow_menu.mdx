@@ -1,0 +1,153 @@
+# `rum.ui.overflow_menu`
+
+## Classes
+
+### `OverflowMenu`
+
+```python
+class OverflowMenu(*groups: OverflowMenuGroup, id: int | None = None)
+```
+
+Represents a UI Overflow Menu.
+
+*Added in 2.8.*
+
+#### Parameters
+
+\*groups: `OverflowMenuGroup`  
+The initial groups in this overflow menu.
+
+id: `int` | `None`  
+The overflow menu's ID.
+
+#### `add_group()`
+
+```python
+add_group(group: OverflowMenuGroup) -> Self
+```
+
+#### `remove_group()`
+
+```python
+remove_group(group: OverflowMenuGroup | int) -> Self
+```
+
+#### `add_item()`
+
+```python
+add_item(item: MenuActionItem, *, group: OverflowMenuGroup | None = None) -> Self
+```
+
+#### `remove_item()`
+
+```python
+remove_item(item: MenuActionItem | str | int) -> Self
+```
+
+#### `get_item()`
+
+```python
+get_item(id: str | int) -> ViewItem | None
+```
+
+#### `walk_items()`
+
+```python
+walk_items() -> Iterator[ViewItem]
+```
+
+#### `is_dispatchable()`
+
+```python
+is_dispatchable() -> bool
+```
+
+#### `is_persistent()`
+
+```python
+is_persistent() -> bool
+```
+
+#### `disable_all_items()`
+
+```python
+disable_all_items(*, exclusions: list[ViewItem] | None = None) -> Self
+```
+
+#### `enable_all_items()`
+
+```python
+enable_all_items(*, exclusions: list[ViewItem] | None = None) -> Self
+```
+
+#### `refresh_component()`
+
+```python
+refresh_component(component: OverflowMenuComponent) -> None
+```
+
+#### `to_component_dict()`
+
+```python
+to_component_dict() -> OverflowMenuComponentPayload
+```
+
+#### `from_component()`
+
+```python
+from_component(component: OverflowMenuComponent) -> OM
+```
+
+### `OverflowMenuGroup`
+
+```python
+class OverflowMenuGroup(*items: MenuActionItem, label: str | None = None)
+```
+
+Represents a group of `MenuActionItem` items in an `OverflowMenu`.
+
+*Added in 2.8.*
+
+#### Parameters
+
+\*items: `MenuActionItem`  
+The initial items in this group.
+
+label: `str` | `None`  
+Header text displayed above the group; 1-80 characters.
+
+#### `add_item()`
+
+```python
+add_item(item: MenuActionItem) -> Self
+```
+
+#### `remove_item()`
+
+```python
+remove_item(item: MenuActionItem | str | int) -> Self
+```
+
+#### `get_item()`
+
+```python
+get_item(id: str | int) -> MenuActionItem | None
+```
+
+#### `walk_items()`
+
+```python
+walk_items() -> Iterator[MenuActionItem]
+```
+
+#### `to_component_dict()`
+
+```python
+to_component_dict()
+```
+
+#### `from_component()`
+
+```python
+from_component(component: OverflowMenuGroupComponent) -> G
+```

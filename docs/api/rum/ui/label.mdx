@@ -18,6 +18,7 @@ The items currently supported are as follows:
 - `discord.ui.RadioGroup`
 - `discord.ui.CheckboxGroup`
 - `discord.ui.Checkbox`
+- `discord.ui.ColorPicker`
 
 *Added in 2.7.*
 
@@ -255,6 +256,30 @@ Whether this checkbox is selected by default or not.
 
 id: `int` | `None`  
 The checkbox's ID.
+
+#### `set_color_picker()`
+
+```python
+set_color_picker(*, custom_id: str | None = None, required: bool = True, default: int | None = None, id: int | None = None) -> Self
+```
+
+Set this label's item to a color picker.
+
+To set a pre-existing `ColorPicker`, use the `set_item` method, instead.
+
+#### Parameters
+
+custom_id: `str` | `None`  
+The ID of the color picker that gets received during an interaction.
+
+required: `bool`  
+Whether a color is required to submit the modal. Defaults to `True`.
+
+default: `int` | `None`  
+The color that is pre-selected when the modal opens, as an RGB integer from `0x000000` to `0xFFFFFF`.
+
+id: `int` | `None`  
+The color picker's ID.
 
 #### `is_dispatchable()`
 

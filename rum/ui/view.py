@@ -48,6 +48,8 @@ from ..components import ActionRow as ActionRowComponent
 from ..components import Button as ButtonComponent
 from ..components import Checkbox as CheckboxComponent
 from ..components import CheckboxGroup as CheckboxGroupComponent
+from ..components import Collapsible as CollapsibleComponent
+from ..components import ColorPicker as ColorPickerComponent
 from ..components import Component
 from ..components import Container as ContainerComponent
 from ..components import FileComponent
@@ -55,6 +57,8 @@ from ..components import FileUpload as FileUploadComponent
 from ..components import InputText as InputTextComponent
 from ..components import Label as LabelComponent
 from ..components import MediaGallery as MediaGalleryComponent
+from ..components import MenuActionItem as MenuActionItemComponent
+from ..components import OverflowMenu as OverflowMenuComponent
 from ..components import RadioGroup as RadioGroupComponent
 from ..components import Section as SectionComponent
 from ..components import SelectMenu as SelectComponent
@@ -101,7 +105,15 @@ def _walk_all_components_v2(components: list[Component]) -> Iterator[Component]:
     for item in components:
         if isinstance(item, ActionRowComponent):
             yield from item.children
-        elif isinstance(item, (SectionComponent, ContainerComponent)):
+        elif isinstance(
+            item,
+            (
+                SectionComponent,
+                ContainerComponent,
+                CollapsibleComponent,
+                OverflowMenuComponent,
+            ),
+        ):
             yield from item.walk_components()
         else:
             yield item
@@ -173,6 +185,22 @@ def _component_to_item(component: Component) -> ViewItem[V] | ModalItem | Item:
         from .checkbox import Checkbox
 
         return Checkbox.from_component(component)
+    if isinstance(component, CollapsibleComponent):
+        from .collapsible import Collapsible
+
+        return Collapsible.from_component(component)
+    if isinstance(component, OverflowMenuComponent):
+        from .overflow_menu import OverflowMenu
+
+        return OverflowMenu.from_component(component)
+    if isinstance(component, MenuActionItemComponent):
+        from .menu_action_item import MenuActionItem
+
+        return MenuActionItem.from_component(component)
+    if isinstance(component, ColorPickerComponent):
+        from .color_picker import ColorPicker
+
+        return ColorPicker.from_component(component)
     return Item.from_component(component)
 
 
@@ -947,9 +975,18 @@ class DesignerView(BaseView):
             Maximum number of items has been exceeded (40)
         """
 
-        if isinstance(item._underlying, (SelectComponent, ButtonComponent)):
+        if isinstance(
+            item._underlying,
+            (
+                SelectComponent,
+                ButtonComponent,
+                OverflowMenuComponent,
+                MenuActionItemComponent,
+            ),
+        ):
             raise ValueError(
-                f"cannot add Select or Button to DesignerView directly. Use ActionRow instead."
+                "cannot add Select, Button, OverflowMenu, or MenuActionItem to "
+                "DesignerView directly. Use ActionRow or Section instead."
             )
 
         super().add_item(item)

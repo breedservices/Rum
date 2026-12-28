@@ -18,6 +18,7 @@ The current items supported are as follows:
 - `discord.ui.MediaGallery`
 - `discord.ui.File`
 - `discord.ui.Separator`
+- `discord.ui.Collapsible`
 
 *Added in 2.7.*
 
@@ -199,6 +200,24 @@ The spacing size of the separator. Defaults to `discord.SeparatorSpacingSize.sma
 
 id: `int` | `None`  
 The separator's ID.
+
+#### `add_collapsible()`
+
+```python
+add_collapsible(*items: CollapsibleItem, id: int | None = None) -> Self
+```
+
+Adds a `Collapsible` to the container.
+
+To append a pre-existing `Collapsible`, use `add_item` instead.
+
+#### Parameters
+
+\*items: `CollapsibleItem`  
+The items in the collapsible.
+
+id: `int` | `None`  
+The collapsible's ID.
 
 #### `copy_text()`
 

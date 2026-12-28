@@ -1,0 +1,153 @@
+# `rum.ui.collapsible`
+
+## Classes
+
+### `Collapsible`
+
+```python
+class Collapsible(*items: CollapsibleItem, id: int | None = None)
+```
+
+Represents a UI Collapsible.
+
+*Added in 2.8.*
+
+#### Parameters
+
+\*items: `CollapsibleItem`  
+The initial items in this collapsible.
+
+id: `int` | `None`  
+The collapsible's ID.
+
+#### `add_item()`
+
+```python
+add_item(item: CollapsibleItem) -> Self
+```
+
+#### `remove_item()`
+
+```python
+remove_item(item: CollapsibleItem | str | int) -> Self
+```
+
+#### `get_item()`
+
+```python
+get_item(id: str | int) -> ViewItem | None
+```
+
+#### `walk_items()`
+
+```python
+walk_items() -> Iterator[ViewItem]
+```
+
+#### `is_dispatchable()`
+
+```python
+is_dispatchable() -> bool
+```
+
+#### `is_persistent()`
+
+```python
+is_persistent() -> bool
+```
+
+#### `disable_all_items()`
+
+```python
+disable_all_items(*, exclusions: list[ViewItem] | None = None) -> Self
+```
+
+#### `enable_all_items()`
+
+```python
+enable_all_items(*, exclusions: list[ViewItem] | None = None) -> Self
+```
+
+#### `copy_text()`
+
+```python
+copy_text() -> str
+```
+
+#### `refresh_component()`
+
+```python
+refresh_component(component: CollapsibleComponent) -> None
+```
+
+#### `to_component_dict()`
+
+```python
+to_component_dict() -> CollapsibleComponentPayload
+```
+
+#### `from_component()`
+
+```python
+from_component(component: CollapsibleComponent) -> C
+```
+
+### `CollapsibleItem`
+
+```python
+class CollapsibleItem(*items: ViewItem, label: str, description: str | None = None, expanded: bool = False)
+```
+
+Represents an item inside a `Collapsible`.
+
+*Added in 2.8.*
+
+#### Parameters
+
+\*items: `ViewItem`  
+The initial items in this collapsible item.
+
+label: `str`  
+Text displayed for the item; 1-100 characters.
+
+description: `str` | `None`  
+Text displayed below the label; 1-100 characters.
+
+expanded: `bool`  
+Whether the item is expanded when the message is first displayed.
+
+#### `add_item()`
+
+```python
+add_item(item: ViewItem) -> Self
+```
+
+#### `remove_item()`
+
+```python
+remove_item(item: ViewItem | str | int) -> Self
+```
+
+#### `get_item()`
+
+```python
+get_item(id: str | int) -> ViewItem | None
+```
+
+#### `walk_items()`
+
+```python
+walk_items() -> Iterator[ViewItem]
+```
+
+#### `to_component_dict()`
+
+```python
+to_component_dict()
+```
+
+#### `from_component()`
+
+```python
+from_component(component: CollapsibleItemComponent) -> CI
+```

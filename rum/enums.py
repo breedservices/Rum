@@ -70,6 +70,8 @@ __all__ = (
     "VideoQualityMode",
     "ComponentType",
     "ButtonStyle",
+    "MenuActionItemStyle",
+    "ThumbnailSize",
     "StagePrivacyLevel",
     "InteractionType",
     "InteractionResponseType",
@@ -816,6 +818,10 @@ class ComponentType(Enum):
     radio_group = 21
     checkbox_group = 22
     checkbox = 23
+    collapsible = 24
+    overflow_menu = 25
+    menu_action_item = 26
+    color_picker = 28
 
     def __int__(self):
         return self.value
@@ -851,6 +857,30 @@ class InputTextStyle(Enum):
     paragraph = 2
     multiline = 2
     long = 2
+
+
+class MenuActionItemStyle(Enum):
+    """Menu action item style"""
+
+    default = 1
+    danger = 2
+    link = 3
+
+    def __int__(self):
+        return self.value
+
+
+class ThumbnailSize(Enum):
+    """Thumbnail size"""
+
+    large_responsive = 0
+    large = 1
+    medium_responsive = 2
+    medium = 3
+    small = 4
+
+    def __int__(self):
+        return self.value
 
 
 class ApplicationType(Enum):

@@ -29,12 +29,12 @@ The body of the response, as text.
 ### `Session`
 
 ```python
-class Session(*, proxy: str | None = None, timeout: float = 30.0) -> None
+class Session(*, proxy: str | None = None, timeout: float = 30.0, max_connections: int = 100) -> None
 ```
 
 The HTTP session of the client.
 
-The session keeps one connection per host alive and reuses it, the way a browser does.
+The session keeps a pool of connections per host and reuses them, the way a browser does. Each connection carries one request at a time.
 
 #### Parameters
 
@@ -43,6 +43,9 @@ The proxy every request of the session goes through.
 
 timeout: `float`  
 How long a request may take, in seconds.
+
+max_connections: `int`  
+The most connections kept per host. Defaults to 100.
 
 #### `request()`
 

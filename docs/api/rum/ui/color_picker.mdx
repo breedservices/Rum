@@ -1,0 +1,51 @@
+# `rum.ui.color_picker`
+
+## Classes
+
+### `ColorPicker`
+
+```python
+class ColorPicker(*, custom_id: str | None = None, required: bool = True, default: int | None = None, id: int | None = None)
+```
+
+Represents a UI Color Picker component.
+
+*Added in 2.8.*
+
+#### Parameters
+
+custom_id: `str` | `None`  
+The ID of the color picker that gets received during an interaction.
+
+required: `bool`  
+Whether a color is required to submit the modal. Defaults to `True`.
+
+default: `int` | `None`  
+The color that is pre-selected when the modal opens, as an RGB integer from `0x000000` to `0xFFFFFF`.
+
+id: `int` | `None`  
+The color picker's ID.
+
+#### `to_component_dict()`
+
+```python
+to_component_dict() -> ColorPickerComponentPayload
+```
+
+#### `refresh_state()`
+
+```python
+refresh_state(data) -> None
+```
+
+#### `refresh_from_modal()`
+
+```python
+refresh_from_modal(interaction: Interaction, data: ColorPickerComponentPayload) -> None
+```
+
+#### `from_component()`
+
+```python
+from_component(component: ColorPickerComponent) -> ColorPicker
+```

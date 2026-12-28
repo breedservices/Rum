@@ -35,10 +35,12 @@ from .emoji import PartialEmoji
 from .snowflake import Snowflake
 
 ComponentType = Literal[
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28
 ]
 ButtonStyle = Literal[1, 2, 3, 4, 5, 6]
 InputTextStyle = Literal[1, 2]
+MenuActionItemStyle = Literal[1, 2, 3]
+ThumbnailSize = Literal[0, 1, 2, 3, 4]
 SeparatorSpacingSize = Literal[1, 2]
 SelectDefaultValueType = Literal["channel", "role", "user"]
 
@@ -128,6 +130,7 @@ class ThumbnailComponent(BaseComponent):
     media: UnfurledMediaItem
     description: NotRequired[str]
     spoiler: NotRequired[bool]
+    size: NotRequired[ThumbnailSize]
 
 
 class MediaGalleryItem(TypedDict):
@@ -213,6 +216,46 @@ class CheckboxComponent(BaseComponent):
     default: NotRequired[bool]
 
 
+class CollapsibleItem(TypedDict):
+    label: str
+    description: NotRequired[str]
+    expanded: NotRequired[bool]
+    components: list[AllowedCollapsibleItemComponents]
+
+
+class CollapsibleComponent(BaseComponent):
+    type: Literal[24]
+    items: list[CollapsibleItem]
+
+
+class MenuActionItemComponent(BaseComponent):
+    type: Literal[26]
+    custom_id: NotRequired[str]
+    label: str
+    style: NotRequired[MenuActionItemStyle]
+    description: NotRequired[str]
+    url: NotRequired[str]
+    emoji: NotRequired[PartialEmoji]
+    disabled: NotRequired[bool]
+
+
+class OverflowMenuGroup(TypedDict):
+    label: NotRequired[str]
+    components: list[MenuActionItemComponent]
+
+
+class OverflowMenuComponent(BaseComponent):
+    type: Literal[25]
+    groups: list[OverflowMenuGroup]
+
+
+class ColorPickerComponent(BaseComponent):
+    type: Literal[28]
+    custom_id: str
+    required: NotRequired[bool]
+    default: NotRequired[int]
+
+
 Component = (
     ActionRow
     | ButtonComponent
@@ -230,11 +273,19 @@ Component = (
     | RadioGroupComponent
     | CheckboxGroupComponent
     | CheckboxComponent
+    | CollapsibleComponent
+    | OverflowMenuComponent
+    | MenuActionItemComponent
+    | ColorPickerComponent
 )
 
-AllowedActionRowComponents = ButtonComponent | InputText | SelectMenu
+AllowedActionRowComponents = (
+    ButtonComponent | OverflowMenuComponent | InputText | SelectMenu
+)
 
-AllowedSectionAccessories = ThumbnailComponent | ButtonComponent
+AllowedSectionAccessories = (
+    ThumbnailComponent | ButtonComponent | OverflowMenuComponent
+)
 
 AllowedSectionComponents = TextDisplayComponent
 
@@ -245,6 +296,16 @@ AllowedContainerComponents = (
     | FileComponent
     | SeparatorComponent
     | SectionComponent
+    | CollapsibleComponent
+)
+
+AllowedCollapsibleItemComponents = (
+    ActionRow
+    | SectionComponent
+    | TextDisplayComponent
+    | MediaGalleryComponent
+    | FileComponent
+    | SeparatorComponent
 )
 
 AllowedLabelComponents = (
@@ -254,4 +315,5 @@ AllowedLabelComponents = (
     | RadioGroupComponent
     | CheckboxComponent
     | CheckboxGroupComponent
+    | ColorPickerComponent
 )

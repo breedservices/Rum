@@ -159,8 +159,11 @@ class ViewItem(Item[V]):
     - :class:`discord.ui.File`
     - :class:`discord.ui.Separator`
     - :class:`discord.ui.Container`
+    - :class:`discord.ui.Collapsible`
+    - :class:`discord.ui.OverflowMenu`
+    - :class:`discord.ui.MenuActionItem`
 
-    Additionally, :class:`discord.ui.ActionRow` should be used in :class:`discord.ui.DesignerView` to support :class:`discord.ui.Button` and :class:`discord.ui.Select`.
+    Additionally, :class:`discord.ui.ActionRow` should be used in :class:`discord.ui.DesignerView` to support :class:`discord.ui.Button`, :class:`discord.ui.Select`, and :class:`discord.ui.OverflowMenu`.
 
     .. versionadded:: 2.7
     """
@@ -242,6 +245,7 @@ class ModalItem(Item[M]):
     - :class:`discord.ui.RadioGroup`
     - :class:`discord.ui.CheckboxGroup`
     - :class:`discord.ui.Checkbox`
+    - :class:`discord.ui.ColorPicker`
 
     .. versionadded:: 2.7
     """

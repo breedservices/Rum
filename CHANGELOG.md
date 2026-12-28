@@ -12,6 +12,10 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Added
 
+- Added Components V2 support for `Collapsible` (type `24`), `OverflowMenu` (type `25`), and `MenuActionItem` (type `26`), including `CollapsibleItem` and `OverflowMenuGroup` payload types, `MenuActionItemStyle`, and the matching `rum.ui` wrappers. Overflow Menus can be used in `ActionRow`s alongside Buttons or as a `Section` accessory, and Collapsibles can be used at the top level or inside a `Container`.
+- Added the `ColorPicker` modal component (type `28`), `rum.ui.ColorPicker`, and `Label.set_color_picker`.
+- Added `Thumbnail.size` and `ThumbnailSize` (`large_responsive`, `large`, `medium_responsive`, `medium`, `small`) for controlling how Thumbnails display.
+
 ### Changed
 
 ### Fixed

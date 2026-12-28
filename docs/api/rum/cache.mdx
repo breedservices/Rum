@@ -15,7 +15,7 @@ Every kind has its own rule, so a bot can cache the members of one guild and no 
 ### `CacheProvider`
 
 ```python
-class CacheProvider(*, max_messages: int | None = 1000, max_users: int | None = None, max_members: int | None = None, rules: Mapping[CacheKind, CacheRule] | None = None) -> None
+class CacheProvider(*, max_messages: int | None = 1000, max_users: int | None = None, max_members: int | None = None, max_polls: int | None = 1000, rules: Mapping[CacheKind, CacheRule] | None = None) -> None
 ```
 
 Alias for `DefaultCacheProvider` for convenience.
@@ -45,7 +45,7 @@ The fields to keep. Every other field is dropped when the entry is cached, so th
 ### `DefaultCacheProvider`
 
 ```python
-class DefaultCacheProvider(*, max_messages: int | None = 1000, max_users: int | None = None, max_members: int | None = None, rules: Mapping[CacheKind, CacheRule] | None = None) -> None
+class DefaultCacheProvider(*, max_messages: int | None = 1000, max_users: int | None = None, max_members: int | None = None, max_polls: int | None = 1000, rules: Mapping[CacheKind, CacheRule] | None = None) -> None
 ```
 
 Default cache backend provider.
@@ -64,6 +64,9 @@ Maximum number of users to keep. The least recently used users are dropped beyon
 
 max_members: Optional\[`int`\]  
 Maximum number of members to keep per guild. The least recently used members are dropped beyond that. `None` keeps every member, which is the default.
+
+max_polls: Optional\[`int`\]  
+Maximum number of polls to keep. Polls hold a reference to their message, so they are dropped least-recently-used beyond that. `None` keeps every poll. Defaults to `1000`.
 
 #### Attributes
 
@@ -235,7 +238,7 @@ create_modal_store(state: ConnectionState) -> ModalStore
 ### `DefaultCacheProvider`
 
 ```python
-class DefaultCacheProvider(*, max_messages: int | None = 1000, max_users: int | None = None, max_members: int | None = None, rules: Mapping[CacheKind, CacheRule] | None = None) -> None
+class DefaultCacheProvider(*, max_messages: int | None = 1000, max_users: int | None = None, max_members: int | None = None, max_polls: int | None = 1000, rules: Mapping[CacheKind, CacheRule] | None = None) -> None
 ```
 
 Default cache backend provider.
@@ -254,6 +257,9 @@ Maximum number of users to keep. The least recently used users are dropped beyon
 
 max_members: Optional\[`int`\]  
 Maximum number of members to keep per guild. The least recently used members are dropped beyond that. `None` keeps every member, which is the default.
+
+max_polls: Optional\[`int`\]  
+Maximum number of polls to keep. Polls hold a reference to their message, so they are dropped least-recently-used beyond that. `None` keeps every poll. Defaults to `1000`.
 
 #### Attributes
 
@@ -425,7 +431,7 @@ create_modal_store(state: ConnectionState) -> ModalStore
 ### `LRUCache`
 
 ```python
-class LRUCache(max_entries: int, *, ttl: float | None = None, fields: frozenset[str] | None = None) -> None
+class LRUCache(max_entries, *, ttl=None, fields=None)
 ```
 
 A mapping that drops the least recently used entries beyond a limit.
@@ -442,6 +448,24 @@ How long an entry lives, in seconds.
 
 fields: `frozenset`\[`str`\] | `None`  
 The fields to keep on the entries.
+
+#### `keys()`
+
+```python
+keys() -> KeysView[Any]
+```
+
+#### `values()`
+
+```python
+values() -> ValuesView[Any]
+```
+
+#### `items()`
+
+```python
+items() -> ItemsView[Any, Any]
+```
 
 ### `MessageCache`
 
@@ -471,6 +495,40 @@ remove(message: Message, /) -> Any
 clear() -> Any
 ```
 
+### `NativeDict`
+
+```python
+class NativeDict()
+```
+
+An unbounded mapping with inline integer keys.
+
+It behaves like a plain dictionary and keeps insertion order, but stores integer keys in native memory, which uses much less memory than a `dict`. It is used for the caches that keep every entry.
+
+#### `keys()`
+
+```python
+keys() -> KeysView[Any]
+```
+
+#### `values()`
+
+```python
+values() -> ValuesView[Any]
+```
+
+#### `items()`
+
+```python
+items() -> ItemsView[Any, Any]
+```
+
+#### `copy()`
+
+```python
+copy()
+```
+
 ### `NullCache`
 
 ```python
@@ -482,7 +540,7 @@ A mapping that keeps nothing, for the kinds that are not cached.
 ### `RuledCache`
 
 ```python
-class RuledCache(container: MutableMapping[Any, Any], rule: CacheRule | None = None) -> None
+class RuledCache(container, rule=None)
 ```
 
 A container that applies the rule of its kind.
@@ -496,6 +554,24 @@ Where the entries are kept.
 
 rule: `CacheRule`  
 The rule of the kind.
+
+#### `keys()`
+
+```python
+keys() -> KeysView[Any]
+```
+
+#### `values()`
+
+```python
+values() -> ValuesView[Any]
+```
+
+#### `items()`
+
+```python
+items() -> ItemsView[Any, Any]
+```
 
 ## Functions
 

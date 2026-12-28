@@ -57,10 +57,12 @@ Move the player to another voice channel.
 #### `play()`
 
 ```python
-play(track: Track, *, start: int = 0, end: int | None = None, no_replace: bool = False, volume: int | None = None, pause: bool = False, user_data: dict[str, Any] | None = None, audio_track_id: str | None = None, next_track: Track | None = None, fading: AudioFading | dict[str, Any] | None = None) -> Track
+play(track: Track | dict[str, Any], *, start: int = 0, end: int | None = None, no_replace: bool = False, volume: int | None = None, pause: bool = False, user_data: dict[str, Any] | None = None, audio_track_id: str | None = None, next_track: Track | dict[str, Any] | None = None, fading: AudioFading | dict[str, Any] | None = None) -> Track
 ```
 
 Play or replace a track.
+
+`track` and `next_track` may be `Track` instances or raw Lavalink/NodeLink track dicts.
 
 Supports NodeLink/Lavalink options such as `endTime` (`end`), `userData`, `audioTrackId`, `nextTrack` preloading, and `fading`.
 

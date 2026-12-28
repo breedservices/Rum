@@ -36,6 +36,7 @@ from ..enums import ComponentType, SeparatorSpacingSize
 from ..utils import find, get
 from .action_row import ActionRow
 from .button import Button
+from .collapsible import Collapsible, CollapsibleItem
 from .file import File
 from .item import ItemCallbackType, ViewItem
 from .media_gallery import MediaGallery
@@ -68,6 +69,7 @@ class Container(ViewItem[V]):
     - :class:`discord.ui.MediaGallery`
     - :class:`discord.ui.File`
     - :class:`discord.ui.Separator`
+    - :class:`discord.ui.Collapsible`
 
     .. versionadded:: 2.7
 
@@ -349,6 +351,27 @@ class Container(ViewItem[V]):
         s = Separator(divider=divider, spacing=spacing, id=id)
 
         return self.add_item(s)
+
+    def add_collapsible(
+        self,
+        *items: CollapsibleItem,
+        id: int | None = None,
+    ) -> Self:
+        """Adds a :class:`Collapsible` to the container.
+
+        To append a pre-existing :class:`Collapsible`, use :meth:`add_item` instead.
+
+        Parameters
+        ----------
+        *items: :class:`CollapsibleItem`
+            The items in the collapsible.
+        id: :class:`int` | :obj:`None`
+            The collapsible's ID.
+        """
+
+        collapsible = Collapsible(*items, id=id)
+
+        return self.add_item(collapsible)
 
     def copy_text(self) -> str:
         """Returns the text of all :class:`~discord.ui.TextDisplay` items in this container.

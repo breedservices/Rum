@@ -215,6 +215,131 @@ from_dict(data: CheckboxGroupOptionPayload) -> CheckboxGroupOption
 to_dict() -> CheckboxGroupOptionPayload
 ```
 
+### `Collapsible`
+
+```python
+class Collapsible(data: CollapsibleComponentPayload, state=None)
+```
+
+Represents a Collapsible from Components V2.
+
+This is a layout component that groups components into items that users can expand or collapse.
+
+This inherits from `Component`.
+
+> [!NOTE]
+> This class is not usable by end-users; see `discord.ui.Collapsible` instead.
+
+*Added in 2.8.*
+
+#### Attributes
+
+items: List\[`CollapsibleItem`\]  
+The items in this collapsible, between 1 and 10.
+
+#### `to_dict()`
+
+```python
+to_dict() -> CollapsibleComponentPayload
+```
+
+#### `walk_components()`
+
+```python
+walk_components() -> Iterator[Component]
+```
+
+#### `get_component()`
+
+```python
+get_component(id: str | int) -> Component | None
+```
+
+Get a component from this collapsible. Roughly equivalent to <span class="title-ref">utils.get(collapsible.walk_components(), ...)</span>. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`.
+
+#### Parameters
+
+id: `str` | `int`  
+The custom_id or id of the component to get.
+
+#### Returns
+
+`Component` | `None`  
+The component with the matching `id` or `custom_id` if it exists.
+
+### `CollapsibleItem`
+
+```python
+class CollapsibleItem(*, label: str, components: list[Component] | None = None, description: str | None = None, expanded: bool = False) -> None
+```
+
+Represents an item inside a `Collapsible` component.
+
+*Added in 2.8.*
+
+#### Attributes
+
+label: `str`  
+Text displayed for the item; 1-100 characters.
+
+description: `str` | `None`  
+Text displayed below the label; 1-100 characters.
+
+expanded: `bool`  
+Whether the item is expanded when the message is first displayed.
+
+components: List\[`Component`\]  
+The components shown when the item is expanded.
+
+#### `from_dict()`
+
+```python
+from_dict(data: CollapsibleItemPayload, state=None) -> CollapsibleItem
+```
+
+#### `to_dict()`
+
+```python
+to_dict() -> CollapsibleItemPayload
+```
+
+### `ColorPicker`
+
+```python
+class ColorPicker(data: ColorPickerComponentPayload)
+```
+
+Represents a Color Picker component from the Discord Bot UI Kit.
+
+This is a modal component that allows users to choose a color.
+
+This inherits from `Component`.
+
+> [!NOTE]
+> This class is not usable by end-users; see `discord.ui.ColorPicker` instead.
+
+*Added in 2.8.*
+
+#### Attributes
+
+custom_id: `str`  
+The custom ID of the color picker that gets received during an interaction.
+
+required: `bool`  
+Whether a color is required to submit the modal. Defaults to `True`.
+
+default: `int` | `None`  
+The color that is pre-selected when the modal opens, as an RGB integer from `0x000000` to `0xFFFFFF`.
+
+id: `int` | `None`  
+The color picker's ID.
+
+#### `to_dict()`
+
+```python
+to_dict() -> ColorPickerComponentPayload
+```
+
 ### `Component`
 
 ```python
@@ -235,6 +360,10 @@ The components supported by Discord in messages are as follows:
 - `FileComponent`
 - `Separator`
 - `Container`
+- `Collapsible`
+- `OverflowMenu`
+- `MenuActionItem`
+- `ColorPicker`
 
 This class is abstract and cannot be instantiated.
 
@@ -278,6 +407,7 @@ This is a component that contains different `Component` objects. It may only con
 - `MediaGallery`
 - `Separator`
 - `FileComponent`
+- `Collapsible`
 
 This inherits from `Component`.
 
@@ -554,6 +684,134 @@ from_dict(data: MediaGalleryItemPayload, state=None) -> MediaGalleryItem
 to_dict() -> dict[str, Any]
 ```
 
+### `MenuActionItem`
+
+```python
+class MenuActionItem(data: MenuActionItemComponentPayload)
+```
+
+Represents a Menu Action Item from Components V2.
+
+This is an interactive component that represents a single action in an `OverflowMenu`.
+
+This inherits from `Component`.
+
+> [!NOTE]
+> This class is not usable by end-users; see `discord.ui.MenuActionItem` instead.
+
+*Added in 2.8.*
+
+#### Attributes
+
+custom_id: `str` | `None`  
+The custom ID of the item that gets received during an interaction. Non-link items must have a custom ID; link items must not.
+
+label: `str`  
+Text that appears on the item; 1-80 characters.
+
+style: `MenuActionItemStyle`  
+The style of the item. Defaults to `MenuActionItemStyle.default`.
+
+description: `str` | `None`  
+Text that appears below the label; 1-100 characters.
+
+url: `str` | `None`  
+URL for link-style items; max 512 characters.
+
+emoji: `PartialEmoji` | `None`  
+The emoji of the item, if available.
+
+disabled: `bool`  
+Whether the item is disabled. Defaults to `False`.
+
+#### `to_dict()`
+
+```python
+to_dict() -> MenuActionItemComponentPayload
+```
+
+### `OverflowMenu`
+
+```python
+class OverflowMenu(data: OverflowMenuComponentPayload, state=None)
+```
+
+Represents an Overflow Menu from Components V2.
+
+This is a layout component that displays as a button and opens a menu of `MenuActionItem` components.
+
+This inherits from `Component`.
+
+> [!NOTE]
+> This class is not usable by end-users; see `discord.ui.OverflowMenu` instead.
+
+*Added in 2.8.*
+
+#### Attributes
+
+groups: List\[`OverflowMenuGroup`\]  
+The groups of menu action items in this menu, between 1 and 8.
+
+#### `to_dict()`
+
+```python
+to_dict() -> OverflowMenuComponentPayload
+```
+
+#### `walk_components()`
+
+```python
+walk_components() -> Iterator[Component]
+```
+
+#### `get_component()`
+
+```python
+get_component(id: str | int) -> Component | None
+```
+
+Get a component from this overflow menu. Roughly equivalent to <span class="title-ref">utils.get(overflow_menu.walk_components(), ...)</span>. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`.
+
+#### Parameters
+
+id: `str` | `int`  
+The custom_id or id of the component to get.
+
+#### Returns
+
+`Component` | `None`  
+The component with the matching `id` or `custom_id` if it exists.
+
+### `OverflowMenuGroup`
+
+```python
+class OverflowMenuGroup(*, components: list[MenuActionItem] | None = None, label: str | None = None) -> None
+```
+
+Represents a group of `MenuActionItem` components in an `OverflowMenu`.
+
+*Added in 2.8.*
+
+#### Attributes
+
+label: `str` | `None`  
+Header text displayed above the group; 1-80 characters.
+
+components: List\[`MenuActionItem`\]  
+The menu action items in this group, between 1 and 8.
+
+#### `from_dict()`
+
+```python
+from_dict(data: OverflowMenuGroupPayload, state=None) -> OverflowMenuGroup
+```
+
+#### `to_dict()`
+
+```python
+to_dict() -> OverflowMenuGroupPayload
+```
+
 ### `RadioGroup`
 
 ```python
@@ -650,7 +908,7 @@ components: List\[`Component`\]
 The components contained in this section. Currently supports `TextDisplay`.
 
 accessory: `Component` | `None`  
-The accessory attached to this Section. Currently supports `Button` and `Thumbnail`.
+The accessory attached to this Section. Currently supports `Button`, `Thumbnail`, and `OverflowMenu`.
 
 #### `to_dict()`
 
@@ -933,6 +1191,9 @@ The thumbnail's description, up to 1024 characters.
 
 spoiler: `bool` | `None`  
 Whether the thumbnail has the spoiler overlay.
+
+size: `ThumbnailSize`  
+The size of the thumbnail. Defaults to `ThumbnailSize.large_responsive`.
 
 #### `to_dict()`
 

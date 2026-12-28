@@ -18,7 +18,7 @@ Represents a UI section. Sections must have 1-3 (inclusive) items and an accesso
 The initial items contained in this section, up to 3. Currently only supports `discord.ui.TextDisplay`. Sections must have at least 1 item before being sent.
 
 accessory: `ViewItem` | `None`  
-The section's accessory. This is displayed in the top right of the section. Currently only supports `discord.ui.Button` and `discord.ui.Thumbnail`. Sections must have an accessory attached before being sent.
+The section's accessory. This is displayed in the top right of the section. Currently only supports `discord.ui.Button`, `discord.ui.Thumbnail`, and `discord.ui.OverflowMenu`. Sections must have an accessory attached before being sent.
 
 id: `int` | `None`  
 The section's ID.
@@ -115,7 +115,7 @@ Set an item as the section's `accessory`.
 #### Parameters
 
 item: `ViewItem`  
-The item to set as accessory. Currently only supports `discord.ui.Button` and `discord.ui.Thumbnail`.
+The item to set as accessory. Currently only supports `discord.ui.Button`, `discord.ui.Thumbnail`, and `discord.ui.OverflowMenu`.
 
 #### Raises
 
@@ -125,7 +125,7 @@ An `ViewItem` was not passed.
 #### `set_thumbnail()`
 
 ```python
-set_thumbnail(url: str, *, description: str | None = None, spoiler: bool = False, id: int | None = None) -> Self
+set_thumbnail(url: str, *, description: str | None = None, spoiler: bool = False, size: ThumbnailSize = <ThumbnailSize.large_responsive: 0>, id: int | None = None) -> Self
 ```
 
 Sets a `Thumbnail` with the provided URL as the section's `accessory`.
@@ -140,6 +140,9 @@ The thumbnail's description, up to 1024 characters.
 
 spoiler: `bool` | `None`  
 Whether the thumbnail has the spoiler overlay. Defaults to `False`.
+
+size: `ThumbnailSize`  
+The size of the thumbnail. Defaults to `ThumbnailSize.large_responsive`.
 
 id: `int` | `None`  
 The thumbnail's ID.

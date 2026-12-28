@@ -14,6 +14,7 @@ The items supported are as follows:
 
 - `discord.ui.Select`
 - `discord.ui.Button`
+- `discord.ui.OverflowMenu`
 
 *Added in 2.7.*
 
@@ -109,6 +110,24 @@ The ID of the SKU this button refers to.
 
 id: `int` | `None`  
 The button's ID.
+
+#### `add_overflow_menu()`
+
+```python
+add_overflow_menu(*groups: OverflowMenuGroup, id: int | None = None) -> Self
+```
+
+Adds an `OverflowMenu` to the action row.
+
+To append a pre-existing `OverflowMenu`, use the `add_item` method instead.
+
+#### Parameters
+
+\*groups: `OverflowMenuGroup`  
+The groups of menu action items in the overflow menu.
+
+id: `int` | `None`  
+The overflow menu's ID.
 
 #### `add_select()`
 
