@@ -32,12 +32,14 @@ import pickle
 import time
 import weakref
 from collections.abc import MutableMapping
+from types import SimpleNamespace
 
 import pytest
 
 import rum
 from rum.cache import CacheRule, LRUCache, NativeDict, RuledCache
 from rum.member import Member
+from rum.raw_models import AutoModActionExecutionEvent
 from rum.state import ConnectionState
 
 
@@ -1112,6 +1114,7 @@ def test_message_cache_evicts_and_looks_up_by_id():
         assert isinstance(cache, rum.cache.MessageCache)
         assert cache.get(4) is messages[4]
         assert cache.get(0) is None
+        assert cache.get(None) is None
         assert messages[3] in cache
         assert messages[0] not in cache
 
@@ -1132,6 +1135,37 @@ def test_message_cache_evicts_and_looks_up_by_id():
     assert len(cleared) == 0
     cache.clear()
     assert not cache
+
+
+def test_get_message_handles_missing_id():
+    state = _make_state()
+    assert state._get_message(None) is None
+
+    message = SimpleNamespace(id=123)
+    state._messages.append(message)
+    assert state._get_message(123) is message
+    assert state._get_message(None) is None
+
+
+def test_auto_mod_action_execution_without_message_id():
+    state = _make_state()
+    state._messages.append(SimpleNamespace(id=123))
+    event = AutoModActionExecutionEvent(
+        state,
+        {
+            "guild_id": "1",
+            "action": {"type": 1, "metadata": {}},
+            "rule_id": "2",
+            "rule_trigger_type": 1,
+            "user_id": "3",
+            "content": "bad",
+            "matched_keyword": "bad",
+        },
+    )
+    assert event.message_id is None
+    assert event.message is None
+    assert event.alert_system_message_id is None
+    assert event.alert_system_message is None
 
 
 def test_trim_fields_keeps_named_and_private_fields():
