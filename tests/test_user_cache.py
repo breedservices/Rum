@@ -1117,6 +1117,17 @@ def test_message_cache_evicts_and_looks_up_by_id():
         assert cache.get(None) is None
         assert messages[3] in cache
         assert messages[0] not in cache
+        assert None not in cache
+        with pytest.raises(ValueError):
+            cache.remove(None)
+        with pytest.raises(TypeError):
+            cache.append(None)
+        no_id = SimpleNamespace(id=None)
+        assert no_id not in cache
+        with pytest.raises(ValueError):
+            cache.remove(no_id)
+        with pytest.raises(TypeError):
+            cache.append(no_id)
 
     cache.remove(messages[4])
     assert list(cache) == [messages[2], messages[3]]
@@ -1145,6 +1156,21 @@ def test_get_message_handles_missing_id():
     state._messages.append(message)
     assert state._get_message(123) is message
     assert state._get_message(None) is None
+
+
+def test_state_lookups_handle_none_ids():
+    state = _make_state()
+    assert state._get_voice_client(None) is None
+    assert state.get_user(None) is None
+    assert state._get_guild(None) is None
+    assert state.get_emoji(None) is None
+    assert state.get_sticker(None) is None
+    assert state.get_poll(None) is None
+    assert state._get_private_channel(None) is None
+    assert state._get_private_channel_by_user(None) is None
+    assert state._get_message(None) is None
+    assert state.get_channel(None) is None
+    assert state._get_sound(None) is None
 
 
 def test_auto_mod_action_execution_without_message_id():

@@ -1,6 +1,6 @@
 //! Native bounded message cache keyed by message id.
 
-use pyo3::exceptions::PyValueError;
+use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::gc::PyVisit;
 use pyo3::prelude::*;
 use pyo3::types::PyList;
@@ -67,13 +67,19 @@ impl MessageCache {
         value
     }
 
-    fn message_id(message: &Bound<'_, PyAny>) -> PyResult<i64> {
+    fn message_id(message: &Bound<'_, PyAny>) -> PyResult<Option<i64>> {
+        if message.is_none() {
+            return Ok(None);
+        }
         let id = message.getattr("id")?;
+        if id.is_none() {
+            return Ok(None);
+        }
         let value = id.extract::<i64>()?;
         if value == OBJ_KEY {
             return Err(PyValueError::new_err("message id is out of range"));
         }
-        Ok(value)
+        Ok(Some(value))
     }
 
     fn find_id(&self, id: i64) -> Option<u32> {
@@ -156,13 +162,21 @@ impl MessageCache {
     }
 
     fn append(&mut self, message: &Bound<'_, PyAny>) -> PyResult<()> {
-        let id = Self::message_id(message)?;
+        let Some(id) = Self::message_id(message)? else {
+            return Err(PyTypeError::new_err(
+                "MessageCache.append() expected a message, got None",
+            ));
+        };
         self.append_id(id, message.clone().unbind());
         Ok(())
     }
 
     fn remove(&mut self, py: Python<'_>, message: &Bound<'_, PyAny>) -> PyResult<()> {
-        let id = Self::message_id(message)?;
+        let Some(id) = Self::message_id(message)? else {
+            return Err(PyValueError::new_err(
+                "MessageCache.remove(x): x not in cache",
+            ));
+        };
         let Some(idx) = self.find_id(id) else {
             return Err(PyValueError::new_err(
                 "MessageCache.remove(x): x not in cache",
@@ -224,7 +238,9 @@ impl MessageCache {
     }
 
     fn __contains__(&self, py: Python<'_>, message: &Bound<'_, PyAny>) -> PyResult<bool> {
-        let id = Self::message_id(message)?;
+        let Some(id) = Self::message_id(message)? else {
+            return Ok(false);
+        };
         let Some(idx) = self.find_id(id) else {
             return Ok(false);
         };
