@@ -184,8 +184,10 @@ impl MessageCache {
         Ok(())
     }
 
-    fn get(&self, py: Python<'_>, message_id: &Bound<'_, PyAny>) -> PyResult<Option<Py<PyAny>>> {
-        let id = message_id.extract::<i64>()?;
+    fn get(&self, py: Python<'_>, message_id: Option<i64>) -> PyResult<Option<Py<PyAny>>> {
+        let Some(id) = message_id else {
+            return Ok(None);
+        };
         let Some(idx) = self.find_id(id) else {
             return Ok(None);
         };

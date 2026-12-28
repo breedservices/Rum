@@ -703,7 +703,7 @@ class ConnectionState:
                 self._private_channels_by_user.pop(recipient.id, None)
 
     def _get_message(self, msg_id: int | None) -> Message | None:
-        if not self._messages:
+        if msg_id is None or not self._messages:
             return None
         getter = getattr(self._messages, "get", None)
         if getter is not None:
