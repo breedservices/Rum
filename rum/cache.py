@@ -26,12 +26,29 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
+import copy
+import os
 import time
 from collections import OrderedDict, deque
-from collections.abc import Iterator, Mapping, MutableMapping
+from collections.abc import (
+    ItemsView,
+    Iterator,
+    KeysView,
+    Mapping,
+    MutableMapping,
+    ValuesView,
+)
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+
+if os.environ.get("RUM_PURE"):
+    _native = None
+else:
+    try:
+        from . import _native
+    except ImportError:  # pragma: no cover - the extension is optional
+        _native = None
 
 if TYPE_CHECKING:
     from .message import Message
@@ -46,6 +63,8 @@ __all__ = (
     "DefaultCacheProvider",
     "LRUCache",
     "MessageCache",
+    "NativeDict",
+    "NativeMap",
     "NullCache",
     "RuledCache",
     "trim_fields",
@@ -133,6 +152,9 @@ def trim_fields(value: Any, fields: frozenset[str]) -> None:
     The fields that say what an object is and where it belongs are always
     kept, and the private fields of the model are left alone.
     """
+    if _native is not None:
+        _native.trim_fields(value, fields)
+        return
     kept = fields | KEPT_FIELDS
     for name in getattr(type(value), "__slots__", ()):
         if name.startswith("_") or name in kept:
@@ -143,20 +165,46 @@ def trim_fields(value: Any, fields: frozenset[str]) -> None:
             pass
 
 
-class RuledCache(MutableMapping):
-    """A container that applies the rule of its kind.
+def _stamp_ages_for(stamps: dict[Any, float] | None) -> dict[Any, float] | None:
+    if stamps is None:
+        return None
+    now = time.monotonic()
+    return {key: max(0.0, now - stamp) for key, stamp in stamps.items()}
 
-    It wraps any mapping, so the entries can live in a database or in Redis
-    while the rule of the kind still applies.
 
-    Parameters
-    ----------
-    container: :class:`MutableMapping`
-        Where the entries are kept.
-    rule: :class:`CacheRule`
-        The rule of the kind.
-    """
+def _restore_ages_in(
+    stamps: dict[Any, float] | None, ages: list[tuple[Any, float]]
+) -> None:
+    if stamps is None:
+        return
+    now = time.monotonic()
+    for key, age in ages:
+        stamps[key] = now - max(0.0, age)
 
+
+def _copy_container(container: MutableMapping[Any, Any]) -> MutableMapping[Any, Any]:
+    if isinstance(container, dict):
+        return copy.copy(container)
+    copier = getattr(container, "copy", None)
+    if callable(copier):
+        copied = copier()
+        if copied is not container:
+            return copied
+    try:
+        copied = type(container)()
+    except TypeError:
+        return copy.copy(container)
+    entries = list(container.items())
+    for key, value in entries:
+        copied[key] = value
+    if list(copied) != list(container):
+        copied.clear()
+        for key, value in reversed(entries):
+            copied[key] = value
+    return copied
+
+
+class _PureRuledCache(MutableMapping):
     __slots__ = ("_container", "_rule", "_stamps")
 
     def __init__(
@@ -196,12 +244,24 @@ class RuledCache(MutableMapping):
         if self._stamps is not None:
             self._stamps.pop(key, None)
 
+    def _stamp_ages(self) -> dict[Any, float] | None:
+        return _stamp_ages_for(self._stamps)
+
+    def _restore_stamp_ages(self, ages: list[tuple[Any, float]]) -> None:
+        _restore_ages_in(self._stamps, ages)
+
+    def _restore_state(self, container: MutableMapping[Any, Any]) -> None:
+        self._container = container
+
     def __iter__(self) -> Iterator[Any]:
         # A read may drop an expired entry from the container, so the keys are
         # copied before they are read.
         for key in list(self._container):
-            if not self._expired(key):
-                yield key
+            if self._expired(key):
+                del self._container[key]
+                self._forget(key)
+                continue
+            yield key
 
     def __len__(self) -> int:
         return len(self._container)
@@ -218,24 +278,7 @@ class RuledCache(MutableMapping):
         return f"<RuledCache entries={len(self._container)}>"
 
 
-class LRUCache(MutableMapping):
-    """A mapping that drops the least recently used entries beyond a limit.
-
-    The library uses it for the caches that would otherwise grow for as long
-    as the bot runs, like the user cache of a bot in many guilds. It also
-    applies the rule of its kind: the entries expire after the time to live
-    and only the fields of the rule are kept.
-
-    Parameters
-    ----------
-    max_entries: :class:`int`
-        How many entries to keep.
-    ttl: :class:`float` | :obj:`None`
-        How long an entry lives, in seconds.
-    fields: :class:`frozenset`[:class:`str`] | :obj:`None`
-        The fields to keep on the entries.
-    """
-
+class _PureLRUCache(MutableMapping):
     __slots__ = ("_data", "_stamps", "fields", "max_entries", "ttl")
 
     def __init__(
@@ -279,6 +322,12 @@ class LRUCache(MutableMapping):
         if self._stamps is not None:
             self._stamps.pop(key, None)
 
+    def _stamp_ages(self) -> dict[Any, float] | None:
+        return _stamp_ages_for(self._stamps)
+
+    def _restore_stamp_ages(self, ages: list[tuple[Any, float]]) -> None:
+        _restore_ages_in(self._stamps, ages)
+
     def __iter__(self) -> Iterator[Any]:
         # Iterating a mapping reads every key, and reading promotes it, so the
         # keys are copied first. Expired entries are dropped on the way out.
@@ -302,6 +351,198 @@ class LRUCache(MutableMapping):
 
     def __repr__(self) -> str:
         return f"<LRUCache max_entries={self.max_entries} entries={len(self)}>"
+
+
+if _native is not None:
+    _BaseLRUCache = _native.LRUCache
+    _BaseRuledCache = _native.RuledCache
+    _NativeMessageCache = _native.MessageCache
+
+    class NativeDict(_native.NativeDict):  # type: ignore[misc,valid-type]
+        """An unbounded mapping with inline integer keys.
+
+        It behaves like a plain dictionary and keeps insertion order, but
+        stores integer keys in native memory, which uses much less memory than
+        a ``dict``. It is used for the caches that keep every entry.
+        """
+
+        __slots__ = ()
+
+        def keys(self) -> KeysView[Any]:
+            return KeysView(self)
+
+        def values(self) -> ValuesView[Any]:
+            return ValuesView(self)
+
+        def items(self) -> ItemsView[Any, Any]:
+            return ItemsView(self)
+
+        def copy(self):
+            copied = type(self)()
+            copied.update(self.items())
+            return copied
+
+        def __copy__(self):
+            copied = type(self)()
+            copied.update(self.items())
+            return copied
+
+        def __deepcopy__(self, memo):
+            copied = type(self)()
+            memo[id(self)] = copied
+            for key, value in self.items():
+                copied[copy.deepcopy(key, memo)] = copy.deepcopy(value, memo)
+            return copied
+
+        def __reduce__(self):
+            return (type(self), (), {"entries": list(self.items())})
+
+        def __setstate__(self, state):
+            self.update(state["entries"])
+
+else:  # pragma: no cover - depends on the compiled extension
+    _BaseLRUCache = _PureLRUCache
+    _BaseRuledCache = _PureRuledCache
+    _NativeMessageCache = None
+    NativeDict = dict  # type: ignore[misc,assignment]
+
+
+# NativeMap is kept as an alias for dict so existing imports keep working.
+NativeMap = dict  # type: ignore[misc,assignment]
+
+
+def _new_ruled_cache(cls: Any, rule: CacheRule) -> Any:
+    return cls({}, rule)
+
+
+def _new_lru_cache(cls: Any, capacity: int, ttl: float | None) -> Any:
+    return cls(capacity, ttl=ttl)
+
+
+class RuledCache(_BaseRuledCache):  # type: ignore[misc,valid-type]
+    """A container that applies the rule of its kind.
+
+    It wraps any mapping, so the entries can live in a database or in Redis
+    while the rule of the kind still applies.
+
+    Parameters
+    ----------
+    container: :class:`MutableMapping`
+        Where the entries are kept.
+    rule: :class:`CacheRule`
+        The rule of the kind.
+    """
+
+    __slots__ = ()
+
+    def keys(self) -> KeysView[Any]:
+        return KeysView(self)
+
+    def values(self) -> ValuesView[Any]:
+        return ValuesView(self)
+
+    def items(self) -> ItemsView[Any, Any]:
+        return ItemsView(self)
+
+    def __copy__(self):
+        # Drop expired entries first, like a read would.
+        _ = list(self)
+        container = self._container
+        ages = self._stamp_ages()
+        copied_container = _copy_container(container)
+        copied = _new_ruled_cache(type(self), self._rule)
+        copied._restore_state(copied_container)
+        if ages is not None:
+            pairs = []
+            for key in copied_container:
+                age = ages.get(key)
+                if age is not None:
+                    pairs.append((key, age))
+            if pairs:
+                copied._restore_stamp_ages(pairs)
+        return copied
+
+    def __reduce__(self):
+        # Drop expired entries first, like a read would.
+        _ = list(self)
+        container = self._container
+        ages = self._stamp_ages()
+        pairs = []
+        if ages is not None:
+            for key in container:
+                age = ages.get(key)
+                if age is not None:
+                    pairs.append((key, age))
+        state = {"container": container, "ages": pairs}
+        return (_new_ruled_cache, (type(self), self._rule), state)
+
+    def __setstate__(self, state):
+        self._restore_state(state["container"])
+        if state["ages"]:
+            self._restore_stamp_ages(state["ages"])
+
+
+class LRUCache(_BaseLRUCache):  # type: ignore[misc,valid-type]
+    """A mapping that drops the least recently used entries beyond a limit.
+
+    The library uses it for the caches that would otherwise grow for as long
+    as the bot runs, like the user cache of a bot in many guilds. It also
+    applies the rule of its kind: the entries expire after the time to live
+    and only the fields of the rule are kept.
+
+    Parameters
+    ----------
+    max_entries: :class:`int`
+        How many entries to keep.
+    ttl: :class:`float` | :obj:`None`
+        How long an entry lives, in seconds.
+    fields: :class:`frozenset`[:class:`str`] | :obj:`None`
+        The fields to keep on the entries.
+    """
+
+    __slots__ = ()
+
+    def keys(self) -> KeysView[Any]:
+        return KeysView(self)
+
+    def values(self) -> ValuesView[Any]:
+        return ValuesView(self)
+
+    def items(self) -> ItemsView[Any, Any]:
+        return ItemsView(self)
+
+    def __reduce__(self):
+        entries = list(self.items())
+        ages = self._stamp_ages()
+        state = {
+            "max_entries": self.max_entries,
+            "ttl": self.ttl,
+            "fields": self.fields,
+            "entries": [
+                (key, value, None if ages is None else ages.get(key))
+                for key, value in entries
+            ],
+        }
+        capacity = max(len(entries), self.max_entries)
+        build_ttl = self.ttl
+        if ages is None:
+            build_ttl = None
+        elif self.ttl is None:
+            build_ttl = 0.0
+        return (_new_lru_cache, (type(self), capacity, build_ttl), state)
+
+    def __setstate__(self, state):
+        entries = state["entries"]
+        for key, value, _age in entries:
+            self[key] = value
+        self.max_entries = state["max_entries"]
+        self.ttl = state["ttl"]
+        self.fields = state["fields"]
+        ages = [
+            (key, age) for key, _value, age in entries if age is not None
+        ]
+        if ages:
+            self._restore_stamp_ages(ages)
 
 
 @runtime_checkable
@@ -417,9 +658,9 @@ class DefaultCacheProvider:
         if container is not None:
             return RuledCache(container, rule)
         if max_entries is None and rule.ttl is None and rule.fields is None:
-            return {}
+            return NativeDict()
         if max_entries is None:
-            return RuledCache({}, rule)
+            return RuledCache(NativeDict(), rule)
         return LRUCache(
             max_entries,
             ttl=rule.ttl,
@@ -443,20 +684,20 @@ class DefaultCacheProvider:
     def create_poll_cache(self) -> MutableMapping[int, Any]:
         # A poll holds its whole message, so the cache must not grow forever.
         if self.max_polls is None:
-            return {}
+            return NativeDict()
         return LRUCache(self.max_polls)
 
     def create_private_channel_cache(self) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_private_channel_by_user_cache(self) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_voice_client_cache(self) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_sound_cache(self) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     # Guild-level caches
 
@@ -467,21 +708,21 @@ class DefaultCacheProvider:
         return self.cache_for(CacheKind.MEMBER, max_entries=self.max_members)
 
     def create_guild_thread_cache(self, guild: Any) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_guild_voice_state_cache(self, guild: Any) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_guild_scheduled_event_cache(
         self, guild: Any
     ) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_guild_sound_cache(self, guild: Any) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_guild_stage_instance_cache(self, guild: Any) -> MutableMapping[int, Any]:
-        return {}
+        return NativeDict()
 
     def create_guild_role_cache(self, guild: Any) -> MutableMapping[int, Any]:
         return self.cache_for(CacheKind.ROLE)
@@ -489,6 +730,8 @@ class DefaultCacheProvider:
     def create_message_cache(self) -> MessageCache | None:
         if self.max_messages is None:
             return None
+        if _NativeMessageCache is not None:
+            return _NativeMessageCache(self.max_messages)
         return deque(maxlen=self.max_messages)
 
     def clear_message_cache(self, current: MessageCache | None) -> MessageCache | None:
@@ -500,6 +743,8 @@ class DefaultCacheProvider:
         if self.max_messages is None or current is None:
             return None
         maxlen = getattr(current, "maxlen", self.max_messages)
+        if _NativeMessageCache is not None:
+            return _NativeMessageCache(maxlen)
         return deque(maxlen=maxlen)
 
     # UI stores

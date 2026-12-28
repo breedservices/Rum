@@ -12,10 +12,18 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Added
 
+- Added an optional native Rust extension (`rum._native`) with `LRUCache`, `RuledCache`, `NativeDict`, and `MessageCache` for the caches, plus native helpers for PCM volume scaling, Ogg page/packet parsing, RTP header parsing, `trim_fields`, and libopus encode/decode. Bounded or ruled caches use `LRUCache` or `RuledCache`, while unbounded caches use `NativeDict`, which behaves like a `dict` with inline integer keys and much lower memory use (`NativeMap` remains as an alias for `dict`). The extension is built automatically when `cargo` is available; without it the pure Python implementations are used. The crate lives in `rum/` (`rum/Cargo.toml`, `rum/src/*.rs`), uses Rust 2024, and the build uses `sccache` and `mold`/`lld` when they are installed.
 - Added `PrimaryEntryPointCommand`, a type-4 `PRIMARY_ENTRY_POINT` Activity command, with `primary_entry_point_command` and `Bot.primary_entry_point_command`. It can request `handler` `APP_HANDLER` (`1`, respond with `InteractionResponse.launch_activity`) or `DISCORD_LAUNCH_ACTIVITY` (`2`).
+
+### Changed
+
+- `ConnectionState.store_user` now looks up cached users with `get` instead of catching `KeyError` on every new user.
+- `LRUCache` and `RuledCache` now share an integer index table with tombstone deletes and an integer-key fast path, skip the clock when there is no TTL, and insert new integer keys with a single probe. `RuledCache` TTL stamps use an integer-key map.
 
 ### Fixed
 
+- `LRUCache` and `RuledCache` now support `copy.copy`, `copy.deepcopy`, and `pickle` with the native extension, matching the pure Python fallback.
+- Cached `Message` objects no longer keep the full raw gateway payload (`_raw_data`), which was unused and could hold a large part of the message cache memory.
 - Fixed pooled HTTP connections being reused after a cancelled or timed-out response, which poisoned the connection and made every later request fail with `h11 LocalProtocolError: not in a reusable state`.
 - Fixed webhook retries sending response headers as request headers, which could cause `conflicting Content-Length headers`.
 

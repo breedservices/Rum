@@ -60,11 +60,20 @@ Upstream = "https://github.com/Pycord-Development/pycord"
 
 [tool.hatch.build.targets.wheel]
 packages = ["rum", "discord"]
+exclude = [
+    "/rum/Cargo.toml",
+    "/rum/Cargo.lock",
+    "/rum/src",
+    "/rum/target",
+]
+
+[tool.hatch.build.hooks.custom]
 
 [tool.hatch.build.targets.sdist]
 include = [
     "/rum",
     "/discord",
+    "/hatch_build.py",
     "/scripts",
     "/examples",
     "/tests",
@@ -81,6 +90,7 @@ exclude = [
     "/docs/api",
     "/**/__pycache__",
     "/**/*.pyc",
+    "/rum/target",
 ]
 
 [dependency-groups]

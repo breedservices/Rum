@@ -26,11 +26,17 @@ DEALINGS IN THE SOFTWARE.
 Tests for the user cache eviction behaviour.
 """
 
+import copy
 import gc
+import pickle
 import time
+import weakref
+from collections.abc import MutableMapping
+
+import pytest
 
 import rum
-from rum.cache import CacheRule, LRUCache, RuledCache
+from rum.cache import CacheRule, LRUCache, NativeDict, RuledCache
 from rum.member import Member
 from rum.state import ConnectionState
 
@@ -102,15 +108,247 @@ def test_lru_cache_drops_the_least_recently_used_entry():
 
 
 def test_provider_bounds_the_user_and_member_caches():
-    provider = rum.DefaultCacheProvider(max_users=10, max_members=5)
+    provider = rum.DefaultCacheProvider(max_users=10, max_members=5, max_polls=5)
     assert isinstance(provider.create_user_cache(), LRUCache)
     assert isinstance(provider.create_guild_member_cache(None), LRUCache)
+    assert isinstance(provider.create_poll_cache(), LRUCache)
     assert not isinstance(rum.DefaultCacheProvider().create_user_cache(), LRUCache)
+    assert type(rum.DefaultCacheProvider(max_polls=None).create_poll_cache()) in (
+        dict,
+        NativeDict,
+    )
 
 
 def test_cache_without_a_rule_is_a_plain_dict():
-    cache = rum.DefaultCacheProvider().create_guild_cache()
-    assert type(cache) is dict
+    provider = rum.DefaultCacheProvider()
+    assert type(provider.create_guild_cache()) in (dict, NativeDict)
+    assert type(provider.create_guild_member_cache(None)) in (dict, NativeDict)
+
+
+def test_cache_key_cycles_are_collected():
+    class Key:
+        pass
+
+    for make in (lambda: LRUCache(4), lambda: RuledCache({}, CacheRule(max_entries=4))):
+        cache = make()
+        key = Key()
+        key.cache = cache
+        cache[key] = "value"
+        ref = weakref.ref(key)
+        del cache, key
+        gc.collect()
+        assert ref() is None
+
+
+def test_expired_ruled_entries_are_cleared_when_iterated():
+    cache = RuledCache({}, CacheRule(ttl=0.01))
+    cache[1] = "a"
+    time.sleep(0.02)
+    assert list(cache) == []
+    assert len(cache) == 0
+    assert len(cache._stamps) == 0
+
+
+def test_native_map_is_a_dict_alias():
+    from rum import cache as cache_module
+
+    assert cache_module.NativeMap is dict
+    if cache_module._native is not None:
+        assert cache_module._native.NativeMap is dict
+
+
+def test_native_dict_behaves_like_a_dict():
+    cache = NativeDict()
+    cache[1] = "one"
+    cache["two"] = 2
+    cache[(3, 4)] = "tuple"
+    assert cache[1] == "one"
+    assert cache["two"] == 2
+    assert cache[(3, 4)] == "tuple"
+    assert list(cache) == [1, "two", (3, 4)]
+    assert list(cache.keys()) == [1, "two", (3, 4)]
+    assert list(cache.values()) == ["one", 2, "tuple"]
+    assert list(cache.items()) == [(1, "one"), ("two", 2), ((3, 4), "tuple")]
+    assert cache.get("missing", "default") == "default"
+    assert cache.setdefault("two", 9) == 2
+    assert cache.setdefault("three", 3) == 3
+    assert cache.pop("two") == 2
+    assert cache.pop("missing", None) is None
+    assert cache.popitem() == ("three", 3)
+    assert cache == {1: "one", (3, 4): "tuple"}
+    assert len(cache) == 2
+    assert "two" not in cache
+    cache.update([("a", 1)], b=2)
+    assert cache["a"] == 1 and cache["b"] == 2
+    copied = cache.copy()
+    assert copied == cache and copied is not cache
+    copied["c"] = 3
+    assert "c" not in cache
+    cache.clear()
+    assert not cache and len(cache) == 0
+    with pytest.raises(TypeError):
+        cache[[1]] = "unhashable"
+
+
+def test_native_dict_copy_deepcopy_and_pickle_match():
+    cache = NativeDict()
+    cache[1] = ["one"]
+    cache["two"] = {"nested": 2}
+    shallow = copy.copy(cache)
+    deep = copy.deepcopy(cache)
+    restored = pickle.loads(pickle.dumps(cache))
+    for clone in (shallow, deep, restored):
+        assert type(clone) is type(cache)
+        assert list(clone.items()) == list(cache.items())
+        assert clone == cache
+    assert shallow[1] is cache[1]
+    assert deep[1] is not cache[1]
+    assert restored[1] == cache[1] and restored[1] is not cache[1]
+    shallow["three"] = 3
+    assert "three" not in cache
+
+
+def test_native_dict_key_cycles_are_collected():
+    class Key:
+        pass
+
+    cache = NativeDict()
+    key = Key()
+    key.cache = cache
+    cache[key] = "value"
+    ref = weakref.ref(key)
+    del cache, key
+    gc.collect()
+    assert ref() is None
+
+
+def test_cache_copy_deepcopy_and_pickle_match():
+    def make_lru():
+        cache = LRUCache(3, ttl=60, fields=frozenset({"name"}))
+        cache["a"] = ["one"]
+        cache["b"] = {"two": 2}
+        cache["a"]
+        return cache
+
+    def make_ruled():
+        cache = RuledCache(
+            {},
+            CacheRule(max_entries=3, ttl=60, fields=frozenset({"name"})),
+        )
+        cache["a"] = ["one"]
+        cache["b"] = {"two": 2}
+        return cache
+
+    for make, is_lru in ((make_lru, True), (make_ruled, False)):
+        cache = make()
+        expected = [(key, value) for key, value in cache.items()]
+        shallow = copy.copy(cache)
+        deep = copy.deepcopy(cache)
+        restored = pickle.loads(pickle.dumps(cache))
+        for clone in (shallow, deep, restored):
+            assert type(clone) is type(cache)
+            assert list(clone.items()) == expected
+            assert clone == cache
+            assert clone._stamps is not None
+            if is_lru:
+                assert clone.max_entries == 3
+                assert clone.ttl == 60
+                assert clone.fields == frozenset({"name"})
+            else:
+                assert clone._rule.max_entries == 3
+                assert clone._rule.ttl == 60
+                assert clone._rule.fields == frozenset({"name"})
+        for (_, original), (_, copied) in zip(expected, shallow.items()):
+            assert copied is original
+        shallow["c"] = ["three"]
+        assert shallow["c"] == ["three"]
+        assert "c" not in cache
+        for clone in (deep, restored):
+            values = [value for _, value in clone.items()]
+            assert values[0] == expected[0][1]
+            assert values[0] is not expected[0][1]
+            assert values[1] == expected[1][1]
+            assert values[1] is not expected[1][1]
+            clone["c"] = ["three"]
+            clone["d"] = ["four"]
+            assert "c" in clone and "d" in clone and len(clone) == 3
+            assert "c" not in cache and "d" not in cache
+        assert cache == {key: value for key, value in expected}
+
+
+def test_cache_copies_keep_the_remaining_ttl():
+    def make_lru(ttl):
+        return LRUCache(3, ttl=ttl)
+
+    def make_ruled(ttl):
+        return RuledCache({}, CacheRule(max_entries=3, ttl=ttl))
+
+    for make in (make_lru, make_ruled):
+        cache = make(0.08)
+        cache[1] = "a"
+        time.sleep(0.045)
+        clones = (
+            copy.copy(cache),
+            copy.deepcopy(cache),
+            pickle.loads(pickle.dumps(cache)),
+        )
+        time.sleep(0.05)
+        for clone in clones:
+            assert 1 not in clone
+
+
+def test_shallow_copied_ruled_cache_has_its_own_container():
+    cache = RuledCache({}, CacheRule(max_entries=10, ttl=0.05))
+    cache[1] = "a"
+    shallow = copy.copy(cache)
+    shallow[2] = "b"
+    assert 2 in shallow
+    assert 2 not in cache
+    time.sleep(0.06)
+    assert 1 not in shallow
+    assert 1 not in cache
+
+
+def test_ruled_cache_copy_ages_follow_keys_when_order_changes():
+    class FlipOnCopy(MutableMapping):
+        def __init__(self, data=None):
+            self._data = dict(data or {})
+
+        def __getitem__(self, key):
+            return self._data[key]
+
+        def __setitem__(self, key, value):
+            self._data[key] = value
+
+        def __delitem__(self, key):
+            del self._data[key]
+
+        def __iter__(self):
+            return reversed(self._data)
+
+        def __len__(self):
+            return len(self._data)
+
+        def __deepcopy__(self, memo):
+            copied = type(self)()
+            for key in self:
+                copied[copy.deepcopy(key, memo)] = copy.deepcopy(
+                    self._data[key], memo
+                )
+            return copied
+
+    cache = RuledCache(
+        FlipOnCopy(),
+        CacheRule(max_entries=10, ttl=0.15),
+    )
+    cache["a"] = 1
+    time.sleep(0.08)
+    cache["b"] = 2
+    clones = (copy.copy(cache), copy.deepcopy(cache))
+    time.sleep(0.09)
+    for clone in clones:
+        assert "a" not in clone
+        assert "b" in clone
 
 
 def test_caches_without_a_ttl_do_not_keep_timestamps():
@@ -600,3 +838,323 @@ def test_a_custom_container_keeps_the_rule():
     assert len(container) == 2
     # and the rule of the kind still applies
     assert 1 not in cache
+
+
+def test_caches_keep_insertion_order_and_mapping_operations():
+    lru = LRUCache(4)
+    lru.update([("a", 1), ("b", 2)], c=3)
+    assert list(lru.items()) == [("a", 1), ("b", 2), ("c", 3)]
+    assert lru.setdefault("b", 9) == 2
+    assert lru.setdefault("d", 4) == 4
+    assert list(lru.keys()) == ["a", "c", "b", "d"]
+    assert lru.pop("a") == 1
+    assert lru.pop("missing", None) is None
+    assert lru.popitem() == ("c", 3)
+    assert lru == {"b": 2, "d": 4}
+    assert list(lru.values()) == [2, 4]
+    lru.clear()
+    assert not lru
+    assert len(lru) == 0
+
+    ruled = RuledCache({}, CacheRule(max_entries=4))
+    ruled.update([("a", 1), ("b", 2)], c=3)
+    assert list(ruled.items()) == [("a", 1), ("b", 2), ("c", 3)]
+    assert ruled.setdefault("b", 9) == 2
+    assert ruled.setdefault("d", 4) == 4
+    assert list(ruled.keys()) == ["a", "b", "c", "d"]
+    assert ruled.pop("a") == 1
+    assert ruled.pop("missing", None) is None
+    assert ruled.popitem() == ("b", 2)
+    assert ruled == {"c": 3, "d": 4}
+    assert list(ruled.values()) == [3, 4]
+    ruled.clear()
+    assert not ruled
+    assert len(ruled) == 0
+
+
+def test_caches_accept_other_hashable_keys():
+    for cache in (LRUCache(4), RuledCache({}, CacheRule(max_entries=4))):
+        cache[(1, 2)] = "tuple"
+        cache["text"] = "string"
+        assert cache[(1, 2)] == "tuple"
+        assert cache["text"] == "string"
+        assert list(cache) == [(1, 2), "text"]
+        with pytest.raises(TypeError):
+            cache[[1]] = "unhashable"
+
+
+def test_cache_cycles_are_collected():
+    class Holder:
+        pass
+
+    lru = LRUCache(4)
+    held = Holder()
+    held.cache = lru
+    lru[1] = held
+    lru_ref = weakref.ref(held)
+
+    ruled = RuledCache({}, CacheRule(max_entries=4))
+    held2 = Holder()
+    held2.cache = ruled
+    ruled[1] = held2
+    ruled_ref = weakref.ref(held2)
+
+    del lru, held, ruled, held2
+    gc.collect()
+    assert lru_ref() is None
+    assert ruled_ref() is None
+
+
+def test_lru_cache_grows_and_evicts_many_entries():
+    cache = LRUCache(1000)
+    for i in range(2000):
+        cache[i] = i
+    assert len(cache) == 1000
+    assert list(cache.keys()) == list(range(1000, 2000))
+    for i in range(1000, 2000):
+        assert cache[i] == i
+    for i in range(1000, 2000):
+        del cache[i]
+    assert len(cache) == 0
+    cache[0] = "zero"
+    assert cache[0] == "zero"
+
+
+def test_cache_rules_trim_fields():
+    class Thing:
+        __slots__ = ("id", "name", "topic")
+
+        def __init__(self):
+            self.id = 1
+            self.name = "name"
+            self.topic = "topic"
+
+    lru = LRUCache(2, fields=frozenset({"name"}))
+    thing = Thing()
+    lru[1] = thing
+    assert (thing.id, thing.name, thing.topic) == (1, "name", None)
+
+    ruled = RuledCache({}, CacheRule(fields=frozenset({"name"})))
+    thing = Thing()
+    ruled[1] = thing
+    assert (thing.id, thing.name, thing.topic) == (1, "name", None)
+
+
+def test_cache_keys_follow_python_equality():
+    for cache in (LRUCache(8), RuledCache({}, CacheRule(max_entries=8))):
+        cache[1] = "int"
+        assert cache[1.0] == "int"
+        assert cache[True] == "int"
+        cache[1.0] = "float"
+        assert cache[1] == "float"
+        assert list(cache) == [1]
+        cache[2.5] = "float-key"
+        assert cache[2.5] == "float-key"
+        assert cache.get(2.5) == "float-key"
+        assert 2.5 in cache
+        del cache[2.5]
+        assert 2.5 not in cache
+
+    for cache in (LRUCache(8), RuledCache({}, CacheRule(max_entries=8))):
+        cache[True] = "bool"
+        assert list(cache) == [True]
+        assert cache[1] == "bool"
+        assert cache[1.0] == "bool"
+        cache[1] = "int"
+        assert list(cache) == [True]
+        assert cache[True] == "int"
+
+
+def test_cache_views_reflect_changes():
+    for cache in (LRUCache(8), RuledCache({}, CacheRule(max_entries=8))):
+        cache[1] = "a"
+        keys = cache.keys()
+        values = cache.values()
+        items = cache.items()
+        assert keys == {1}
+        assert list(values) == ["a"]
+        assert list(items) == [(1, "a")]
+        cache[2] = "b"
+        assert set(keys) == {1, 2}
+        assert set(values) == {"a", "b"}
+        assert set(items) == {(1, "a"), (2, "b")}
+
+
+def test_cache_update_accepts_iterable_pairs():
+    for cache in (LRUCache(8), RuledCache({}, CacheRule(max_entries=8))):
+        cache.update([iter([3, 4]), (5, 6)])
+        assert cache[3] == 4
+        assert cache[5] == 6
+        with pytest.raises(ValueError):
+            cache.update([(1, 2, 3)])
+        with pytest.raises(ValueError):
+            cache.update([(1,)])
+
+
+def test_lru_cache_attributes_are_writable():
+    cache = LRUCache(2)
+    cache.max_entries = 1
+    cache[1] = "a"
+    cache[2] = "b"
+    assert len(cache) == 1
+    assert 1 not in cache
+
+    class Thing:
+        __slots__ = ("id", "name", "topic")
+
+        def __init__(self):
+            self.id = 1
+            self.name = "name"
+            self.topic = "topic"
+
+    cache.fields = frozenset({"name"})
+    thing = Thing()
+    cache[3] = thing
+    assert (thing.id, thing.name, thing.topic) == (1, "name", None)
+    cache.fields = None
+    thing = Thing()
+    cache[4] = thing
+    assert thing.topic == "topic"
+
+
+def test_ruled_cache_ttl_stamps_are_cleaned():
+    cache = RuledCache({}, CacheRule(ttl=0.01))
+    cache[1] = "a"
+    assert len(cache._stamps) == 1
+    del cache[1]
+    assert len(cache._stamps) == 0
+    cache[2] = "b"
+    time.sleep(0.05)
+    assert 2 not in cache
+    assert len(cache._stamps) == 0
+
+
+def test_cached_message_does_not_keep_the_raw_payload():
+    class Payload(dict):
+        pass
+
+    state = _make_state()
+    state._get_create_guild(
+        {
+            "id": "1",
+            "name": "guild",
+            "channels": [
+                {
+                    "id": "2",
+                    "type": 0,
+                    "name": "general",
+                    "position": 0,
+                    "parent_id": None,
+                    "nsfw": False,
+                    "topic": None,
+                    "permission_overwrites": [],
+                }
+            ],
+        }
+    )
+    payload = Payload(
+        {
+            "id": "3",
+            "channel_id": "2",
+            "guild_id": "1",
+            "author": {
+                "id": "4",
+                "username": "someone",
+                "discriminator": "0",
+                "avatar": None,
+            },
+            "content": "hello",
+            "timestamp": "2024-01-01T00:00:00+00:00",
+            "edited_timestamp": None,
+            "tts": False,
+            "mention_everyone": False,
+            "mentions": [],
+            "mention_roles": [],
+            "mention_channels": [],
+            "attachments": [],
+            "embeds": [],
+            "reactions": [],
+            "pinned": False,
+            "type": 0,
+            "flags": 0,
+            "referenced_message": None,
+        }
+    )
+    ref = weakref.ref(payload)
+    state.parse_message_create(payload)
+    del payload
+    gc.collect()
+    assert ref() is None
+
+
+def test_message_cache_evicts_and_looks_up_by_id():
+    provider = rum.DefaultCacheProvider(max_messages=3)
+    cache = provider.create_message_cache()
+    assert cache is not None
+    assert cache.maxlen == 3
+
+    class Message:
+        def __init__(self, message_id: int) -> None:
+            self.id = message_id
+
+        def __eq__(self, other: object) -> bool:
+            return isinstance(other, Message) and other.id == self.id
+
+    messages = [Message(index) for index in range(5)]
+    for message in messages:
+        cache.append(message)
+
+    assert len(cache) == 3
+    assert list(cache) == [messages[2], messages[3], messages[4]]
+    assert list(reversed(cache)) == [messages[4], messages[3], messages[2]]
+
+    if rum.cache._native is not None:
+        assert isinstance(cache, rum.cache.MessageCache)
+        assert cache.get(4) is messages[4]
+        assert cache.get(0) is None
+        assert messages[3] in cache
+        assert messages[0] not in cache
+
+    cache.remove(messages[4])
+    assert list(cache) == [messages[2], messages[3]]
+    with pytest.raises(ValueError):
+        cache.remove(messages[4])
+
+    if rum.cache._native is not None:
+        copied = cache.copy()
+        assert list(copied) == list(cache)
+        copied.append(messages[4])
+        assert messages[4] not in cache
+
+    cleared = provider.clear_message_cache(cache)
+    assert cleared is not None
+    assert cleared.maxlen == 3
+    assert len(cleared) == 0
+    cache.clear()
+    assert not cache
+
+
+def test_trim_fields_keeps_named_and_private_fields():
+    class Thing:
+        __slots__ = ("id", "name", "topic", "_private")
+
+        def __init__(self) -> None:
+            self.id = 1
+            self.name = "name"
+            self.topic = "topic"
+            self._private = "private"
+
+    thing = Thing()
+    rum.trim_fields(thing, frozenset({"name"}))
+    assert thing.id == 1
+    assert thing.name == "name"
+    assert thing.topic is None
+    assert thing._private == "private"
+
+    class NoSlots:
+        pass
+
+    value = NoSlots()
+    value.name = "kept"
+    rum.trim_fields(value, frozenset())
+    assert value.name == "kept"

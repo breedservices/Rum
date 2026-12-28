@@ -30,6 +30,7 @@ import struct
 from collections import namedtuple
 from typing import TYPE_CHECKING, Any, Literal
 
+from ...cache import _native as _native_cache
 from .core import OPUS_SILENCE, Packet
 
 if TYPE_CHECKING:
@@ -97,6 +98,29 @@ class RTPPacket(Packet):
     def __init__(self, data: bytes) -> None:
         super().__init__(data)
 
+        self.extension = None
+        self.extension_data: dict[int, bytes] = {}
+        self.decrypted_data: bytes | None = None
+        self.nonce: bytes = b""
+        self._rtpsize: bool = False
+
+        if _native_cache is not None:
+            (
+                self.version,
+                self.padding,
+                self.extended,
+                self.cc,
+                self.marker,
+                self.payload,
+                self.sequence,
+                self.timestamp,
+                self.ssrc,
+                self.csrcs,
+                self.header,
+                self.data,
+            ) = _native_cache.parse_rtp(data)
+            return
+
         self.version: int = data[0] >> 6
         self.padding: bool = bool(data[0] & 0b00100000)
         self.extended: bool = bool(data[0] & 0b00010000)
@@ -111,15 +135,8 @@ class RTPPacket(Packet):
         self.ssrc = ssrc
 
         self.csrcs: tuple[int, ...] = ()
-        self.extension = None
-        self.extension_data: dict[int, bytes] = {}
-
         self.header = data[:12]
         self.data = data[12:]
-        self.decrypted_data: bytes | None = None
-
-        self.nonce: bytes = b""
-        self._rtpsize: bool = False
 
         if self.cc:
             fmt = ">%sI" % self.cc
@@ -131,6 +148,13 @@ class RTPPacket(Packet):
         """Automatically adjusts this packet header and data based on the rtpsize format."""
 
         self._rtpsize = True
+        if _native_cache is not None:
+            self.nonce, header_extra, self.data = _native_cache.adjust_rtpsize(
+                self.data, self.extended
+            )
+            self.header += header_extra
+            return
+
         self.nonce = self.data[-4:]
 
         if not self.extended:
@@ -142,6 +166,16 @@ class RTPPacket(Packet):
 
     def update_extended_header(self, data: bytes) -> int:
         """Updates the extended header using ``data`` and returns the pd offset."""
+
+        if _native_cache is not None:
+            offset, extension, extension_data = _native_cache.update_extended_header(
+                data, self.header, self._rtpsize, self.extended
+            )
+            if extension is not None:
+                profile, length, values = extension
+                self.extension = self._ext_header(profile, length, values)
+            self.extension_data.update(extension_data)
+            return offset
 
         if not self.extended:
             return 0

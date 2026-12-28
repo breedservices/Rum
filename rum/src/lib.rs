@@ -1,0 +1,61 @@
+//! Native extension for rum.
+//!
+//! The cache containers keep integer keys inline as Rust `i64` values and
+//! store the LRU links, TTL stamps and sizes in Rust memory. The audio
+//! helpers cover PCM volume, Ogg parsing, RTP headers, and libopus bindings.
+
+mod key;
+mod lru;
+mod native_dict;
+mod ruled;
+mod message_cache;
+mod ogg;
+mod opus;
+mod pcm;
+mod rtp;
+mod trim;
+mod util;
+
+use pyo3::prelude::*;
+use pyo3::types::PyDict;
+
+use crate::lru::LRUCache;
+use crate::native_dict::NativeDict;
+use crate::ruled::RuledCache;
+
+#[pymodule]
+fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_class::<LRUCache>()?;
+    m.add_class::<NativeDict>()?;
+    m.add_class::<RuledCache>()?;
+    m.add_class::<message_cache::MessageCache>()?;
+    m.add_class::<ogg::OggPage>()?;
+    m.add_class::<ogg::OggStream>()?;
+    m.add_class::<opus::OpusEncoder>()?;
+    m.add_class::<opus::OpusDecoder>()?;
+    m.add_function(wrap_pyfunction!(pcm::pcm_volume, m)?)?;
+    m.add_function(wrap_pyfunction!(trim::trim_fields, m)?)?;
+    m.add_function(wrap_pyfunction!(rtp::parse_rtp, m)?)?;
+    m.add_function(wrap_pyfunction!(rtp::parse_rtp_raw, m)?)?;
+    m.add_function(wrap_pyfunction!(rtp::adjust_rtpsize, m)?)?;
+    m.add_function(wrap_pyfunction!(rtp::update_extended_header, m)?)?;
+    m.add_function(wrap_pyfunction!(rtp::is_rtcp, m)?)?;
+    m.add_function(wrap_pyfunction!(opus::load_opus, m)?)?;
+    m.add_function(wrap_pyfunction!(opus::load_default, m)?)?;
+    m.add_function(wrap_pyfunction!(opus::is_loaded, m)?)?;
+    m.add_function(wrap_pyfunction!(opus::get_opus_version, m)?)?;
+    m.add_function(wrap_pyfunction!(opus::opus_strerror, m)?)?;
+    m.add_function(wrap_pyfunction!(opus::packet_get_nb_frames, m)?)?;
+    m.add_function(wrap_pyfunction!(opus::packet_get_nb_channels, m)?)?;
+    m.add_function(wrap_pyfunction!(opus::packet_get_samples_per_frame, m)?)?;
+    let py = m.py();
+    // NativeMap was slower than dict for the small per-guild maps and is kept
+    // as an alias so existing imports keep working.
+    m.add("NativeMap", py.get_type::<PyDict>())?;
+    let abc = py.import("collections.abc")?;
+    let mutable_mapping = abc.getattr("MutableMapping")?;
+    mutable_mapping.call_method1("register", (py.get_type::<LRUCache>(),))?;
+    mutable_mapping.call_method1("register", (py.get_type::<NativeDict>(),))?;
+    mutable_mapping.call_method1("register", (py.get_type::<RuledCache>(),))?;
+    Ok(())
+}

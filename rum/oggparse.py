@@ -30,6 +30,7 @@ import struct
 from collections.abc import Generator
 from typing import IO, TYPE_CHECKING, ClassVar
 
+from .cache import _native as _native_cache
 from .errors import DiscordException
 
 __all__ = (
@@ -47,7 +48,7 @@ class OggError(DiscordException):
 # https://tools.ietf.org/html/rfc7845
 
 
-class OggPage:
+class _PureOggPage:
     _header: ClassVar[struct.Struct] = struct.Struct("<xBQIIIB")
     if TYPE_CHECKING:
         flag: int
@@ -95,20 +96,20 @@ class OggPage:
             yield self.data[offset:], False
 
 
-class OggStream:
+class _PureOggStream:
     def __init__(self, stream: IO[bytes]) -> None:
         self.stream: IO[bytes] = stream
 
     def _next_page(self) -> OggPage | None:
         head = self.stream.read(4)
         if head == b"OggS":
-            return OggPage(self.stream)
+            return _PureOggPage(self.stream)
         elif not head:
             return None
         else:
             raise OggError("invalid header magic")
 
-    def _iter_pages(self) -> Generator[OggPage]:
+    def _iter_pages(self) -> Generator[_PureOggPage]:
         page = self._next_page()
         while page:
             yield page
@@ -122,3 +123,11 @@ class OggStream:
                 if complete:
                     yield partial
                     partial = b""
+
+
+if _native_cache is not None:
+    OggPage = _native_cache.OggPage
+    OggStream = _native_cache.OggStream
+else:  # pragma: no cover - depends on the compiled extension
+    OggPage = _PureOggPage
+    OggStream = _PureOggStream

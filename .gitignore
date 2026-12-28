@@ -201,3 +201,6 @@ benchmark/results.json
 # Nix
 /result
 /result-*
+
+# Rust build output
+rum/target/
