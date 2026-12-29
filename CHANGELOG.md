@@ -12,13 +12,28 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [0.4.0] - 2026-12-29
+
+### Added
+
 - Added Components V2 support for `Collapsible` (type `24`), `OverflowMenu` (type `25`), and `MenuActionItem` (type `26`), including `CollapsibleItem` and `OverflowMenuGroup` payload types, `MenuActionItemStyle`, and the matching `rum.ui` wrappers. Overflow Menus can be used in `ActionRow`s alongside Buttons or as a `Section` accessory, and Collapsibles can be used at the top level or inside a `Container`.
 - Added the `ColorPicker` modal component (type `28`), `rum.ui.ColorPicker`, and `Label.set_color_picker`.
 - Added `Thumbnail.size` and `ThumbnailSize` (`large_responsive`, `large`, `medium_responsive`, `medium`, `small`) for controlling how Thumbnails display.
 
-### Changed
-
 ### Fixed
+
+- Fixed timed-out `View` objects remaining in `ViewStore` and `Paginator` pages leaking reopened file descriptors.
+- Fixed async and sync webhook `send()` and `edit_message()` not closing uploaded `File` objects.
+- Fixed failed music `NodePool.add_node()` and `Player.connect()` calls retaining nodes, sessions, and players.
+- Fixed guild removal leaving pending chunk/channel-info requests and AutoSharded READY retaining stale guilds and messages.
+- Fixed voice state waits and autocomplete timeouts leaving pending tasks behind.
+- Fixed WebSocket handshake failures and gateway reconnects leaving old sockets open.
+- Fixed voice receive retaining unbounded decoders for unknown SSRCs.
+- Fixed guild rehydration retaining stale channels, threads, members, voice states, sounds, emojis, and stickers.
 
 ## [0.3.0] - 2026-12-28
 
@@ -140,7 +155,8 @@ These changes are available on the `master` branch, but have not yet been releas
   packaging files (`setup.py`, `MANIFEST.in`, `requirements/*.txt`) replaced by the
   Hatchling configuration.
 
-[unreleased]: https://github.com/breedservices/Rum/compare/v0.3.0...HEAD
+[unreleased]: https://github.com/breedservices/Rum/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/breedservices/Rum/releases/tag/v0.4.0
 [0.3.0]: https://github.com/breedservices/Rum/releases/tag/v0.3.0
 [0.2.5]: https://github.com/breedservices/Rum/releases/tag/v0.2.5
 [0.2.4]: https://github.com/breedservices/Rum/releases/tag/v0.2.4
