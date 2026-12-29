@@ -732,7 +732,10 @@ class Guild(Hashable):
             self._update_voice_state(obj, int(obj["channel_id"]))
 
         if "soundboard_sounds" in guild:
-            sound_ids = {int(s["id"]) for s in guild["soundboard_sounds"]}
+            sound_ids = {
+                int(s.get("sound_id") or s.get("id") or 0)
+                for s in guild["soundboard_sounds"]
+            }
             for sound_id in list(self._sounds):
                 if sound_id not in sound_ids:
                     self._remove_sound(sound_id)
