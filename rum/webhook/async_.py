@@ -1947,19 +1947,24 @@ class Webhook(BaseWebhook):
         if thread is not MISSING:
             thread_id = thread.id
 
-        data = await adapter.execute_webhook(
-            self.id,
-            self.token,
-            session=self.session,
-            proxy=self.proxy,
-            proxy_auth=self.proxy_auth,
-            payload=params.payload,
-            multipart=params.multipart,
-            files=params.files,
-            thread_id=thread_id,
-            wait=wait,
-            with_components=with_components,
-        )
+        try:
+            data = await adapter.execute_webhook(
+                self.id,
+                self.token,
+                session=self.session,
+                proxy=self.proxy,
+                proxy_auth=self.proxy_auth,
+                payload=params.payload,
+                multipart=params.multipart,
+                files=params.files,
+                thread_id=thread_id,
+                wait=wait,
+                with_components=with_components,
+            )
+        finally:
+            if params.files:
+                for file in params.files:
+                    file.close()
 
         msg = None
         if wait:
@@ -2182,19 +2187,24 @@ class Webhook(BaseWebhook):
             thread_id = thread.id
 
         adapter = async_context.get()
-        data = await adapter.edit_webhook_message(
-            self.id,
-            self.token,
-            message_id,
-            session=self.session,
-            proxy=self.proxy,
-            proxy_auth=self.proxy_auth,
-            thread_id=thread_id,
-            payload=params.payload,
-            multipart=params.multipart,
-            files=params.files,
-            with_components=with_components,
-        )
+        try:
+            data = await adapter.edit_webhook_message(
+                self.id,
+                self.token,
+                message_id,
+                session=self.session,
+                proxy=self.proxy,
+                proxy_auth=self.proxy_auth,
+                thread_id=thread_id,
+                payload=params.payload,
+                multipart=params.multipart,
+                files=params.files,
+                with_components=with_components,
+            )
+        finally:
+            if params.files:
+                for file in params.files:
+                    file.close()
 
         message = self._create_message(data)
         if view and not view.is_finished():

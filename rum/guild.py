@@ -633,11 +633,21 @@ class Guild(Hashable):
             self._roles[role.id] = role
 
         self.mfa_level: MFALevel = guild.get("mfa_level")
+        emoji_data = guild.get("emojis", [])
+        emoji_ids = {int(e["id"]) for e in emoji_data}
+        for emoji in getattr(self, "emojis", ()):
+            if emoji.id not in emoji_ids:
+                state._remove_emoji(emoji)
         self.emojis: tuple[GuildEmoji, ...] = tuple(
-            map(lambda d: state.store_emoji(self, d), guild.get("emojis", []))
+            map(lambda d: state.store_emoji(self, d), emoji_data)
         )
+        sticker_data = guild.get("stickers", [])
+        sticker_ids = {int(s["id"]) for s in sticker_data}
+        for sticker in getattr(self, "stickers", ()):
+            if sticker.id not in sticker_ids:
+                state._stickers.pop(sticker.id, None)
         self.stickers: tuple[GuildSticker, ...] = tuple(
-            map(lambda d: state.store_sticker(self, d), guild.get("stickers", []))
+            map(lambda d: state.store_sticker(self, d), sticker_data)
         )
         self.features: list[GuildFeature] = guild.get("features", [])
         self._splash: str | None = guild.get("splash")
@@ -679,6 +689,11 @@ class Guild(Hashable):
 
         cache_joined = self._state.member_cache_flags.joined
         self_id = self._state.self_id
+        if "members" in guild:
+            member_ids = {int(m["user"]["id"]) for m in guild["members"]}
+            for member in list(self._members.values()):
+                if member.id not in member_ids:
+                    self._remove_member(member)
         for mdata in guild.get("members", []):
             member = Member(data=mdata, guild=self, state=state)
             if cache_joined or member.id == self_id:
@@ -708,9 +723,19 @@ class Guild(Hashable):
             utils._get_as_snowflake(guild, "afk_channel_id")
         )  # type: ignore
 
+        if "voice_states" in guild:
+            voice_ids = {int(v["user_id"]) for v in guild["voice_states"]}
+            for user_id in list(self._voice_states):
+                if user_id not in voice_ids:
+                    self._voice_states.pop(user_id, None)
         for obj in guild.get("voice_states", []):
             self._update_voice_state(obj, int(obj["channel_id"]))
 
+        if "soundboard_sounds" in guild:
+            sound_ids = {int(s["id"]) for s in guild["soundboard_sounds"]}
+            for sound_id in list(self._sounds):
+                if sound_id not in sound_ids:
+                    self._remove_sound(sound_id)
         for sound in guild.get("soundboard_sounds", []):
             sound = SoundboardSound(state=state, http=state.http, data=sound)
             self._add_sound(sound)
@@ -863,6 +888,10 @@ class Guild(Hashable):
 
         if "channels" in data:
             channels = data["channels"]
+            channel_ids = {int(c["id"]) for c in channels}
+            for channel in list(self._channels.values()):
+                if channel.id not in channel_ids:
+                    self._remove_channel(channel)
             for c in channels:
                 factory, ch_type = _guild_channel_factory(c["type"])
                 if factory:
@@ -870,6 +899,10 @@ class Guild(Hashable):
 
         if "threads" in data:
             threads = data["threads"]
+            thread_ids = {int(t["id"]) for t in threads}
+            for thread in list(self._threads.values()):
+                if thread.id not in thread_ids:
+                    self._remove_thread(thread)
             for thread in threads:
                 self._add_thread(Thread(guild=self, state=self._state, data=thread))
 

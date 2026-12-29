@@ -467,6 +467,11 @@ class BaseView(ItemInterface):
             await self.on_timeout()
         except Exception:
             logging.exception("Exception in view timeout handler for %r", self)
+        finally:
+            if self._cancel_callback:
+                callback = self._cancel_callback
+                self._cancel_callback = None
+                callback(self)
 
     def _dispatch_item(self, item: ViewItem[V], interaction: Interaction):
         if self._stopped.done():

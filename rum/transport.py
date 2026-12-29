@@ -514,7 +514,15 @@ class WebSocket:
             timeout,
         )
         socket = cls(reader, writer)
-        await socket._handshake(parts, headers or {})
+        try:
+            await socket._handshake(parts, headers or {})
+        except BaseException:
+            writer.close()
+            try:
+                await writer.wait_closed()
+            except Exception:
+                pass
+            raise
         return socket
 
     async def _handshake(self, parts: Any, headers: Mapping[str, str]) -> None:

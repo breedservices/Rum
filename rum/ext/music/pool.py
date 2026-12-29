@@ -122,7 +122,16 @@ class NodePool:
                 f"Node with identifier {node.identifier!r} already exists"
             )
         self._nodes[node.identifier] = node
-        await node.connect()
+        try:
+            await node.connect()
+        except Exception:
+            if self._nodes.get(node.identifier) is node:
+                self._nodes.pop(node.identifier, None)
+            try:
+                await node.disconnect()
+            except Exception:
+                pass
+            raise
         return node
 
     def get_node(self, *, identifier: str | None = None) -> Node:

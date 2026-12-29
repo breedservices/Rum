@@ -186,6 +186,8 @@ class Page:
         for file in self._files:
             if file.fp.closed and (fn := getattr(file.fp, "name", None)):
                 file.fp = open(fn, "rb")
+                file._owner = True
+                file._closer = file.fp.close
             file.reset()
             file.fp.close = lambda: None
         return self._files

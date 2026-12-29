@@ -727,6 +727,11 @@ class Client:
             "shard_id": self.shard_id,
         }
         while not self.is_closed():
+            if self.ws is not None:
+                try:
+                    await self.ws.close()
+                except Exception:
+                    pass
             try:
                 coro = DiscordWebSocket.from_client(self, **ws_params)
                 self.ws = await asyncio.wait_for(coro, timeout=60.0)

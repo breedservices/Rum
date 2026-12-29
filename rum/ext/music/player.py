@@ -167,10 +167,10 @@ class Player(VoiceProtocol):
             raise PlayerException("Cannot determine guild id for player")
 
         self.node = self.pool.get_node()
-        self.node._players[self.guild_id] = self
         await self.guild.change_voice_state(
             channel=self.channel, self_deaf=self_deaf, self_mute=self_mute
         )
+        self.node._players[self.guild_id] = self
         self._connected = True
 
     async def disconnect(self, *, force: bool = False) -> None:

@@ -606,8 +606,21 @@ class ConnectionState:
     def _add_guild(self, guild: Guild) -> None:
         self._guilds[guild.id] = guild
 
+    def _cancel_guild_requests(self, guild_id: int) -> None:
+        for requests in (
+            getattr(self, "_chunk_requests", {}),
+            getattr(self, "_channel_info_requests", {}),
+        ):
+            for key, request in list(requests.items()):
+                if request.guild_id == guild_id:
+                    for future in request.waiters:
+                        if not future.done():
+                            future.cancel()
+                    requests.pop(key, None)
+
     def _remove_guild(self, guild: Guild) -> None:
         self._guilds.pop(guild.id, None)
+        self._cancel_guild_requests(guild.id)
 
         for emoji in guild.emojis:
             self._remove_emoji(emoji)
@@ -2575,6 +2588,22 @@ class AutoShardedConnectionState(ConnectionState):
     def parse_ready(self, data) -> None:
         if not hasattr(self, "_ready_state"):
             self._ready_state = asyncio.Queue()
+
+        shard_id = data.get("__shard_id__")
+        if shard_id is not None:
+            guild_ids = {int(guild["id"]) for guild in data["guilds"]}
+            for guild in list(self._guilds.values()):
+                if guild.shard_id == shard_id and guild.id not in guild_ids:
+                    if self._messages is not None:
+                        try:
+                            for msg in list(self._messages):
+                                if msg.guild is guild:
+                                    self._messages.remove(msg)
+                        except Exception:
+                            self._messages = self.cache_provider.clear_message_cache(
+                                self._messages
+                            )
+                    self._remove_guild(guild)
 
         self.user = ClientUser(state=self, data=data["user"])
         self.store_user(data["user"])

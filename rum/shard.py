@@ -196,6 +196,11 @@ class Shard:
 
     async def reidentify(self, exc: ReconnectWebSocket) -> None:
         self._cancel_task()
+        if self.ws is not None:
+            try:
+                await self.ws.close()
+            except Exception:
+                pass
         self._dispatch("disconnect")
         self._dispatch("shard_disconnect", self.id)
         _log.info("Got a request to %s the websocket at Shard ID %s.", exc.op, self.id)
@@ -219,6 +224,11 @@ class Shard:
 
     async def reconnect(self) -> None:
         self._cancel_task()
+        if self.ws is not None:
+            try:
+                await self.ws.close()
+            except Exception:
+                pass
         try:
             gateway = self.ws.resume_gateway_url or self.ws.gateway
             coro = DiscordWebSocket.from_client(

@@ -702,16 +702,7 @@ class VoiceConnectionState:
             if self.state in states:
                 return
 
-            _, pending = await asyncio.wait(
-                [
-                    asyncio.ensure_future(self._state_event.wait()),
-                ],
-                timeout=timeout,
-            )
-            if pending:
-                # if we're here, it means that the state event
-                # has timed out, so just raise the exception
-                raise asyncio.TimeoutError
+            await asyncio.wait_for(self._state_event.wait(), timeout=timeout)
 
     async def _voice_connect(
         self, *, self_deaf: bool = False, self_mute: bool = False

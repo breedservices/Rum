@@ -981,6 +981,8 @@ class ApplicationCommandMixin(ABC):
                 timeout=3,
             )
         except asyncio.TimeoutError:
+            if not autocomplete_task.done():
+                autocomplete_task.cancel()
             return
         else:
             if not autocomplete_task.done():

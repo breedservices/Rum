@@ -47,6 +47,7 @@ if TYPE_CHECKING:
     EventData = tuple[str, tuple[Any, ...], dict[str, Any]]
 
 _log = logging.getLogger(__name__)
+_MAX_DECODERS = 256
 
 
 class PacketRouter(threading.Thread):
@@ -81,9 +82,13 @@ class PacketRouter(threading.Thread):
 
     def get_decoder(self, ssrc: int) -> PacketDecoder | None:
         with self._lock:
-            decoder = self.decoders.get(ssrc)
+            decoder = self.decoders.pop(ssrc, None)
             if decoder is None:
-                decoder = self.decoders[ssrc] = PacketDecoder(self, ssrc)
+                if len(self.decoders) >= _MAX_DECODERS:
+                    oldest = next(iter(self.decoders))
+                    self.destroy_decoder(oldest)
+                decoder = PacketDecoder(self, ssrc)
+            self.decoders[ssrc] = decoder
             return decoder
 
     def set_sink(self, sink: Sink) -> None:
