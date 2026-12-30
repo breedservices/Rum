@@ -689,10 +689,10 @@ class Guild(Hashable):
 
         cache_joined = self._state.member_cache_flags.joined
         self_id = self._state.self_id
-        if "members" in guild:
+        if guild.get("members"):
             member_ids = {int(m["user"]["id"]) for m in guild["members"]}
             for member in list(self._members.values()):
-                if member.id not in member_ids:
+                if member.id != self_id and member.id not in member_ids:
                     self._remove_member(member)
         for mdata in guild.get("members", []):
             member = Member(data=mdata, guild=self, state=state)
