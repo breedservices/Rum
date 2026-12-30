@@ -392,6 +392,7 @@ class Guild(Hashable):
         "nsfw_level",
         "_scheduled_events",
         "_members",
+        "_me",
         "_role_arrays",
         "_overwrite_cache",
         "_channels",
@@ -444,6 +445,7 @@ class Guild(Hashable):
         # Set the ID up front so that cache providers can namespace their
         # caches per guild. `_from_data` sets it again to the same value.
         self.id: int = int(data["id"])
+        self._me: Member | None = None
         provider = getattr(state, "cache_provider", None)
         if provider is None:
             self._channels: dict[int, GuildChannel] = {}
@@ -472,6 +474,8 @@ class Guild(Hashable):
 
     def _add_member(self, member: Member, /) -> None:
         self._members[member.id] = member
+        if member.id == self._state.self_id:
+            self._me = member
 
     def _get_and_update_member(
         self, payload: MemberPayload, user_id: int, cache_flag: bool, /
@@ -487,6 +491,8 @@ class Guild(Hashable):
             # If this fallback occurs, multiple aspects of the Member
             # class will be incorrect such as status and activities.
             member = Member(guild=self, state=self._state, data=payload)  # type: ignore
+            if user_id == self._state.self_id:
+                self._me = member
             if cache_flag:
                 self._members[user_id] = member
         return member
@@ -498,6 +504,8 @@ class Guild(Hashable):
 
     def _remove_member(self, member: Snowflake, /) -> None:
         self._members.pop(member.id, None)
+        if member.id == self._state.self_id:
+            self._me = None
 
     def _add_scheduled_event(self, event: ScheduledEvent, /) -> None:
         self._scheduled_events[event.id] = event
@@ -1216,7 +1224,10 @@ class Guild(Hashable):
         :class:`Member` | :obj:`None`
             The member or ``None`` if not found.
         """
-        return self._members.get(user_id)
+        member = self._members.get(user_id)
+        if member is None and user_id == self._state.self_id:
+            return self._me
+        return member
 
     async def get_or_fetch(
         self: Guild,
