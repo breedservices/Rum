@@ -14,6 +14,8 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Changed
 
+- Added Python 3.15 support, including updated packaging metadata, lockfile wheels, and CI test coverage.
+
 ### Fixed
 
 ## [0.4.0] - 2026-12-29
