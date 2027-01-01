@@ -1,0 +1,40 @@
+html.dark {
+  color-scheme: dark;
+  --background: #000000;
+  --background-light: #000000;
+  --background-dark: #000000;
+  --gray-50: #080808;
+  --gray-100: #0d0d0d;
+  --gray-200: #161616;
+  --gray-300: #242424;
+}
+
+html.dark body,
+html.dark [data-layout-item="layout"],
+html.dark [data-layout-item="content"],
+html.dark [data-layout-item="article"],
+html.dark [data-layout-item="page-header"],
+html.dark [data-layout-item="navbar"],
+html.dark [data-layout-item="header"],
+html.dark [data-layout-item="sidebar"],
+html.dark [data-layout-item="right-rail"],
+html.dark [data-layout-item="page-bar"],
+html.dark [data-layout-item="footer"],
+html.dark [data-layout-item="page-footer"] {
+  background-color: #000000 !important;
+}
+
+html.dark [data-layout-item="navbar"],
+html.dark [data-layout-item="header"] {
+  border-bottom: 1px solid #141414;
+}
+
+html.dark [data-layout-item="sidebar"] {
+  border-right: 1px solid #141414;
+}
+
+html.dark pre,
+html.dark [data-component-part="code-block"] {
+  background-color: #080808 !important;
+  border-color: #1a1a1a !important;
+}

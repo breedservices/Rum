@@ -1,11 +1,13 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
+  "theme": "maple",
   "version": 2,
   "name": "rum",
   "description": "Documentation for rum, the async Python Discord API wrapper forked from Pycord.",
   "colors": {
-    "primary": "#5865F2"
+    "primary": "#5865F2",
+    "light": "#8B9CFF",
+    "dark": "#5865F2"
   },
   "favicon": "/images/pycord.ico",
   "contextual": {
@@ -36,7 +38,8 @@
               "installing",
               "quickstart",
               "logging"
-            ]
+            ],
+            "icon": "rocket"
           },
           {
             "group": "Core concepts",
@@ -46,7 +49,8 @@
               "cogs",
               "faq",
               "version_guarantees"
-            ]
+            ],
+            "icon": "book-open"
           },
           {
             "group": "Extensions",
@@ -59,22 +63,26 @@
               "ext/music/index",
               "ext/pages/index",
               "ext/tasks/index"
-            ]
+            ],
+            "icon": "puzzle"
           },
           {
             "group": "Migrating",
             "pages": [
               "migrating_to_v2",
               "migrating_to_v1"
-            ]
+            ],
+            "icon": "arrow-right-left"
           },
           {
             "group": "AI & MCP",
             "pages": [
               "mcp"
-            ]
+            ],
+            "icon": "sparkles"
           }
-        ]
+        ],
+        "icon": "book-open"
       },
       {
         "tab": "API Reference",
@@ -84,7 +92,8 @@
             "pages": [
               "api/index",
               "api/rum/index"
-            ]
+            ],
+            "icon": "layout-grid"
           },
           {
             "group": "Core modules",
@@ -152,7 +161,8 @@
               "api/rum/utils",
               "api/rum/welcome_screen",
               "api/rum/widget"
-            ]
+            ],
+            "icon": "package"
           },
           {
             "group": "Commands",
@@ -162,7 +172,8 @@
               "api/rum/commands/index",
               "api/rum/commands/options",
               "api/rum/commands/permissions"
-            ]
+            ],
+            "icon": "terminal"
           },
           {
             "group": "Extensions",
@@ -190,7 +201,8 @@
                   "api/rum/ext/commands/help",
                   "api/rum/ext/commands/index",
                   "api/rum/ext/commands/view"
-                ]
+                ],
+                "icon": "terminal"
               },
               {
                 "group": "Music",
@@ -221,7 +233,8 @@
                 ]
               }
             ],
-            "root": "api/rum/ext/index"
+            "root": "api/rum/ext/index",
+            "icon": "puzzle"
           },
           {
             "group": "UI",
@@ -251,7 +264,8 @@
               "api/rum/ui/text_display",
               "api/rum/ui/thumbnail",
               "api/rum/ui/view"
-            ]
+            ],
+            "icon": "mouse-pointer-click"
           },
           {
             "group": "Types",
@@ -293,7 +307,8 @@
               "api/rum/types/webhook",
               "api/rum/types/welcome_screen",
               "api/rum/types/widget"
-            ]
+            ],
+            "icon": "braces"
           },
           {
             "group": "Webhooks",
@@ -301,7 +316,8 @@
               "api/rum/webhook/async_",
               "api/rum/webhook/index",
               "api/rum/webhook/sync"
-            ]
+            ],
+            "icon": "webhook"
           },
           {
             "group": "Sinks",
@@ -317,7 +333,8 @@
               "api/rum/sinks/ogg",
               "api/rum/sinks/pcm",
               "api/rum/sinks/wave"
-            ]
+            ],
+            "icon": "audio-lines"
           },
           {
             "group": "Voice",
@@ -353,10 +370,50 @@
                   "api/rum/voice/utils/wrapped"
                 ]
               }
-            ]
+            ],
+            "icon": "mic"
           }
-        ]
+        ],
+        "icon": "code-xml"
       }
     ]
+  },
+  "appearance": {
+    "default": "dark",
+    "strict": false
+  },
+  "background": {
+    "color": {
+      "light": "#FFFFFF",
+      "dark": "#000000"
+    }
+  },
+  "styling": {
+    "codeblocks": "dark"
+  },
+  "fonts": {
+    "body": {
+      "family": "Inter"
+    },
+    "heading": {
+      "family": "Inter",
+      "weight": 700
+    }
+  },
+  "icons": {
+    "library": "lucide"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/breedservices/Rum"
+      }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/breedservices/Rum"
+    }
   }
 }
