@@ -4,38 +4,79 @@ title: "rum.types.integration"
 
 ## Classes
 
-### `BaseIntegration`
+### `IntegrationApplication`
 
 ```python
-class BaseIntegration(...)
+class IntegrationApplication(TypedDict)
 ```
 
-### `BotIntegration`
+#### Fields
 
-```python
-class BotIntegration(...)
-```
+- `bot`: `NotRequired[User]`
+- `id`: `Snowflake`
+- `name`: `str`
+- `icon`: `str | None`
+- `description`: `str`
+- `summary`: `str`
 
 ### `IntegrationAccount`
 
 ```python
-class IntegrationAccount(...)
+class IntegrationAccount(TypedDict)
 ```
 
-### `IntegrationApplication`
+#### Fields
 
-```python
-class IntegrationApplication(...)
-```
+- `id`: `str`
+- `name`: `str`
 
 ### `PartialIntegration`
 
 ```python
-class PartialIntegration(...)
+class PartialIntegration(TypedDict)
 ```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `type`: `IntegrationType`
+- `account`: `IntegrationAccount`
+
+### `BaseIntegration`
+
+```python
+class BaseIntegration(PartialIntegration)
+```
+
+#### Fields
+
+- `enabled`: `bool`
+- `syncing`: `bool`
+- `synced_at`: `str`
+- `user`: `User`
+- `expire_behavior`: `IntegrationExpireBehavior`
+- `expire_grace_period`: `int`
 
 ### `StreamIntegration`
 
 ```python
-class StreamIntegration(...)
+class StreamIntegration(BaseIntegration)
 ```
+
+#### Fields
+
+- `role_id`: `Snowflake | None`
+- `enable_emoticons`: `bool`
+- `subscriber_count`: `int`
+- `revoked`: `bool`
+
+### `BotIntegration`
+
+```python
+class BotIntegration(BaseIntegration)
+```
+
+#### Fields
+
+- `application`: `IntegrationApplication`

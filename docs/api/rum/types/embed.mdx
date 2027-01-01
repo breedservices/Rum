@@ -4,50 +4,111 @@ title: "rum.types.embed"
 
 ## Classes
 
-### `Embed`
+### `EmbedFooter`
 
 ```python
-class Embed(...)
+class EmbedFooter(TypedDict)
 ```
 
-### `EmbedAuthor`
+#### Fields
 
-```python
-class EmbedAuthor(...)
-```
+- `icon_url`: `NotRequired[str]`
+- `proxy_icon_url`: `NotRequired[str]`
+- `text`: `str`
 
 ### `EmbedField`
 
 ```python
-class EmbedField(...)
+class EmbedField(TypedDict)
 ```
 
-### `EmbedFooter`
+#### Fields
 
-```python
-class EmbedFooter(...)
-```
-
-### `EmbedImage`
-
-```python
-class EmbedImage(...)
-```
-
-### `EmbedProvider`
-
-```python
-class EmbedProvider(...)
-```
+- `inline`: `NotRequired[bool]`
+- `name`: `str`
+- `value`: `str`
 
 ### `EmbedThumbnail`
 
 ```python
-class EmbedThumbnail(...)
+class EmbedThumbnail(TypedDict)
 ```
+
+#### Fields
+
+- `url`: `str`
+- `proxy_url`: `str`
+- `height`: `int`
+- `width`: `int`
 
 ### `EmbedVideo`
 
 ```python
-class EmbedVideo(...)
+class EmbedVideo(TypedDict)
 ```
+
+#### Fields
+
+- `url`: `str`
+- `proxy_url`: `str`
+- `height`: `int`
+- `width`: `int`
+
+### `EmbedImage`
+
+```python
+class EmbedImage(TypedDict)
+```
+
+#### Fields
+
+- `url`: `str`
+- `proxy_url`: `str`
+- `height`: `int`
+- `width`: `int`
+
+### `EmbedProvider`
+
+```python
+class EmbedProvider(TypedDict)
+```
+
+#### Fields
+
+- `name`: `str`
+- `url`: `str`
+
+### `EmbedAuthor`
+
+```python
+class EmbedAuthor(TypedDict)
+```
+
+#### Fields
+
+- `name`: `str`
+- `url`: `str`
+- `icon_url`: `str`
+- `proxy_icon_url`: `str`
+
+### `Embed`
+
+```python
+class Embed(TypedDict)
+```
+
+#### Fields
+
+- `title`: `str`
+- `type`: `EmbedType`
+- `description`: `str`
+- `url`: `str`
+- `timestamp`: `str`
+- `color`: `int`
+- `footer`: `EmbedFooter`
+- `image`: `EmbedImage`
+- `thumbnail`: `EmbedThumbnail`
+- `video`: `EmbedVideo`
+- `provider`: `EmbedProvider`
+- `author`: `EmbedAuthor`
+- `fields`: `list[EmbedField]`

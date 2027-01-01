@@ -7,5 +7,14 @@ title: "rum.types.application_role_connection"
 ### `ApplicationRoleConnectionMetadata`
 
 ```python
-class ApplicationRoleConnectionMetadata(...)
+class ApplicationRoleConnectionMetadata(TypedDict)
 ```
+
+#### Fields
+
+- `type`: `ApplicationRoleConnectionMetadataType`
+- `key`: `str`
+- `name`: `str`
+- `name_localizations`: `NotRequired[dict[str, str]]`
+- `description`: `str`
+- `description_localizations`: `NotRequired[dict[str, str]]`

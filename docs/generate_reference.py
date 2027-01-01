@@ -206,6 +206,13 @@ def module_page(module: Any, paths: dict[str, str]) -> str:
             class_doc = docstring(cls)
             if class_doc:
                 lines += [class_doc, ""]
+            annotations = getattr(cls, "__annotations__", {})
+            if annotations and issubclass(cls, dict):
+                lines += ["#### Fields", ""]
+                for field, annotation in annotations.items():
+                    if not field.startswith("_"):
+                        lines.append(f"- `{field}`: `{annotation}`")
+                lines.append("")
             for method_name, method in members(cls):
                 lines.append(f"#### `{method_name}()`")
                 lines.append("")

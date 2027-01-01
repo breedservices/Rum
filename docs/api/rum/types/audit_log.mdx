@@ -7,17 +7,52 @@ title: "rum.types.audit_log"
 ### `AuditEntryInfo`
 
 ```python
-class AuditEntryInfo(...)
+class AuditEntryInfo(TypedDict)
 ```
 
-### `AuditLog`
+#### Fields
 
-```python
-class AuditLog(...)
-```
+- `delete_member_days`: `str`
+- `members_removed`: `str`
+- `channel_id`: `Snowflake`
+- `message_id`: `Snowflake`
+- `count`: `str`
+- `id`: `Snowflake`
+- `type`: `Literal['0', '1']`
+- `role_name`: `str`
+- `application_id`: `Snowflake`
+- `auto_moderation_rule_name`: `str`
+- `auto_moderation_rule_trigger_type`: `str`
+- `status`: `str`
 
 ### `AuditLogEntry`
 
 ```python
-class AuditLogEntry(...)
+class AuditLogEntry(TypedDict)
 ```
+
+#### Fields
+
+- `changes`: `NotRequired[list[AuditLogChange]]`
+- `options`: `NotRequired[AuditEntryInfo]`
+- `reason`: `NotRequired[str]`
+- `target_id`: `str | None`
+- `user_id`: `Snowflake | None`
+- `id`: `Snowflake`
+- `action_type`: `AuditLogEvent`
+
+### `AuditLog`
+
+```python
+class AuditLog(TypedDict)
+```
+
+#### Fields
+
+- `webhooks`: `list[Webhook]`
+- `users`: `list[User]`
+- `audit_log_entries`: `list[AuditLogEntry]`
+- `integrations`: `list[PartialIntegration]`
+- `threads`: `list[Thread]`
+- `scheduled_events`: `list[ScheduledEvent]`
+- `auto_moderation_rules`: `list[AutoModRule]`

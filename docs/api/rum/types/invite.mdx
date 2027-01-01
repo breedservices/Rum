@@ -4,44 +4,101 @@ title: "rum.types.invite"
 
 ## Classes
 
-### `GatewayInviteCreate`
+### `VanityInvite`
 
 ```python
-class GatewayInviteCreate(...)
+class VanityInvite(TypedDict)
 ```
 
-### `GatewayInviteDelete`
+#### Fields
 
-```python
-class GatewayInviteDelete(...)
-```
+- `code`: `str | None`
+- `uses`: `int`
 
 ### `IncompleteInvite`
 
 ```python
-class IncompleteInvite(...)
+class IncompleteInvite(TypedDict)
 ```
+
+#### Fields
+
+- `code`: `str`
+- `channel`: `PartialChannel`
+- `uses`: `NotRequired[int]`
+- `max_uses`: `NotRequired[int]`
+- `max_age`: `NotRequired[int]`
+- `temporary`: `NotRequired[bool]`
+- `created_at`: `NotRequired[str]`
+- `expires_at`: `NotRequired[str | None]`
 
 ### `Invite`
 
 ```python
-class Invite(...)
+class Invite(IncompleteInvite)
 ```
 
-### `InviteTargetUsersJobStatus`
+#### Fields
 
-```python
-class InviteTargetUsersJobStatus(...)
-```
+- `guild`: `NotRequired[InviteGuild]`
+- `inviter`: `NotRequired[PartialUser]`
+- `scheduled_event`: `NotRequired[ScheduledEvent]`
+- `target_user`: `NotRequired[PartialUser]`
+- `target_type`: `NotRequired[InviteTargetType]`
+- `target_application`: `NotRequired[PartialAppInfo]`
+- `roles`: `NotRequired[list[Role]]`
 
 ### `InviteWithCounts`
 
 ```python
-class InviteWithCounts(...)
+class InviteWithCounts(Invite, _GuildPreviewUnique)
 ```
 
-### `VanityInvite`
+### `GatewayInviteCreate`
 
 ```python
-class VanityInvite(...)
+class GatewayInviteCreate(TypedDict)
 ```
+
+#### Fields
+
+- `guild_id`: `NotRequired[Snowflake]`
+- `inviter`: `NotRequired[PartialUser]`
+- `target_type`: `NotRequired[InviteTargetType]`
+- `target_user`: `NotRequired[PartialUser]`
+- `target_application`: `NotRequired[PartialAppInfo]`
+- `channel_id`: `Snowflake`
+- `code`: `str`
+- `created_at`: `str`
+- `max_age`: `int`
+- `max_uses`: `int`
+- `temporary`: `bool`
+- `uses`: `bool`
+- `role_ids`: `list[Snowflake]`
+
+### `GatewayInviteDelete`
+
+```python
+class GatewayInviteDelete(TypedDict)
+```
+
+#### Fields
+
+- `guild_id`: `NotRequired[Snowflake]`
+- `channel_id`: `Snowflake`
+- `code`: `str`
+
+### `InviteTargetUsersJobStatus`
+
+```python
+class InviteTargetUsersJobStatus(TypedDict)
+```
+
+#### Fields
+
+- `status`: `Literal[0, 1, 2, 3]`
+- `total_users`: `int`
+- `processed_users`: `int`
+- `created_at`: `NotRequired[str]`
+- `completed_at`: `NotRequired[str | None]`
+- `error_message`: `NotRequired[str]`

@@ -4,182 +4,387 @@ title: "rum.types.components"
 
 ## Classes
 
-### `ActionRow`
-
-```python
-class ActionRow(...)
-```
-
 ### `BaseComponent`
 
 ```python
-class BaseComponent(...)
+class BaseComponent(TypedDict)
 ```
+
+#### Fields
+
+- `type`: `ComponentType`
+- `id`: `NotRequired[int]`
+
+### `ActionRow`
+
+```python
+class ActionRow(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[1]`
+- `components`: `list[AllowedActionRowComponents]`
 
 ### `ButtonComponent`
 
 ```python
-class ButtonComponent(...)
+class ButtonComponent(BaseComponent)
 ```
 
-### `CheckboxComponent`
+#### Fields
 
-```python
-class CheckboxComponent(...)
-```
-
-### `CheckboxGroupComponent`
-
-```python
-class CheckboxGroupComponent(...)
-```
-
-### `CheckboxGroupOption`
-
-```python
-class CheckboxGroupOption(...)
-```
-
-### `CollapsibleComponent`
-
-```python
-class CollapsibleComponent(...)
-```
-
-### `CollapsibleItem`
-
-```python
-class CollapsibleItem(...)
-```
-
-### `ColorPickerComponent`
-
-```python
-class ColorPickerComponent(...)
-```
-
-### `ContainerComponent`
-
-```python
-class ContainerComponent(...)
-```
-
-### `FileComponent`
-
-```python
-class FileComponent(...)
-```
-
-### `FileUploadComponent`
-
-```python
-class FileUploadComponent(...)
-```
+- `custom_id`: `NotRequired[str]`
+- `url`: `NotRequired[str]`
+- `disabled`: `NotRequired[bool]`
+- `emoji`: `NotRequired[PartialEmoji]`
+- `label`: `NotRequired[str]`
+- `type`: `Literal[2]`
+- `style`: `ButtonStyle`
+- `sku_id`: `Snowflake`
 
 ### `InputText`
 
 ```python
-class InputText(...)
+class InputText(BaseComponent)
 ```
 
-### `LabelComponent`
+#### Fields
 
-```python
-class LabelComponent(...)
-```
-
-### `MediaGalleryComponent`
-
-```python
-class MediaGalleryComponent(...)
-```
-
-### `MediaGalleryItem`
-
-```python
-class MediaGalleryItem(...)
-```
-
-### `MenuActionItemComponent`
-
-```python
-class MenuActionItemComponent(...)
-```
-
-### `OverflowMenuComponent`
-
-```python
-class OverflowMenuComponent(...)
-```
-
-### `OverflowMenuGroup`
-
-```python
-class OverflowMenuGroup(...)
-```
-
-### `RadioGroupComponent`
-
-```python
-class RadioGroupComponent(...)
-```
-
-### `RadioGroupOption`
-
-```python
-class RadioGroupOption(...)
-```
-
-### `SectionComponent`
-
-```python
-class SectionComponent(...)
-```
-
-### `SelectDefaultValue`
-
-```python
-class SelectDefaultValue(...)
-```
-
-### `SelectMenu`
-
-```python
-class SelectMenu(...)
-```
+- `min_length`: `NotRequired[int]`
+- `max_length`: `NotRequired[int]`
+- `required`: `NotRequired[bool]`
+- `placeholder`: `NotRequired[str]`
+- `value`: `NotRequired[str]`
+- `type`: `Literal[4]`
+- `style`: `InputTextStyle`
+- `custom_id`: `str`
+- `label`: `NotRequired[str]`
 
 ### `SelectOption`
 
 ```python
-class SelectOption(...)
+class SelectOption(TypedDict)
 ```
 
-### `SeparatorComponent`
+#### Fields
+
+- `description`: `NotRequired[str]`
+- `emoji`: `NotRequired[PartialEmoji]`
+- `label`: `str`
+- `value`: `str`
+- `default`: `bool`
+
+### `SelectDefaultValue`
 
 ```python
-class SeparatorComponent(...)
+class SelectDefaultValue(TypedDict)
 ```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `type`: `SelectDefaultValueType`
+
+### `SelectMenu`
+
+```python
+class SelectMenu(BaseComponent)
+```
+
+#### Fields
+
+- `placeholder`: `NotRequired[str]`
+- `min_values`: `NotRequired[int]`
+- `max_values`: `NotRequired[int]`
+- `disabled`: `NotRequired[bool]`
+- `channel_types`: `NotRequired[list[ChannelType]]`
+- `options`: `NotRequired[list[SelectOption]]`
+- `type`: `Literal[3, 5, 6, 7, 8]`
+- `custom_id`: `str`
+- `required`: `NotRequired[bool]`
+- `default_values`: `NotRequired[list[SelectDefaultValue]]`
 
 ### `TextDisplayComponent`
 
 ```python
-class TextDisplayComponent(...)
+class TextDisplayComponent(BaseComponent)
 ```
 
-### `TextDisplayComponent`
+#### Fields
+
+- `type`: `Literal[10]`
+- `content`: `str`
+
+### `SectionComponent`
 
 ```python
-class TextDisplayComponent(...)
+class SectionComponent(BaseComponent)
 ```
 
-### `ThumbnailComponent`
+#### Fields
 
-```python
-class ThumbnailComponent(...)
-```
+- `type`: `Literal[9]`
+- `components`: `list[AllowedSectionComponents]`
+- `accessory`: `NotRequired[AllowedSectionAccessories]`
 
 ### `UnfurledMediaItem`
 
 ```python
-class UnfurledMediaItem(...)
+class UnfurledMediaItem(TypedDict)
 ```
+
+#### Fields
+
+- `url`: `str`
+- `proxy_url`: `str`
+- `height`: `NotRequired[int | None]`
+- `width`: `NotRequired[int | None]`
+- `content_type`: `NotRequired[str]`
+- `flags`: `NotRequired[int]`
+- `attachment_id`: `NotRequired[Snowflake]`
+
+### `ThumbnailComponent`
+
+```python
+class ThumbnailComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[11]`
+- `media`: `UnfurledMediaItem`
+- `description`: `NotRequired[str]`
+- `spoiler`: `NotRequired[bool]`
+- `size`: `NotRequired[ThumbnailSize]`
+
+### `MediaGalleryItem`
+
+```python
+class MediaGalleryItem(TypedDict)
+```
+
+#### Fields
+
+- `media`: `UnfurledMediaItem`
+- `description`: `NotRequired[str]`
+- `spoiler`: `NotRequired[bool]`
+
+### `MediaGalleryComponent`
+
+```python
+class MediaGalleryComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[12]`
+- `items`: `list[MediaGalleryItem]`
+
+### `FileComponent`
+
+```python
+class FileComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[13]`
+- `file`: `UnfurledMediaItem`
+- `spoiler`: `NotRequired[bool]`
+- `name`: `NotRequired[str]`
+- `size`: `NotRequired[int]`
+
+### `SeparatorComponent`
+
+```python
+class SeparatorComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[14]`
+- `divider`: `NotRequired[bool]`
+- `spacing`: `NotRequired[SeparatorSpacingSize]`
+
+### `ContainerComponent`
+
+```python
+class ContainerComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[17]`
+- `accent_color`: `NotRequired[int]`
+- `spoiler`: `NotRequired[bool]`
+- `components`: `list[AllowedContainerComponents]`
+
+### `LabelComponent`
+
+```python
+class LabelComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[18]`
+- `label`: `str`
+- `description`: `NotRequired[str]`
+- `component`: `AllowedLabelComponents`
+
+### `FileUploadComponent`
+
+```python
+class FileUploadComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[19]`
+- `custom_id`: `str`
+- `max_values`: `NotRequired[int]`
+- `min_values`: `NotRequired[int]`
+- `required`: `NotRequired[bool]`
+
+### `RadioGroupOption`
+
+```python
+class RadioGroupOption(TypedDict)
+```
+
+#### Fields
+
+- `value`: `str`
+- `label`: `str`
+- `description`: `NotRequired[str]`
+- `default`: `NotRequired[bool]`
+
+### `RadioGroupComponent`
+
+```python
+class RadioGroupComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[21]`
+- `custom_id`: `str`
+- `required`: `NotRequired[bool]`
+- `options`: `list[RadioGroupOption]`
+
+### `CheckboxGroupOption`
+
+```python
+class CheckboxGroupOption(TypedDict)
+```
+
+#### Fields
+
+- `value`: `str`
+- `label`: `str`
+- `description`: `NotRequired[str]`
+- `default`: `NotRequired[bool]`
+
+### `CheckboxGroupComponent`
+
+```python
+class CheckboxGroupComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[22]`
+- `custom_id`: `str`
+- `required`: `NotRequired[bool]`
+- `options`: `list[CheckboxGroupOption]`
+- `max_values`: `NotRequired[int]`
+- `min_values`: `NotRequired[int]`
+
+### `CheckboxComponent`
+
+```python
+class CheckboxComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[23]`
+- `custom_id`: `str`
+- `default`: `NotRequired[bool]`
+
+### `CollapsibleItem`
+
+```python
+class CollapsibleItem(TypedDict)
+```
+
+#### Fields
+
+- `label`: `str`
+- `description`: `NotRequired[str]`
+- `expanded`: `NotRequired[bool]`
+- `components`: `list[AllowedCollapsibleItemComponents]`
+
+### `CollapsibleComponent`
+
+```python
+class CollapsibleComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[24]`
+- `items`: `list[CollapsibleItem]`
+
+### `MenuActionItemComponent`
+
+```python
+class MenuActionItemComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[26]`
+- `custom_id`: `NotRequired[str]`
+- `label`: `str`
+- `style`: `NotRequired[MenuActionItemStyle]`
+- `description`: `NotRequired[str]`
+- `url`: `NotRequired[str]`
+- `emoji`: `NotRequired[PartialEmoji]`
+- `disabled`: `NotRequired[bool]`
+
+### `OverflowMenuGroup`
+
+```python
+class OverflowMenuGroup(TypedDict)
+```
+
+#### Fields
+
+- `label`: `NotRequired[str]`
+- `components`: `list[MenuActionItemComponent]`
+
+### `OverflowMenuComponent`
+
+```python
+class OverflowMenuComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[25]`
+- `groups`: `list[OverflowMenuGroup]`
+
+### `ColorPickerComponent`
+
+```python
+class ColorPickerComponent(BaseComponent)
+```
+
+#### Fields
+
+- `type`: `Literal[28]`
+- `custom_id`: `str`
+- `required`: `NotRequired[bool]`
+- `default`: `NotRequired[int]`

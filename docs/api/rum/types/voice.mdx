@@ -4,38 +4,77 @@ title: "rum.types.voice"
 
 ## Classes
 
-### `VoiceIdentify`
+### `VoiceState`
 
 ```python
-class VoiceIdentify(...)
+class VoiceState(TypedDict)
 ```
 
-### `VoiceReady`
+#### Fields
 
-```python
-class VoiceReady(...)
-```
+- `member`: `NotRequired[MemberWithUser]`
+- `self_stream`: `NotRequired[bool]`
+- `user_id`: `Snowflake`
+- `session_id`: `str`
+- `deaf`: `bool`
+- `mute`: `bool`
+- `self_deaf`: `bool`
+- `self_mute`: `bool`
+- `self_video`: `bool`
+- `suppress`: `bool`
+- `request_to_speak_timestamp`: `str | None`
+- `channel_id`: `Snowflake | None`
+- `guild_id`: `NotRequired[Snowflake]`
 
 ### `VoiceRegion`
 
 ```python
-class VoiceRegion(...)
+class VoiceRegion(TypedDict)
 ```
+
+#### Fields
+
+- `id`: `str`
+- `name`: `str`
+- `optimal`: `bool`
+- `deprecated`: `bool`
+- `custom`: `bool`
 
 ### `VoiceServerUpdate`
 
 ```python
-class VoiceServerUpdate(...)
+class VoiceServerUpdate(TypedDict)
 ```
 
-### `VoiceState`
+#### Fields
+
+- `token`: `str`
+- `guild_id`: `Snowflake`
+- `endpoint`: `str | None`
+
+### `VoiceIdentify`
 
 ```python
-class VoiceState(...)
+class VoiceIdentify(TypedDict)
 ```
 
-### `VoiceState`
+#### Fields
+
+- `server_id`: `Snowflake`
+- `user_id`: `Snowflake`
+- `session_id`: `str`
+- `token`: `str`
+
+### `VoiceReady`
 
 ```python
-class VoiceState(...)
+class VoiceReady(TypedDict)
 ```
+
+#### Fields
+
+- `ssrc`: `int`
+- `ip`: `str`
+- `port`: `int`
+- `modes`: `list[SupportedModes]`
+- `heartbeat_interval`: `int`

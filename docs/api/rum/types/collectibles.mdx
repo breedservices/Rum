@@ -4,20 +4,36 @@ title: "rum.types.collectibles"
 
 ## Classes
 
-### `AvatarDecoration`
-
-```python
-class AvatarDecoration(...)
-```
-
 ### `Collectibles`
 
 ```python
-class Collectibles(...)
+class Collectibles(TypedDict)
 ```
+
+#### Fields
+
+- `nameplate`: `Nameplate`
 
 ### `Nameplate`
 
 ```python
-class Nameplate(...)
+class Nameplate(TypedDict)
 ```
+
+#### Fields
+
+- `sku_id`: `Snowflake`
+- `asset`: `str`
+- `label`: `str`
+- `palette`: `str`
+
+### `AvatarDecoration`
+
+```python
+class AvatarDecoration(TypedDict)
+```
+
+#### Fields
+
+- `sku_id`: `Snowflake`
+- `asset`: `str`

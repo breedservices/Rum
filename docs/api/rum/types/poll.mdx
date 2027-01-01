@@ -4,32 +4,63 @@ title: "rum.types.poll"
 
 ## Classes
 
-### `Poll`
+### `PollMedia`
 
 ```python
-class Poll(...)
+class PollMedia(TypedDict)
 ```
+
+#### Fields
+
+- `text`: `str`
+- `emoji`: `NotRequired[Emoji]`
 
 ### `PollAnswer`
 
 ```python
-class PollAnswer(...)
+class PollAnswer(TypedDict)
 ```
 
-### `PollAnswerCount`
+#### Fields
 
-```python
-class PollAnswerCount(...)
-```
-
-### `PollMedia`
-
-```python
-class PollMedia(...)
-```
+- `answer_id`: `int`
+- `poll_media`: `PollMedia`
 
 ### `PollResults`
 
 ```python
-class PollResults(...)
+class PollResults(TypedDict)
 ```
+
+#### Fields
+
+- `is_finalized`: `bool`
+- `answer_counts`: `list[PollAnswerCount]`
+
+### `PollAnswerCount`
+
+```python
+class PollAnswerCount(TypedDict)
+```
+
+#### Fields
+
+- `id`: `int`
+- `count`: `int`
+- `me_voted`: `bool`
+
+### `Poll`
+
+```python
+class Poll(TypedDict)
+```
+
+#### Fields
+
+- `question`: `PollMedia`
+- `answers`: `list[PollAnswer]`
+- `duration`: `NotRequired[int]`
+- `expiry`: `NotRequired[str]`
+- `allow_multiselect`: `bool`
+- `layout_type`: `NotRequired[PollLayoutType]`
+- `results`: `NotRequired[PollResults]`

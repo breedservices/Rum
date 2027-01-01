@@ -4,14 +4,29 @@ title: "rum.types.team"
 
 ## Classes
 
-### `Team`
-
-```python
-class Team(...)
-```
-
 ### `TeamMember`
 
 ```python
-class TeamMember(...)
+class TeamMember(TypedDict)
 ```
+
+#### Fields
+
+- `user`: `PartialUser`
+- `membership_state`: `int`
+- `role`: `str`
+- `team_id`: `Snowflake`
+
+### `Team`
+
+```python
+class Team(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `owner_id`: `Snowflake`
+- `members`: `list[TeamMember]`
+- `icon`: `str | None`

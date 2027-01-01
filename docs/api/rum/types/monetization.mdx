@@ -4,26 +4,67 @@ title: "rum.types.monetization"
 
 ## Classes
 
-### `CreateTestEntitlementPayload`
+### `SKU`
 
 ```python
-class CreateTestEntitlementPayload(...)
+class SKU(TypedDict)
 ```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `type`: `SKUType`
+- `application_id`: `Snowflake`
+- `name`: `str`
+- `slug`: `str`
+- `flags`: `int`
 
 ### `Entitlement`
 
 ```python
-class Entitlement(...)
+class Entitlement(TypedDict)
 ```
 
-### `SKU`
+#### Fields
+
+- `id`: `Snowflake`
+- `sku_id`: `Snowflake`
+- `application_id`: `Snowflake`
+- `user_id`: `NotRequired[Snowflake]`
+- `type`: `EntitlementType`
+- `deleted`: `bool`
+- `starts_at`: `NotRequired[str]`
+- `ends_at`: `NotRequired[str]`
+- `guild_id`: `NotRequired[Snowflake]`
+- `consumed`: `NotRequired[bool]`
+
+### `CreateTestEntitlementPayload`
 
 ```python
-class SKU(...)
+class CreateTestEntitlementPayload(TypedDict)
 ```
+
+#### Fields
+
+- `sku_id`: `Snowflake`
+- `owner_id`: `Snowflake`
+- `owner_type`: `OwnerType`
 
 ### `Subscription`
 
 ```python
-class Subscription(...)
+class Subscription(TypedDict)
 ```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `user_id`: `Snowflake`
+- `sku_ids`: `list[Snowflake]`
+- `entitlement_ids`: `list[Snowflake]`
+- `renewal_sku_ids`: `list[Snowflake]`
+- `current_period_start`: `str`
+- `current_period_end`: `str`
+- `status`: `SubscriptionStatus`
+- `canceled_at`: `str | None`
+- `country`: `NotRequired[str]`

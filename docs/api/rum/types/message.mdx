@@ -4,86 +4,225 @@ title: "rum.types.message"
 
 ## Classes
 
-### `AllowedMentions`
-
-```python
-class AllowedMentions(...)
-```
-
-### `Attachment`
-
-```python
-class Attachment(...)
-```
-
 ### `ChannelMention`
 
 ```python
-class ChannelMention(...)
+class ChannelMention(TypedDict)
 ```
 
-### `ForwardedMessage`
+#### Fields
 
-```python
-class ForwardedMessage(...)
-```
-
-### `Message`
-
-```python
-class Message(...)
-```
-
-### `MessageActivity`
-
-```python
-class MessageActivity(...)
-```
-
-### `MessageApplication`
-
-```python
-class MessageApplication(...)
-```
-
-### `MessageCall`
-
-```python
-class MessageCall(...)
-```
-
-### `MessagePin`
-
-```python
-class MessagePin(...)
-```
-
-### `MessagePinPagination`
-
-```python
-class MessagePinPagination(...)
-```
-
-### `MessageReference`
-
-```python
-class MessageReference(...)
-```
-
-### `MessageSnapshot`
-
-```python
-class MessageSnapshot(...)
-```
+- `id`: `Snowflake`
+- `guild_id`: `Snowflake`
+- `type`: `ChannelType`
+- `name`: `str`
 
 ### `Reaction`
 
 ```python
-class Reaction(...)
+class Reaction(TypedDict)
 ```
+
+#### Fields
+
+- `count`: `int`
+- `me`: `bool`
+- `emoji`: `PartialEmoji`
+- `burst`: `bool`
+- `me_burst`: `bool`
+- `burst_colors`: `list[str]`
+- `count_details`: `ReactionCountDetails`
 
 ### `ReactionCountDetails`
 
 ```python
-class ReactionCountDetails(...)
+class ReactionCountDetails(TypedDict)
 ```
+
+#### Fields
+
+- `normal`: `int`
+- `burst`: `int`
+
+### `Attachment`
+
+```python
+class Attachment(TypedDict)
+```
+
+#### Fields
+
+- `height`: `NotRequired[int | None]`
+- `width`: `NotRequired[int | None]`
+- `content_type`: `NotRequired[str]`
+- `description`: `NotRequired[str]`
+- `spoiler`: `NotRequired[bool]`
+- `id`: `Snowflake`
+- `filename`: `str`
+- `size`: `int`
+- `url`: `str`
+- `proxy_url`: `str`
+- `duration_secs`: `NotRequired[float]`
+- `waveform`: `NotRequired[str]`
+- `flags`: `NotRequired[int]`
+- `title`: `NotRequired[str]`
+- `ephemeral`: `NotRequired[bool]`
+
+### `MessageActivity`
+
+```python
+class MessageActivity(TypedDict)
+```
+
+#### Fields
+
+- `type`: `MessageActivityType`
+- `party_id`: `str`
+
+### `MessageApplication`
+
+```python
+class MessageApplication(TypedDict)
+```
+
+#### Fields
+
+- `cover_image`: `NotRequired[str]`
+- `id`: `Snowflake`
+- `description`: `str`
+- `icon`: `str | None`
+- `name`: `str`
+
+### `MessageReference`
+
+```python
+class MessageReference(TypedDict)
+```
+
+#### Fields
+
+- `type`: `NotRequired[MessageReferenceType]`
+- `message_id`: `Snowflake`
+- `channel_id`: `Snowflake`
+- `guild_id`: `Snowflake`
+- `fail_if_not_exists`: `bool`
+
+### `MessageCall`
+
+```python
+class MessageCall(TypedDict)
+```
+
+#### Fields
+
+- `participants`: `SnowflakeList`
+- `ended_timestamp`: `NotRequired[str]`
+
+### `ForwardedMessage`
+
+```python
+class ForwardedMessage(TypedDict)
+```
+
+#### Fields
+
+- `type`: `MessageType`
+- `content`: `str`
+- `embeds`: `list[Embed]`
+- `attachments`: `list[Attachment]`
+- `timestamp`: `str`
+- `edited_timestamp`: `str | None`
+- `flags`: `NotRequired[int]`
+- `mentions`: `list[UserWithMember]`
+- `mention_roles`: `SnowflakeList`
+- `sticker_items`: `NotRequired[list[StickerItem]]`
+- `components`: `NotRequired[list[Component]]`
+
+### `MessageSnapshot`
+
+```python
+class MessageSnapshot(TypedDict)
+```
+
+#### Fields
+
+- `message`: `ForwardedMessage`
+
+### `Message`
+
+```python
+class Message(TypedDict)
+```
+
+#### Fields
+
+- `guild_id`: `NotRequired[Snowflake]`
+- `member`: `NotRequired[Member]`
+- `mention_channels`: `NotRequired[list[ChannelMention]]`
+- `reactions`: `NotRequired[list[Reaction]]`
+- `nonce`: `NotRequired[int | str]`
+- `webhook_id`: `NotRequired[Snowflake]`
+- `activity`: `NotRequired[MessageActivity]`
+- `application`: `NotRequired[MessageApplication]`
+- `application_id`: `NotRequired[Snowflake]`
+- `message_reference`: `NotRequired[MessageReference]`
+- `flags`: `NotRequired[int]`
+- `sticker_items`: `NotRequired[list[StickerItem]]`
+- `referenced_message`: `NotRequired[Message | None]`
+- `interaction`: `NotRequired[MessageInteraction]`
+- `interaction_metadata`: `NotRequired[InteractionMetadata]`
+- `components`: `NotRequired[list[Component]]`
+- `thread`: `NotRequired[Thread | None]`
+- `id`: `Snowflake`
+- `channel_id`: `Snowflake`
+- `author`: `User`
+- `content`: `str`
+- `timestamp`: `str`
+- `edited_timestamp`: `str | None`
+- `tts`: `bool`
+- `mention_everyone`: `bool`
+- `mentions`: `list[UserWithMember]`
+- `mention_roles`: `SnowflakeList`
+- `attachments`: `list[Attachment]`
+- `embeds`: `list[Embed]`
+- `pinned`: `bool`
+- `type`: `MessageType`
+- `poll`: `Poll`
+- `call`: `MessageCall`
+- `message_snapshots`: `NotRequired[list[MessageSnapshot]]`
+- `shared_client_theme`: `NotRequired[SharedClientTheme]`
+
+### `MessagePin`
+
+```python
+class MessagePin(TypedDict)
+```
+
+#### Fields
+
+- `pinned_at`: `str`
+- `message`: `Message`
+
+### `MessagePinPagination`
+
+```python
+class MessagePinPagination(TypedDict)
+```
+
+#### Fields
+
+- `items`: `list[MessagePin]`
+- `has_more`: `bool`
+
+### `AllowedMentions`
+
+```python
+class AllowedMentions(TypedDict)
+```
+
+#### Fields
+
+- `parse`: `list[AllowedMentionType]`
+- `roles`: `SnowflakeList`
+- `users`: `SnowflakeList`
+- `replied_user`: `bool`

@@ -7,5 +7,12 @@ title: "rum.types.shared_client_theme"
 ### `SharedClientTheme`
 
 ```python
-class SharedClientTheme(...)
+class SharedClientTheme(TypedDict)
 ```
+
+#### Fields
+
+- `colors`: `list[str]`
+- `gradient_angle`: `int`
+- `base_mix`: `int`
+- `base_theme`: `NotRequired[SharedClientThemeBaseType]`

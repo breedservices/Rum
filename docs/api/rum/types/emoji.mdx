@@ -4,20 +4,39 @@ title: "rum.types.emoji"
 
 ## Classes
 
-### `EditEmoji`
+### `PartialEmoji`
 
 ```python
-class EditEmoji(...)
+class PartialEmoji(TypedDict)
 ```
+
+#### Fields
+
+- `id`: `Snowflake | None`
+- `name`: `str | None`
 
 ### `Emoji`
 
 ```python
-class Emoji(...)
+class Emoji(PartialEmoji)
 ```
 
-### `PartialEmoji`
+#### Fields
+
+- `roles`: `SnowflakeList`
+- `user`: `User`
+- `require_colons`: `bool`
+- `managed`: `bool`
+- `animated`: `bool`
+- `available`: `bool`
+
+### `EditEmoji`
 
 ```python
-class PartialEmoji(...)
+class EditEmoji(TypedDict)
 ```
+
+#### Fields
+
+- `name`: `str`
+- `roles`: `SnowflakeList | None`

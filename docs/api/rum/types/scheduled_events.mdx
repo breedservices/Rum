@@ -4,20 +4,49 @@ title: "rum.types.scheduled_events"
 
 ## Classes
 
-### `ScheduledEvent`
-
-```python
-class ScheduledEvent(...)
-```
-
 ### `ScheduledEventEntityMetadata`
 
 ```python
-class ScheduledEventEntityMetadata(...)
+class ScheduledEventEntityMetadata(TypedDict)
 ```
+
+#### Fields
+
+- `location`: `str`
+
+### `ScheduledEvent`
+
+```python
+class ScheduledEvent(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `guild_id`: `Snowflake`
+- `channel_id`: `Snowflake | None`
+- `creator_id`: `NotRequired[Snowflake | None]`
+- `name`: `str`
+- `description`: `NotRequired[str | None]`
+- `image`: `NotRequired[str | None]`
+- `scheduled_start_time`: `str`
+- `scheduled_end_time`: `str | None`
+- `privacy_level`: `ScheduledEventPrivacyLevel`
+- `status`: `ScheduledEventStatus`
+- `entity_type`: `ScheduledEventLocationType`
+- `entity_id`: `Snowflake | None`
+- `entity_metadata`: `ScheduledEventEntityMetadata | None`
+- `creator`: `NotRequired[User]`
+- `user_count`: `NotRequired[int]`
 
 ### `ScheduledEventSubscriber`
 
 ```python
-class ScheduledEventSubscriber(...)
+class ScheduledEventSubscriber(TypedDict)
 ```
+
+#### Fields
+
+- `guild_scheduled_event_id`: `Snowflake`
+- `user`: `User`
+- `member`: `NotRequired[Member]`

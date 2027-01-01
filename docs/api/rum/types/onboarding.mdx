@@ -7,17 +7,47 @@ title: "rum.types.onboarding"
 ### `Onboarding`
 
 ```python
-class Onboarding(...)
+class Onboarding(TypedDict)
 ```
+
+#### Fields
+
+- `guild_id`: `Snowflake`
+- `prompts`: `list[OnboardingPrompt]`
+- `default_channel_ids`: `SnowflakeList`
+- `enabled`: `bool`
+- `mode`: `OnboardingMode`
 
 ### `OnboardingPrompt`
 
 ```python
-class OnboardingPrompt(...)
+class OnboardingPrompt(TypedDict)
 ```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `type`: `PromptType`
+- `options`: `list[PromptOption]`
+- `title`: `str`
+- `single_select`: `bool`
+- `required`: `bool`
+- `in_onboarding`: `bool`
 
 ### `PromptOption`
 
 ```python
-class PromptOption(...)
+class PromptOption(TypedDict)
 ```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `channel_ids`: `SnowflakeList`
+- `role_ids`: `SnowflakeList`
+- `emoji`: `NotRequired[Emoji]`
+- `emoji_id`: `NotRequired[Snowflake]`
+- `emoji_name`: `NotRequired[str]`
+- `emoji_animated`: `NotRequired[bool]`
+- `title`: `str`
+- `description`: `str | None`

@@ -4,20 +4,49 @@ title: "rum.types.role"
 
 ## Classes
 
-### `Role`
-
-```python
-class Role(...)
-```
-
 ### `RoleColours`
 
 ```python
-class RoleColours(...)
+class RoleColours(TypedDict)
 ```
+
+#### Fields
+
+- `primary_color`: `int`
+- `secondary_color`: `int | None`
+- `tertiary_color`: `int | None`
+
+### `Role`
+
+```python
+class Role(TypedDict)
+```
+
+#### Fields
+
+- `tags`: `NotRequired[RoleTags]`
+- `id`: `Snowflake`
+- `name`: `str`
+- `color`: `int`
+- `colors`: `RoleColours`
+- `hoist`: `bool`
+- `position`: `int`
+- `permissions`: `str`
+- `managed`: `bool`
+- `mentionable`: `bool`
+- `flags`: `int`
 
 ### `RoleTags`
 
 ```python
-class RoleTags(...)
+class RoleTags(TypedDict)
 ```
+
+#### Fields
+
+- `bot_id`: `NotRequired[Snowflake]`
+- `integration_id`: `NotRequired[Snowflake]`
+- `subscription_listing_id`: `NotRequired[Snowflake]`
+- `premium_subscriber`: `NotRequired[Literal[None]]`
+- `available_for_purchase`: `NotRequired[Literal[None]]`
+- `guild_connections`: `NotRequired[Literal[None]]`

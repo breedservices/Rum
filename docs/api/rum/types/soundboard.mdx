@@ -7,5 +7,16 @@ title: "rum.types.soundboard"
 ### `SoundboardSound`
 
 ```python
-class SoundboardSound(...)
+class SoundboardSound(TypedDict)
 ```
+
+#### Fields
+
+- `name`: `str`
+- `sound_id`: `Snowflake | int`
+- `volume`: `float`
+- `emoji_name`: `str | None`
+- `emoji_id`: `Snowflake | None`
+- `guild_id`: `NotRequired[Snowflake]`
+- `user`: `NotRequired[User]`
+- `available`: `bool`

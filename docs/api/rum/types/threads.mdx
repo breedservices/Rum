@@ -4,26 +4,66 @@ title: "rum.types.threads"
 
 ## Classes
 
-### `Thread`
-
-```python
-class Thread(...)
-```
-
 ### `ThreadMember`
 
 ```python
-class ThreadMember(...)
+class ThreadMember(TypedDict)
 ```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `user_id`: `Snowflake`
+- `join_timestamp`: `str`
+- `flags`: `int`
 
 ### `ThreadMetadata`
 
 ```python
-class ThreadMetadata(...)
+class ThreadMetadata(TypedDict)
 ```
+
+#### Fields
+
+- `invitable`: `NotRequired[bool]`
+- `create_timestamp`: `NotRequired[str]`
+- `archived`: `bool`
+- `auto_archive_duration`: `ThreadArchiveDuration`
+- `archive_timestamp`: `str`
+- `locked`: `bool`
+
+### `Thread`
+
+```python
+class Thread(TypedDict)
+```
+
+#### Fields
+
+- `member`: `NotRequired[ThreadMember]`
+- `last_message_id`: `NotRequired[Snowflake | None]`
+- `last_pin_timestamp`: `NotRequired[Snowflake | None]`
+- `id`: `Snowflake`
+- `guild_id`: `Snowflake`
+- `parent_id`: `Snowflake`
+- `owner_id`: `Snowflake`
+- `name`: `str`
+- `type`: `ThreadType`
+- `member_count`: `int`
+- `message_count`: `int`
+- `rate_limit_per_user`: `int`
+- `thread_metadata`: `ThreadMetadata`
+- `flags`: `ChannelFlags`
+- `total_message_sent`: `int`
 
 ### `ThreadPaginationPayload`
 
 ```python
-class ThreadPaginationPayload(...)
+class ThreadPaginationPayload(TypedDict)
 ```
+
+#### Fields
+
+- `threads`: `list[Thread]`
+- `members`: `list[ThreadMember]`
+- `has_more`: `bool`

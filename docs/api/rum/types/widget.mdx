@@ -4,26 +4,58 @@ title: "rum.types.widget"
 
 ## Classes
 
-### `Widget`
-
-```python
-class Widget(...)
-```
-
 ### `WidgetChannel`
 
 ```python
-class WidgetChannel(...)
+class WidgetChannel(TypedDict)
 ```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `position`: `int`
 
 ### `WidgetMember`
 
 ```python
-class WidgetMember(...)
+class WidgetMember(User)
 ```
+
+#### Fields
+
+- `nick`: `str`
+- `game`: `Activity`
+- `status`: `str`
+- `avatar_url`: `str`
+- `deaf`: `bool`
+- `self_deaf`: `bool`
+- `mute`: `bool`
+- `self_mute`: `bool`
+- `suppress`: `bool`
+
+### `Widget`
+
+```python
+class Widget(TypedDict)
+```
+
+#### Fields
+
+- `channels`: `NotRequired[list[WidgetChannel]]`
+- `members`: `NotRequired[list[WidgetMember]]`
+- `presence_count`: `NotRequired[int]`
+- `id`: `Snowflake`
+- `name`: `str`
+- `instant_invite`: `str`
 
 ### `WidgetSettings`
 
 ```python
-class WidgetSettings(...)
+class WidgetSettings(TypedDict)
 ```
+
+#### Fields
+
+- `enabled`: `bool`
+- `channel_id`: `Snowflake | None`

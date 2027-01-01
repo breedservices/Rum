@@ -4,92 +4,205 @@ title: "rum.types.channel"
 
 ## Classes
 
-### `CategoryChannel`
+### `PermissionOverwrite`
 
 ```python
-class CategoryChannel(...)
+class PermissionOverwrite(TypedDict)
 ```
 
-### `DMChannel`
+#### Fields
 
-```python
-class DMChannel(...)
-```
-
-### `DefaultReaction`
-
-```python
-class DefaultReaction(...)
-```
-
-### `ForumChannel`
-
-```python
-class ForumChannel(...)
-```
-
-### `ForumTag`
-
-```python
-class ForumTag(...)
-```
-
-### `GroupDMChannel`
-
-```python
-class GroupDMChannel(...)
-```
-
-### `NewsChannel`
-
-```python
-class NewsChannel(...)
-```
+- `id`: `Snowflake`
+- `type`: `OverwriteType`
+- `allow`: `str`
+- `deny`: `str`
 
 ### `PartialChannel`
 
 ```python
-class PartialChannel(...)
+class PartialChannel(_BaseChannel)
 ```
 
-### `PermissionOverwrite`
+#### Fields
 
-```python
-class PermissionOverwrite(...)
-```
-
-### `StageChannel`
-
-```python
-class StageChannel(...)
-```
-
-### `StageInstance`
-
-```python
-class StageInstance(...)
-```
+- `type`: `ChannelType`
 
 ### `TextChannel`
 
 ```python
-class TextChannel(...)
+class TextChannel(_BaseGuildChannel, _TextChannelOptional)
 ```
 
-### `ThreadChannel`
+#### Fields
+
+- `type`: `Literal[0]`
+
+### `DefaultReaction`
 
 ```python
-class ThreadChannel(...)
+class DefaultReaction(TypedDict)
 ```
+
+#### Fields
+
+- `emoji_id`: `NotRequired[Snowflake | None]`
+- `emoji_name`: `NotRequired[str | None]`
+
+### `ForumTag`
+
+```python
+class ForumTag(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `moderated`: `bool`
+- `emoji_id`: `NotRequired[Snowflake | None]`
+- `emoji_name`: `NotRequired[str | None]`
+
+### `ForumChannel`
+
+```python
+class ForumChannel(_BaseGuildChannel, _TextChannelOptional)
+```
+
+#### Fields
+
+- `type`: `Literal[15]`
+- `available_tags`: `NotRequired[list[ForumTag] | None]`
+- `default_reaction_emoji`: `NotRequired[DefaultReaction | None]`
+- `default_sort_order`: `NotRequired[SortOrder | None]`
+- `flags`: `ChannelFlags`
+
+### `NewsChannel`
+
+```python
+class NewsChannel(_BaseGuildChannel, _TextChannelOptional)
+```
+
+#### Fields
+
+- `type`: `Literal[5]`
 
 ### `VoiceChannel`
 
 ```python
-class VoiceChannel(...)
+class VoiceChannel(_BaseGuildChannel)
 ```
+
+#### Fields
+
+- `rtc_region`: `NotRequired[str | None]`
+- `video_quality_mode`: `NotRequired[VideoQualityMode]`
+- `status`: `NotRequired[str | None]`
+- `type`: `Literal[2]`
+- `bitrate`: `int`
+- `user_limit`: `int`
+
+### `CategoryChannel`
+
+```python
+class CategoryChannel(_BaseGuildChannel)
+```
+
+#### Fields
+
+- `type`: `Literal[4]`
+
+### `StageChannel`
+
+```python
+class StageChannel(_BaseGuildChannel)
+```
+
+#### Fields
+
+- `rtc_region`: `NotRequired[str | None]`
+- `topic`: `NotRequired[str]`
+- `type`: `Literal[13]`
+- `bitrate`: `int`
+- `user_limit`: `int`
+
+### `ThreadChannel`
+
+```python
+class ThreadChannel(_BaseChannel)
+```
+
+#### Fields
+
+- `member`: `NotRequired[ThreadMember]`
+- `owner_id`: `NotRequired[Snowflake]`
+- `rate_limit_per_user`: `NotRequired[int]`
+- `last_message_id`: `NotRequired[Snowflake | None]`
+- `last_pin_timestamp`: `NotRequired[str]`
+- `type`: `Literal[10, 11, 12]`
+- `guild_id`: `Snowflake`
+- `parent_id`: `Snowflake`
+- `nsfw`: `bool`
+- `message_count`: `int`
+- `member_count`: `int`
+- `thread_metadata`: `ThreadMetadata`
+- `applied_tags`: `NotRequired[list[Snowflake] | None]`
+- `flags`: `ChannelFlags`
+- `total_message_sent`: `int`
+
+### `DMChannel`
+
+```python
+class DMChannel(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `type`: `Literal[1]`
+- `last_message_id`: `Snowflake | None`
+- `recipients`: `list[User]`
+
+### `GroupDMChannel`
+
+```python
+class GroupDMChannel(_BaseChannel)
+```
+
+#### Fields
+
+- `type`: `Literal[3]`
+- `icon`: `str | None`
+- `owner_id`: `Snowflake`
+
+### `StageInstance`
+
+```python
+class StageInstance(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `guild_id`: `Snowflake`
+- `channel_id`: `Snowflake`
+- `topic`: `str`
+- `privacy_level`: `PrivacyLevel`
+- `discoverable_disabled`: `bool`
+- `guild_scheduled_event_id`: `Snowflake`
 
 ### `VoiceChannelEffectSendEvent`
 
 ```python
-class VoiceChannelEffectSendEvent(...)
+class VoiceChannelEffectSendEvent(TypedDict)
 ```
+
+#### Fields
+
+- `channel_id`: `Snowflake`
+- `guild_id`: `Snowflake`
+- `user_id`: `Snowflake`
+- `emoji`: `NotRequired[PartialEmoji | None]`
+- `animation_type`: `NotRequired[int | None]`
+- `animation_id`: `NotRequired[int]`
+- `sound_id`: `NotRequired[Snowflake | int]`
+- `sound_volume`: `NotRequired[float]`

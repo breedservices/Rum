@@ -7,11 +7,23 @@ title: "rum.types.welcome_screen"
 ### `WelcomeScreen`
 
 ```python
-class WelcomeScreen(...)
+class WelcomeScreen(TypedDict)
 ```
+
+#### Fields
+
+- `description`: `str | None`
+- `welcome_channels`: `list[WelcomeScreenChannel]`
 
 ### `WelcomeScreenChannel`
 
 ```python
-class WelcomeScreenChannel(...)
+class WelcomeScreenChannel(TypedDict)
 ```
+
+#### Fields
+
+- `channel_id`: `Snowflake`
+- `description`: `str`
+- `emoji_id`: `Snowflake | None`
+- `emoji_name`: `str | None`
