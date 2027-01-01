@@ -43,6 +43,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<opus::OpusDecoder>()?;
     m.add_class::<zstd_stream::ZstdDecompressor>()?;
     m.add_class::<types::message::NativeMessagePayload>()?;
+    m.add_class::<types::member::NativeMemberPayload>()?;
     m.add_function(wrap_pyfunction!(etf::etf_pack, m)?)?;
     m.add_function(wrap_pyfunction!(etf::etf_unpack, m)?)?;
     m.add_function(wrap_pyfunction!(etf::etf_unpack_prefix, m)?)?;
@@ -54,6 +55,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(types::message::decode_message_json, m)?)?;
     m.add_function(wrap_pyfunction!(types::message::decode_message_etf, m)?)?;
     m.add_function(wrap_pyfunction!(types::message::etf_unpack_gateway_prefix, m)?)?;
+    m.add_function(wrap_pyfunction!(types::member::decode_member_etf, m)?)?;
     m.add_function(wrap_pyfunction!(markdown::remove_markdown, m)?)?;
     m.add_function(wrap_pyfunction!(mentions::raw_mentions, m)?)?;
     m.add_function(wrap_pyfunction!(mentions::raw_channel_mentions, m)?)?;

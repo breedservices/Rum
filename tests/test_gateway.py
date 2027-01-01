@@ -367,6 +367,48 @@ def test_etf_unpack_gateway_uses_native_message_payload():
 
 
 @requires_etf
+def test_etf_gateway_uses_native_payloads_for_hot_events():
+    message = {
+        "id": "123456789012345678",
+        "channel_id": "223456789012345678",
+        "guild_id": "323456789012345678",
+        "author": {
+            "id": "423456789012345678",
+            "username": "tester",
+            "discriminator": "0",
+            "avatar": None,
+        },
+        "content": "hello",
+        "timestamp": "2024-01-01T00:00:00+00:00",
+        "edited_timestamp": None,
+        "tts": False,
+        "mention_everyone": False,
+        "mentions": [],
+        "mention_roles": [],
+        "attachments": [],
+        "embeds": [],
+        "pinned": False,
+        "type": 0,
+    }
+    member = {
+        "guild_id": "323456789012345678",
+        "user": message["author"],
+        "roles": [],
+        "joined_at": "2024-01-01T00:00:00+00:00",
+    }
+    for event_name, data, expected_type in (
+        ("MESSAGE_UPDATE", message, "NativeMessagePayload"),
+        ("GUILD_MEMBER_ADD", member, "NativeMemberPayload"),
+        ("GUILD_MEMBER_UPDATE", member, "NativeMemberPayload"),
+    ):
+        event = {"op": 0, "t": event_name, "s": 1, "d": data}
+        packed = native.etf_pack(event)
+        decoded, consumed = native.etf_unpack_gateway_prefix(packed)
+        assert consumed == len(packed)
+        assert type(decoded["d"]).__name__ == expected_type
+
+
+@requires_etf
 def test_etf_unpack_maps_atoms_to_python_values():
     packed = b"\x83t\x00\x00\x00\x01w\x02okw\x04true"
     assert native.etf_unpack(packed) == {"ok": True}

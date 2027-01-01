@@ -9,6 +9,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList, PyString};
 use pyo3::IntoPyObjectExt;
 
+use super::member::NativeMemberPayload;
+
 const FIELD_COUNT: usize = 35;
 
 #[derive(Deserialize)]
@@ -261,7 +263,7 @@ pub(crate) fn decode_message_json(
     NativeMessagePayload::from_payload(py, payload)
 }
 
-fn term_key(term: &Term) -> Option<&str> {
+pub(super) fn term_key(term: &Term) -> Option<&str> {
     match term {
         Term::Binary(value) => std::str::from_utf8(&value.bytes).ok(),
         Term::Atom(value) => Some(value.name.as_str()),
@@ -313,24 +315,28 @@ pub(crate) fn etf_unpack_gateway_prefix(
                 _ => {}
             }
         }
-        if event == Some("MESSAGE_CREATE") {
-            if let Some(data_term) = data_term {
-                if let Ok(payload) = NativeMessagePayload::from_term(py, data_term) {
-                    let payload = Py::new(py, payload)?;
-                    let envelope = PyDict::new(py);
-                    for (key, value) in &map.map {
-                        let Some(key_text) = term_key(key) else {
-                            continue;
-                        };
-                        if key_text == "d" {
-                            envelope.set_item(key_text, &payload)?;
-                        } else {
-                            envelope.set_item(key_text, crate::etf::term_to_py(py, value, 0)?)?;
-                        }
-                    }
-                    return Ok(Some((envelope.into_py_any(py)?, consumed)));
+        let payload: Option<Py<PyAny>> = match event {
+            Some("MESSAGE_CREATE") | Some("MESSAGE_UPDATE") => data_term
+                .and_then(|data_term| NativeMessagePayload::from_term(py, data_term).ok())
+                .and_then(|payload| Py::new(py, payload).ok().map(|value| value.into_any())),
+            Some("GUILD_MEMBER_ADD") | Some("GUILD_MEMBER_UPDATE") => data_term
+                .and_then(|data_term| NativeMemberPayload::from_term(py, data_term).ok())
+                .and_then(|payload| Py::new(py, payload).ok().map(|value| value.into_any())),
+            _ => None,
+        };
+        if let Some(payload) = payload {
+            let envelope = PyDict::new(py);
+            for (key, value) in &map.map {
+                let Some(key_text) = term_key(key) else {
+                    continue;
+                };
+                if key_text == "d" {
+                    envelope.set_item(key_text, &payload)?;
+                } else {
+                    envelope.set_item(key_text, crate::etf::term_to_py(py, value, 0)?)?;
                 }
             }
+            return Ok(Some((envelope.into_py_any(py)?, consumed)));
         }
     }
     let value = crate::etf::term_to_py(py, &term, 0)?;
