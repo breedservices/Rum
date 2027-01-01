@@ -14,6 +14,22 @@ The kinds of things the cache holds.
 
 Every kind has its own rule, so a bot can cache the members of one guild and no presences at all.
 
+#### Members
+
+- `CHANNEL`: `'channel'`
+- `EMOJI`: `'emoji'`
+- `GUILD`: `'guild'`
+- `MEMBER`: `'member'`
+- `MESSAGE`: `'message'`
+- `PRESENCE`: `'presence'`
+- `ROLE`: `'role'`
+- `SCHEDULED_EVENT`: `'scheduled_event'`
+- `SOUNDBOARD_SOUND`: `'soundboard_sound'`
+- `STAGE_INSTANCE`: `'stage_instance'`
+- `STICKER`: `'sticker'`
+- `USER`: `'user'`
+- `VOICE_STATE`: `'voice_state'`
+
 ### `CacheProvider`
 
 ```python
@@ -586,3 +602,7 @@ trim_fields(value: Any, fields: frozenset[str]) -> None
 Drops every field of a cached object that the rule does not keep.
 
 The fields that say what an object is and where it belongs are always kept, and the private fields of the model are left alone.
+
+---
+
+Source: [`rum/cache.py`](https://github.com/breedservices/Rum/blob/master/rum/cache.py)

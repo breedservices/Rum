@@ -337,7 +337,7 @@ class PartialMessageConverter(Converter[rum.PartialMessage]):
 
     The creation strategy is as follows (in order):
 
-    1. By "{channel ID}-{message ID}" (retrieved by shift-clicking on "Copy ID")
+    1. By `{channel ID}-{message ID}` (retrieved by shift-clicking on "Copy ID")
     2. By message ID (The message is assumed to be in the context channel.)
     3. By message URL
     """
@@ -397,7 +397,7 @@ class MessageConverter(IDConverter[rum.Message]):
 
     The lookup strategy is as follows (in order):
 
-    1. Lookup by "{channel ID}-{message ID}" (retrieved by shift-clicking on "Copy ID")
+    1. Lookup by `{channel ID}-{message ID}` (retrieved by shift-clicking on "Copy ID")
     2. Lookup by message ID (the message **must** be in the context channel)
     3. Lookup by message URL
 

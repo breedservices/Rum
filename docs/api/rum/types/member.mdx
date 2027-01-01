@@ -4,6 +4,73 @@ title: "rum.types.member"
 
 ## Classes
 
+### `Member`
+
+```python
+class Member(TypedDict)
+```
+
+#### Fields
+
+- `roles`: `list`
+- `joined_at`: `str`
+- `deaf`: `bool`
+- `mute`: `bool`
+- `avatar`: `str`
+- `banner`: `str`
+- `user`: `User`
+- `nick`: `str`
+- `premium_since`: `str`
+- `pending`: `bool`
+- `permissions`: `str`
+- `communication_disabled_until`: `str`
+- `flags`: `int`
+- `collectibles`: `Collectibles`
+- `avatar_decoration_data`: `AvatarDecoration`
+
+### `MemberUpdateEvent`
+
+```python
+class MemberUpdateEvent(TypedDict)
+```
+
+#### Fields
+
+- `guild_id`: `Union`
+- `user`: `User`
+- `roles`: `list`
+- `nick`: `NotRequired`
+- `avatar`: `NotRequired`
+- `banner`: `NotRequired`
+- `joined_at`: `NotRequired`
+- `premium_since`: `NotRequired`
+- `deaf`: `NotRequired`
+- `mute`: `NotRequired`
+- `pending`: `NotRequired`
+- `communication_disabled_until`: `NotRequired`
+- `flags`: `NotRequired`
+- `avatar_decoration_data`: `NotRequired`
+
+### `MemberWithUser`
+
+```python
+class MemberWithUser(TypedDict)
+```
+
+#### Fields
+
+- `roles`: `list`
+- `joined_at`: `str`
+- `deaf`: `bool`
+- `mute`: `bool`
+- `avatar`: `str`
+- `nick`: `str`
+- `premium_since`: `str`
+- `pending`: `bool`
+- `permissions`: `str`
+- `avatar_decoration_data`: `AvatarDecoration`
+- `user`: `User`
+
 ### `Nickname`
 
 ```python
@@ -22,70 +89,42 @@ class PartialMember(TypedDict)
 
 #### Fields
 
-- `roles`: `SnowflakeList`
+- `roles`: `list`
 - `joined_at`: `str`
 - `deaf`: `bool`
 - `mute`: `bool`
 
-### `Member`
-
-```python
-class Member(PartialMember)
-```
-
-#### Fields
-
-- `avatar`: `str`
-- `banner`: `str`
-- `user`: `User`
-- `nick`: `str`
-- `premium_since`: `str`
-- `pending`: `bool`
-- `permissions`: `str`
-- `communication_disabled_until`: `str`
-- `flags`: `int`
-- `collectibles`: `Collectibles`
-- `avatar_decoration_data`: `AvatarDecoration`
-
-### `MemberWithUser`
-
-```python
-class MemberWithUser(_OptionalMemberWithUser)
-```
-
-#### Fields
-
-- `user`: `User`
-
 ### `UserWithMember`
 
 ```python
-class UserWithMember(User)
+class UserWithMember(TypedDict)
 ```
 
 #### Fields
 
+- `id`: `Snowflake`
+- `username`: `str`
+- `discriminator`: `str`
+- `global_name`: `str | None`
+- `avatar`: `str | None`
+- `bot`: `bool`
+- `system`: `bool`
+- `mfa_enabled`: `bool`
+- `local`: `str`
+- `verified`: `bool`
+- `email`: `str | None`
+- `flags`: `int`
+- `premium_type`: `PremiumType`
+- `public_flags`: `int`
+- `primary_guild`: `PrimaryGuild`
+- `collectibles`: `Collectibles`
 - `member`: `_OptionalMemberWithUser`
 
-### `MemberUpdateEvent`
+## Type aliases
 
-```python
-class MemberUpdateEvent(TypedDict)
-```
+- `Snowflake`: `str | int`
+- `SnowflakeList`: `list[str | int]`
 
-#### Fields
+---
 
-- `guild_id`: `Snowflake`
-- `user`: `User`
-- `roles`: `list[Snowflake]`
-- `nick`: `NotRequired[str | None]`
-- `avatar`: `NotRequired[str | None]`
-- `banner`: `NotRequired[str | None]`
-- `joined_at`: `NotRequired[str | None]`
-- `premium_since`: `NotRequired[str | None]`
-- `deaf`: `NotRequired[bool | None]`
-- `mute`: `NotRequired[bool | None]`
-- `pending`: `NotRequired[bool | None]`
-- `communication_disabled_until`: `NotRequired[str | None]`
-- `flags`: `NotRequired[int | None]`
-- `avatar_decoration_data`: `NotRequired[AvatarDecoration | None]`
+Source: [`rum/types/member.py`](https://github.com/breedservices/Rum/blob/master/rum/types/member.py)

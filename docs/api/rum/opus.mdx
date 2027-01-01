@@ -7,14 +7,28 @@ title: "rum.opus"
 ### `ApplicationCtl`
 
 ```python
-class ApplicationCtl(...)
+class ApplicationCtl(TypedDict)
 ```
+
+#### Fields
+
+- `audio`: `int`
+- `voip`: `int`
+- `lowdelay`: `int`
 
 ### `BandCtl`
 
 ```python
-class BandCtl(...)
+class BandCtl(TypedDict)
 ```
+
+#### Fields
+
+- `narrow`: `int`
+- `medium`: `int`
+- `wide`: `int`
+- `superwide`: `int`
+- `full`: `int`
 
 ### `Decoder`
 
@@ -186,8 +200,14 @@ destroy() -> None
 ### `SignalCtl`
 
 ```python
-class SignalCtl(...)
+class SignalCtl(TypedDict)
 ```
+
+#### Fields
+
+- `auto`: `int`
+- `voice`: `int`
+- `music`: `int`
 
 ## Functions
 
@@ -239,3 +259,26 @@ This function propagates the exceptions thrown.
 
 name: `str`  
 The filename of the shared library.
+
+## Constants
+
+- `ALLOC_FAIL`: `-7`
+- `BAD_ARG`: `-1`
+- `BUFF_TOO_SMALL`: `-2`
+- `CTL_LAST_PACKET_DURATION`: `4039`
+- `CTL_SET_BANDWIDTH`: `4008`
+- `CTL_SET_BITRATE`: `4002`
+- `CTL_SET_FEC`: `4012`
+- `CTL_SET_GAIN`: `4034`
+- `CTL_SET_PLP`: `4014`
+- `CTL_SET_SIGNAL`: `4024`
+- `HAS_DAVEY`: `True`
+- `INTERNAL_ERROR`: `-3`
+- `INVALID_PACKET`: `-4`
+- `INVALID_STATE`: `-6`
+- `OK`: `0`
+- `UNIMPLEMENTED`: `-5`
+
+---
+
+Source: [`rum/opus.py`](https://github.com/breedservices/Rum/blob/master/rum/opus.py)

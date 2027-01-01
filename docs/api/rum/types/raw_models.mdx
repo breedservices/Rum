@@ -4,132 +4,22 @@ title: "rum.types.raw_models"
 
 ## Classes
 
-### `MessageDeleteEvent`
+### `AuditLogEntryEvent`
 
 ```python
-class MessageDeleteEvent(_MessageEventOptional)
+class AuditLogEntryEvent(TypedDict)
 ```
 
 #### Fields
 
 - `id`: `Snowflake`
-- `channel_id`: `Snowflake`
-
-### `BulkMessageDeleteEvent`
-
-```python
-class BulkMessageDeleteEvent(_MessageEventOptional)
-```
-
-#### Fields
-
-- `ids`: `list[Snowflake]`
-- `channel_id`: `Snowflake`
-
-### `MessageUpdateEvent`
-
-```python
-class MessageUpdateEvent(_MessageEventOptional)
-```
-
-#### Fields
-
-- `id`: `Snowflake`
-- `channel_id`: `Snowflake`
-
-### `ReactionActionEvent`
-
-```python
-class ReactionActionEvent(_ReactionEventOptional)
-```
-
-#### Fields
-
-- `member`: `NotRequired[Member]`
-- `user_id`: `Snowflake`
-- `channel_id`: `Snowflake`
-- `message_id`: `Snowflake`
-- `emoji`: `PartialEmoji`
-- `burst`: `bool`
-- `burst_colors`: `list`
-- `type`: `int`
-
-### `ReactionClearEvent`
-
-```python
-class ReactionClearEvent(_ReactionEventOptional)
-```
-
-#### Fields
-
-- `channel_id`: `Snowflake`
-- `message_id`: `Snowflake`
-
-### `ReactionClearEmojiEvent`
-
-```python
-class ReactionClearEmojiEvent(_ReactionEventOptional)
-```
-
-#### Fields
-
-- `channel_id`: `int`
-- `message_id`: `int`
-- `emoji`: `PartialEmoji`
-- `burst`: `bool`
-- `burst_colors`: `list`
-- `type`: `int`
-
-### `IntegrationDeleteEvent`
-
-```python
-class IntegrationDeleteEvent(TypedDict)
-```
-
-#### Fields
-
-- `application_id`: `NotRequired[Snowflake]`
-- `id`: `Snowflake`
+- `user_id`: `NotRequired[Snowflake]`
 - `guild_id`: `Snowflake`
-
-### `ThreadDeleteEvent`
-
-```python
-class ThreadDeleteEvent(TypedDict)
-```
-
-#### Fields
-
-- `thread_id`: `Snowflake`
-- `thread_type`: `int`
-- `guild_id`: `Snowflake`
-- `parent_id`: `Snowflake`
-
-### `TypingEvent`
-
-```python
-class TypingEvent(TypedDict)
-```
-
-#### Fields
-
-- `guild_id`: `NotRequired[Snowflake]`
-- `member`: `NotRequired[Member]`
-- `channel_id`: `Snowflake`
-- `user_id`: `Snowflake`
-- `timestamp`: `int`
-
-### `ScheduledEventSubscription`
-
-```python
-class ScheduledEventSubscription(TypedDict)
-```
-
-#### Fields
-
-- `event_id`: `Snowflake`
-- `user_id`: `Snowflake`
-- `guild_id`: `Snowflake`
+- `target_id`: `NotRequired[Snowflake]`
+- `action_type`: `int`
+- `changes`: `NotRequired[list[dict]]`
+- `reason`: `NotRequired[str]`
+- `options`: `NotRequired[dict]`
 
 ### `AutoModActionExecutionEvent`
 
@@ -151,85 +41,17 @@ class AutoModActionExecutionEvent(TypedDict)
 - `user_id`: `Snowflake`
 - `content`: `str`
 
-### `MemberRemoveEvent`
+### `BulkMessageDeleteEvent`
 
 ```python
-class MemberRemoveEvent(TypedDict)
+class BulkMessageDeleteEvent(TypedDict)
 ```
 
 #### Fields
 
 - `guild_id`: `Snowflake`
-- `user`: `User`
-
-### `VoiceChannelStatusUpdateEvent`
-
-```python
-class VoiceChannelStatusUpdateEvent(TypedDict)
-```
-
-#### Fields
-
-- `id`: `Snowflake`
-- `guild_id`: `Snowflake`
-- `status`: `NotRequired[str]`
-
-### `VoiceChannelStartTimeUpdateEvent`
-
-```python
-class VoiceChannelStartTimeUpdateEvent(TypedDict)
-```
-
-#### Fields
-
-- `id`: `Snowflake`
-- `guild_id`: `Snowflake`
-- `voice_start_time`: `NotRequired[int]`
-
-### `ThreadMembersUpdateEvent`
-
-```python
-class ThreadMembersUpdateEvent(TypedDict)
-```
-
-#### Fields
-
-- `id`: `Snowflake`
-- `guild_id`: `Snowflake`
-- `member_count`: `int`
-- `added_members`: `NotRequired[list[ThreadMember]]`
-- `removed_member_ids`: `NotRequired[list[Snowflake]]`
-
-### `AuditLogEntryEvent`
-
-```python
-class AuditLogEntryEvent(TypedDict)
-```
-
-#### Fields
-
-- `id`: `Snowflake`
-- `user_id`: `NotRequired[Snowflake]`
-- `guild_id`: `Snowflake`
-- `target_id`: `NotRequired[Snowflake]`
-- `action_type`: `int`
-- `changes`: `NotRequired[list[dict]]`
-- `reason`: `NotRequired[str]`
-- `options`: `NotRequired[dict]`
-
-### `MessagePollVoteEvent`
-
-```python
-class MessagePollVoteEvent(TypedDict)
-```
-
-#### Fields
-
-- `user_id`: `Snowflake`
-- `guild_id`: `NotRequired[Snowflake]`
+- `ids`: `list[Snowflake]`
 - `channel_id`: `Snowflake`
-- `message_id`: `Snowflake`
-- `answer_id`: `int`
 
 ### `ChannelInfoChannel`
 
@@ -253,3 +75,195 @@ class ChannelInfoEvent(TypedDict)
 
 - `guild_id`: `Snowflake`
 - `channels`: `list[ChannelInfoChannel]`
+
+### `IntegrationDeleteEvent`
+
+```python
+class IntegrationDeleteEvent(TypedDict)
+```
+
+#### Fields
+
+- `application_id`: `NotRequired[Snowflake]`
+- `id`: `Snowflake`
+- `guild_id`: `Snowflake`
+
+### `MemberRemoveEvent`
+
+```python
+class MemberRemoveEvent(TypedDict)
+```
+
+#### Fields
+
+- `guild_id`: `Snowflake`
+- `user`: `User`
+
+### `MessageDeleteEvent`
+
+```python
+class MessageDeleteEvent(TypedDict)
+```
+
+#### Fields
+
+- `guild_id`: `Snowflake`
+- `id`: `Snowflake`
+- `channel_id`: `Snowflake`
+
+### `MessagePollVoteEvent`
+
+```python
+class MessagePollVoteEvent(TypedDict)
+```
+
+#### Fields
+
+- `user_id`: `Snowflake`
+- `guild_id`: `NotRequired[Snowflake]`
+- `channel_id`: `Snowflake`
+- `message_id`: `Snowflake`
+- `answer_id`: `int`
+
+### `MessageUpdateEvent`
+
+```python
+class MessageUpdateEvent(TypedDict)
+```
+
+#### Fields
+
+- `guild_id`: `Snowflake`
+- `id`: `Snowflake`
+- `channel_id`: `Snowflake`
+
+### `ReactionActionEvent`
+
+```python
+class ReactionActionEvent(TypedDict)
+```
+
+#### Fields
+
+- `guild_id`: `Snowflake`
+- `member`: `NotRequired[Member]`
+- `user_id`: `Snowflake`
+- `channel_id`: `Snowflake`
+- `message_id`: `Snowflake`
+- `emoji`: `PartialEmoji`
+- `burst`: `bool`
+- `burst_colors`: `list`
+- `type`: `int`
+
+### `ReactionClearEmojiEvent`
+
+```python
+class ReactionClearEmojiEvent(TypedDict)
+```
+
+#### Fields
+
+- `guild_id`: `Snowflake`
+- `channel_id`: `int`
+- `message_id`: `int`
+- `emoji`: `PartialEmoji`
+- `burst`: `bool`
+- `burst_colors`: `list`
+- `type`: `int`
+
+### `ReactionClearEvent`
+
+```python
+class ReactionClearEvent(TypedDict)
+```
+
+#### Fields
+
+- `guild_id`: `Snowflake`
+- `channel_id`: `Snowflake`
+- `message_id`: `Snowflake`
+
+### `ScheduledEventSubscription`
+
+```python
+class ScheduledEventSubscription(TypedDict)
+```
+
+#### Fields
+
+- `event_id`: `Snowflake`
+- `user_id`: `Snowflake`
+- `guild_id`: `Snowflake`
+
+### `ThreadDeleteEvent`
+
+```python
+class ThreadDeleteEvent(TypedDict)
+```
+
+#### Fields
+
+- `thread_id`: `Snowflake`
+- `thread_type`: `int`
+- `guild_id`: `Snowflake`
+- `parent_id`: `Snowflake`
+
+### `ThreadMembersUpdateEvent`
+
+```python
+class ThreadMembersUpdateEvent(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `guild_id`: `Snowflake`
+- `member_count`: `int`
+- `added_members`: `NotRequired[list[ThreadMember]]`
+- `removed_member_ids`: `NotRequired[list[Snowflake]]`
+
+### `TypingEvent`
+
+```python
+class TypingEvent(TypedDict)
+```
+
+#### Fields
+
+- `guild_id`: `NotRequired[Snowflake]`
+- `member`: `NotRequired[Member]`
+- `channel_id`: `Snowflake`
+- `user_id`: `Snowflake`
+- `timestamp`: `int`
+
+### `VoiceChannelStartTimeUpdateEvent`
+
+```python
+class VoiceChannelStartTimeUpdateEvent(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `guild_id`: `Snowflake`
+- `voice_start_time`: `NotRequired[int]`
+
+### `VoiceChannelStatusUpdateEvent`
+
+```python
+class VoiceChannelStatusUpdateEvent(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `guild_id`: `Snowflake`
+- `status`: `NotRequired[str]`
+
+## Type aliases
+
+- `Snowflake`: `str | int`
+
+---
+
+Source: [`rum/types/raw_models.py`](https://github.com/breedservices/Rum/blob/master/rum/types/raw_models.py)

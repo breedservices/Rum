@@ -170,7 +170,7 @@ Depending on the parameter passed, this requires different permissions listed be
 </table>
 
 > [!NOTE]
-> <span class="title-ref">bypass_verification</span> may be edited under three scenarios:
+> `bypass_verification` may be edited under three scenarios:
 >
 > - Client has `Permissions.manage_guild`
 > - Client has `Permissions.manage_roles`
@@ -655,3 +655,11 @@ The voice channel that the user is currently connected to. `None` if the user is
 ```python
 flatten_user(cls)
 ```
+
+## Type aliases
+
+- `ActivityTypes`: `rum.activity.Activity | rum.activity.Game | rum.activity.CustomActivity | rum.activity.Streaming | rum.activity.Spotify`
+
+---
+
+Source: [`rum/member.py`](https://github.com/breedservices/Rum/blob/master/rum/member.py)

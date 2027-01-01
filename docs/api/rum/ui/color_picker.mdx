@@ -34,11 +34,15 @@ The color picker's ID.
 to_component_dict() -> ColorPickerComponentPayload
 ```
 
+Returns the component payload dictionary for this item.
+
 #### `refresh_state()`
 
 ```python
 refresh_state(data) -> None
 ```
+
+Refreshes the item's state from incoming interaction data.
 
 #### `refresh_from_modal()`
 
@@ -46,8 +50,14 @@ refresh_state(data) -> None
 refresh_from_modal(interaction: Interaction, data: ColorPickerComponentPayload) -> None
 ```
 
+Refreshes the item's state from a modal submission.
+
 #### `from_component()`
 
 ```python
 from_component(component: ColorPickerComponent) -> ColorPicker
 ```
+
+---
+
+Source: [`rum/ui/color_picker.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/color_picker.py)

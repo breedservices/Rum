@@ -37,14 +37,22 @@ The file upload field's ID.
 to_component_dict() -> FileUploadComponentPayload
 ```
 
+Returns the component payload dictionary for this item.
+
 #### `refresh_from_modal()`
 
 ```python
 refresh_from_modal(interaction: Interaction, data: dict) -> None
 ```
 
+Refreshes the item's state from a modal submission.
+
 #### `from_component()`
 
 ```python
 from_component(component: FileUploadComponent) -> FileUpload
 ```
+
+---
+
+Source: [`rum/ui/file_upload.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/file_upload.py)

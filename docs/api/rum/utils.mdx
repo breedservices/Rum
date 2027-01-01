@@ -120,7 +120,7 @@ A new iterator which yields chunks of a given size.
 ### `async_all()`
 
 ```python
-async_all(gen, *, check=<function isawaitable at 0x7fe282f433d0>)
+async_all(gen, *, check=<function isawaitable at 0x7f9f9804b5e0>)
 ```
 
 ### `basic_autocomplete()`
@@ -507,7 +507,7 @@ The value to return instead of raising if fetching fails.
 #### Returns
 
 `discord.VoiceChannel` | `discord.TextChannel` | `discord.ForumChannel` | `discord.StageChannel` | `discord.CategoryChannel` | `discord.Thread` | `discord.User` | `discord.Guild` | `discord.Role` | `discord.Member` | `discord.GuildEmoji` | `discord.AppEmoji` | `None`  
-The object if found, or <span class="title-ref">default</span> if provided when not found. Returns `None` only if <span class="title-ref">object_id</span> is `None` and no <span class="title-ref">default</span> is given.
+The object if found, or `default` if provided when not found. Returns `None` only if `object_id` is `None` and no `default` is given.
 
 #### Raises
 
@@ -913,3 +913,19 @@ The stacklevel kwarg passed to `warnings.warn`. Defaults to 3.
 ```python
 warn_if_voice_dependencies_missing() -> None
 ```
+
+## Type aliases
+
+- `AV`: `collections.abc.Awaitable[collections.abc.Iterable[typing.Any] | collections.abc.Iterable[str] | collections.abc.Iterable[int] | collections.abc.Iterable[float]]`
+- `AutocompleteFunc`: `collections.abc.Callable[[typing.Any], collections.abc.Awaitable[collections.abc.Iterable[typing.Any] | collections.abc.Iterable[str] | collections.abc.Iterable[int] | collections.abc.Iterable[float]]]`
+- `FilterFunc`: `collections.abc.Callable[[typing.Any, typing.Any], bool | collections.abc.Awaitable[bool]]`
+- `V`: `collections.abc.Iterable[typing.Any] | collections.abc.Iterable[str] | collections.abc.Iterable[int] | collections.abc.Iterable[float]`
+- `Values`: `collections.abc.Iterable[typing.Any] | collections.abc.Iterable[str] | collections.abc.Iterable[int] | collections.abc.Iterable[float] | collections.abc.Callable[[typing.Any], collections.abc.Iterable[typing.Any] | collections.abc.Iterable[str] | collections.abc.Iterable[int] | collections.abc.Iterable[float] | collections.abc.Awaitable[collections.abc.Iterable[typing.Any] | collections.abc.Iterable[str] | collections.abc.Iterable[int] | collections.abc.Iterable[float]]] | collections.abc.Awaitable[collections.abc.Iterable[typing.Any] | collections.abc.Iterable[str] | collections.abc.Iterable[int] | collections.abc.Iterable[float]]`
+
+## Constants
+
+- `DISCORD_EPOCH`: `1420070400000`
+
+---
+
+Source: [`rum/utils.py`](https://github.com/breedservices/Rum/blob/master/rum/utils.py)

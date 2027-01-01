@@ -4,6 +4,56 @@ title: "rum.types.integration"
 
 ## Classes
 
+### `BaseIntegration`
+
+```python
+class BaseIntegration(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `type`: `IntegrationType`
+- `account`: `IntegrationAccount`
+- `enabled`: `bool`
+- `syncing`: `bool`
+- `synced_at`: `str`
+- `user`: `User`
+- `expire_behavior`: `IntegrationExpireBehavior`
+- `expire_grace_period`: `int`
+
+### `BotIntegration`
+
+```python
+class BotIntegration(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `type`: `IntegrationType`
+- `account`: `IntegrationAccount`
+- `enabled`: `bool`
+- `syncing`: `bool`
+- `synced_at`: `str`
+- `user`: `User`
+- `expire_behavior`: `IntegrationExpireBehavior`
+- `expire_grace_period`: `int`
+- `application`: `IntegrationApplication`
+
+### `IntegrationAccount`
+
+```python
+class IntegrationAccount(TypedDict)
+```
+
+#### Fields
+
+- `id`: `str`
+- `name`: `str`
+
 ### `IntegrationApplication`
 
 ```python
@@ -19,17 +69,6 @@ class IntegrationApplication(TypedDict)
 - `description`: `str`
 - `summary`: `str`
 
-### `IntegrationAccount`
-
-```python
-class IntegrationAccount(TypedDict)
-```
-
-#### Fields
-
-- `id`: `str`
-- `name`: `str`
-
 ### `PartialIntegration`
 
 ```python
@@ -43,40 +82,34 @@ class PartialIntegration(TypedDict)
 - `type`: `IntegrationType`
 - `account`: `IntegrationAccount`
 
-### `BaseIntegration`
+### `StreamIntegration`
 
 ```python
-class BaseIntegration(PartialIntegration)
+class StreamIntegration(TypedDict)
 ```
 
 #### Fields
 
+- `id`: `Snowflake`
+- `name`: `str`
+- `type`: `IntegrationType`
+- `account`: `IntegrationAccount`
 - `enabled`: `bool`
 - `syncing`: `bool`
 - `synced_at`: `str`
 - `user`: `User`
 - `expire_behavior`: `IntegrationExpireBehavior`
 - `expire_grace_period`: `int`
-
-### `StreamIntegration`
-
-```python
-class StreamIntegration(BaseIntegration)
-```
-
-#### Fields
-
 - `role_id`: `Snowflake | None`
 - `enable_emoticons`: `bool`
 - `subscriber_count`: `int`
 - `revoked`: `bool`
 
-### `BotIntegration`
+## Type aliases
 
-```python
-class BotIntegration(BaseIntegration)
-```
+- `Integration`: `rum.types.integration.BaseIntegration | rum.types.integration.StreamIntegration | rum.types.integration.BotIntegration`
+- `Snowflake`: `str | int`
 
-#### Fields
+---
 
-- `application`: `IntegrationApplication`
+Source: [`rum/types/integration.py`](https://github.com/breedservices/Rum/blob/master/rum/types/integration.py)

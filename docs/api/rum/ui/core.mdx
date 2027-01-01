@@ -45,7 +45,7 @@ to_components() -> list[dict[str, Any]]
 get_item(custom_id: str | int) -> Item | None
 ```
 
-Gets an item from this structure. Roughly equal to <span class="title-ref">utils.get(self.children, ...)</span>. If an `int` is provided, the item will be retrieved by `id`, otherwise by `custom_id`. This method will also search nested items.
+Gets an item from this structure. Roughly equal to `utils.get(self.children, ...)`. If an `int` is provided, the item will be retrieved by `id`, otherwise by `custom_id`. This method will also search nested items.
 
 #### Parameters
 
@@ -84,3 +84,11 @@ on_timeout() -> None
 *(coroutine)*
 
 A callback that is called when this structure's timeout elapses without being explicitly stopped.
+
+## Type aliases
+
+- `ItemCallbackType`: `collections.abc.Callable[[typing.Any, ~I, rum.interactions.Interaction], collections.abc.Coroutine[typing.Any, typing.Any, typing.Any]]`
+
+---
+
+Source: [`rum/ui/core.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/core.py)

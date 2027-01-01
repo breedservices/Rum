@@ -15,31 +15,46 @@ class Ban(TypedDict)
 - `reason`: `str | None`
 - `user`: `User`
 
-### `UnavailableGuild`
+### `ChannelPositionUpdate`
 
 ```python
-class UnavailableGuild(TypedDict)
+class ChannelPositionUpdate(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `position`: `int | None`
+- `lock_permissions`: `bool | None`
+- `parent_id`: `Snowflake | None`
+
+### `GetPermissionsResponseData`
+
+```python
+class GetPermissionsResponseData(TypedDict)
+```
+
+#### Fields
+
+- `permissions`: `str`
+
+### `Guild`
+
+```python
+class Guild(TypedDict)
 ```
 
 #### Fields
 
 - `unavailable`: `NotRequired[bool]`
 - `id`: `Snowflake`
-
-### `GuildPreview`
-
-```python
-class GuildPreview(_BaseGuildPreview, _GuildPreviewUnique)
-```
-
-### `Guild`
-
-```python
-class Guild(_BaseGuildPreview)
-```
-
-#### Fields
-
+- `name`: `str`
+- `icon`: `str | None`
+- `splash`: `str | None`
+- `discovery_splash`: `str | None`
+- `emojis`: `list[Emoji]`
+- `features`: `list[GuildFeature]`
+- `description`: `str | None`
 - `icon_hash`: `NotRequired[str | None]`
 - `owner`: `NotRequired[bool]`
 - `permissions`: `NotRequired[str]`
@@ -79,55 +94,16 @@ class Guild(_BaseGuildPreview)
 - `public_updates_channel_id`: `Snowflake | None`
 - `incidents_data`: `IncidentsData | None`
 
-### `InviteGuild`
+### `GuildBulkBan`
 
 ```python
-class InviteGuild(Guild)
+class GuildBulkBan(TypedDict)
 ```
 
 #### Fields
 
-- `welcome_screen`: `WelcomeScreen`
-
-### `GuildWithCounts`
-
-```python
-class GuildWithCounts(Guild, _GuildPreviewUnique)
-```
-
-### `GuildPrune`
-
-```python
-class GuildPrune(TypedDict)
-```
-
-#### Fields
-
-- `pruned`: `int | None`
-
-### `ChannelPositionUpdate`
-
-```python
-class ChannelPositionUpdate(TypedDict)
-```
-
-#### Fields
-
-- `id`: `Snowflake`
-- `position`: `int | None`
-- `lock_permissions`: `bool | None`
-- `parent_id`: `Snowflake | None`
-
-### `RolePositionUpdate`
-
-```python
-class RolePositionUpdate(TypedDict)
-```
-
-#### Fields
-
-- `id`: `Required[Snowflake]`
-- `position`: `Snowflake | None`
+- `banned_users`: `list[Snowflake]`
+- `failed_users`: `list[Snowflake]`
 
 ### `GuildMFAModify`
 
@@ -139,16 +115,93 @@ class GuildMFAModify(TypedDict)
 
 - `level`: `Literal[0, 1]`
 
-### `GuildBulkBan`
+### `GuildPreview`
 
 ```python
-class GuildBulkBan(TypedDict)
+class GuildPreview(TypedDict)
 ```
 
 #### Fields
 
-- `banned_users`: `list[Snowflake]`
-- `failed_users`: `list[Snowflake]`
+- `unavailable`: `NotRequired[bool]`
+- `id`: `Snowflake`
+- `name`: `str`
+- `icon`: `str | None`
+- `splash`: `str | None`
+- `discovery_splash`: `str | None`
+- `emojis`: `list[Emoji]`
+- `features`: `list[GuildFeature]`
+- `description`: `str | None`
+- `approximate_member_count`: `int`
+- `approximate_presence_count`: `int`
+
+### `GuildPrune`
+
+```python
+class GuildPrune(TypedDict)
+```
+
+#### Fields
+
+- `pruned`: `int | None`
+
+### `GuildWithCounts`
+
+```python
+class GuildWithCounts(TypedDict)
+```
+
+#### Fields
+
+- `unavailable`: `NotRequired[bool]`
+- `id`: `Snowflake`
+- `name`: `str`
+- `icon`: `str | None`
+- `splash`: `str | None`
+- `discovery_splash`: `str | None`
+- `emojis`: `list[Emoji]`
+- `features`: `list[GuildFeature]`
+- `description`: `str | None`
+- `icon_hash`: `NotRequired[str | None]`
+- `owner`: `NotRequired[bool]`
+- `permissions`: `NotRequired[str]`
+- `widget_enabled`: `NotRequired[bool]`
+- `widget_channel_id`: `NotRequired[Snowflake | None]`
+- `joined_at`: `NotRequired[str | None]`
+- `large`: `NotRequired[bool]`
+- `member_count`: `NotRequired[int]`
+- `voice_states`: `NotRequired[list[GuildVoiceState]]`
+- `members`: `NotRequired[list[Member]]`
+- `channels`: `NotRequired[list[GuildChannel]]`
+- `presences`: `NotRequired[list[PartialPresenceUpdate]]`
+- `threads`: `NotRequired[list[Thread]]`
+- `max_presences`: `NotRequired[int | None]`
+- `max_members`: `NotRequired[int]`
+- `premium_subscription_count`: `NotRequired[int]`
+- `premium_progress_bar_enabled`: `NotRequired[bool]`
+- `max_video_channel_users`: `NotRequired[int]`
+- `guild_scheduled_events`: `NotRequired[list[ScheduledEvent]]`
+- `owner_id`: `Snowflake`
+- `afk_channel_id`: `Snowflake | None`
+- `afk_timeout`: `int`
+- `verification_level`: `VerificationLevel`
+- `default_message_notifications`: `DefaultMessageNotificationLevel`
+- `explicit_content_filter`: `ExplicitContentFilterLevel`
+- `roles`: `list[Role]`
+- `mfa_level`: `MFALevel`
+- `nsfw_level`: `NSFWLevel`
+- `application_id`: `Snowflake | None`
+- `system_channel_id`: `Snowflake | None`
+- `system_channel_flags`: `int`
+- `rules_channel_id`: `Snowflake | None`
+- `vanity_url_code`: `str | None`
+- `banner`: `str | None`
+- `premium_tier`: `PremiumTier`
+- `preferred_locale`: `str`
+- `public_updates_channel_id`: `Snowflake | None`
+- `incidents_data`: `IncidentsData | None`
+- `approximate_member_count`: `int`
+- `approximate_presence_count`: `int`
 
 ### `IncidentsData`
 
@@ -163,6 +216,63 @@ class IncidentsData(TypedDict)
 - `dm_spam_detected_at`: `str | None`
 - `raid_detected_at`: `str | None`
 
+### `InviteGuild`
+
+```python
+class InviteGuild(TypedDict)
+```
+
+#### Fields
+
+- `unavailable`: `NotRequired[bool]`
+- `id`: `Snowflake`
+- `name`: `str`
+- `icon`: `str | None`
+- `splash`: `str | None`
+- `discovery_splash`: `str | None`
+- `emojis`: `list[Emoji]`
+- `features`: `list[GuildFeature]`
+- `description`: `str | None`
+- `icon_hash`: `NotRequired[str | None]`
+- `owner`: `NotRequired[bool]`
+- `permissions`: `NotRequired[str]`
+- `widget_enabled`: `NotRequired[bool]`
+- `widget_channel_id`: `NotRequired[Snowflake | None]`
+- `joined_at`: `NotRequired[str | None]`
+- `large`: `NotRequired[bool]`
+- `member_count`: `NotRequired[int]`
+- `voice_states`: `NotRequired[list[GuildVoiceState]]`
+- `members`: `NotRequired[list[Member]]`
+- `channels`: `NotRequired[list[GuildChannel]]`
+- `presences`: `NotRequired[list[PartialPresenceUpdate]]`
+- `threads`: `NotRequired[list[Thread]]`
+- `max_presences`: `NotRequired[int | None]`
+- `max_members`: `NotRequired[int]`
+- `premium_subscription_count`: `NotRequired[int]`
+- `premium_progress_bar_enabled`: `NotRequired[bool]`
+- `max_video_channel_users`: `NotRequired[int]`
+- `guild_scheduled_events`: `NotRequired[list[ScheduledEvent]]`
+- `owner_id`: `Snowflake`
+- `afk_channel_id`: `Snowflake | None`
+- `afk_timeout`: `int`
+- `verification_level`: `VerificationLevel`
+- `default_message_notifications`: `DefaultMessageNotificationLevel`
+- `explicit_content_filter`: `ExplicitContentFilterLevel`
+- `roles`: `list[Role]`
+- `mfa_level`: `MFALevel`
+- `nsfw_level`: `NSFWLevel`
+- `application_id`: `Snowflake | None`
+- `system_channel_id`: `Snowflake | None`
+- `system_channel_flags`: `int`
+- `rules_channel_id`: `Snowflake | None`
+- `vanity_url_code`: `str | None`
+- `banner`: `str | None`
+- `premium_tier`: `PremiumTier`
+- `preferred_locale`: `str`
+- `public_updates_channel_id`: `Snowflake | None`
+- `incidents_data`: `IncidentsData | None`
+- `welcome_screen`: `WelcomeScreen`
+
 ### `ModifyIncidents`
 
 ```python
@@ -174,12 +284,33 @@ class ModifyIncidents(TypedDict)
 - `invites_disabled_until`: `str | None`
 - `dms_disabled_until`: `str | None`
 
-### `GetPermissionsResponseData`
+### `RolePositionUpdate`
 
 ```python
-class GetPermissionsResponseData(TypedDict)
+class RolePositionUpdate(TypedDict)
 ```
 
 #### Fields
 
-- `permissions`: `str`
+- `id`: `Required[Snowflake]`
+- `position`: `Snowflake | None`
+
+### `UnavailableGuild`
+
+```python
+class UnavailableGuild(TypedDict)
+```
+
+#### Fields
+
+- `unavailable`: `NotRequired[bool]`
+- `id`: `Snowflake`
+
+## Type aliases
+
+- `GuildChannel`: `rum.types.channel.TextChannel | rum.types.channel.NewsChannel | rum.types.channel.VoiceChannel | rum.types.channel.CategoryChannel | rum.types.channel.StageChannel | rum.types.channel.ThreadChannel | rum.types.channel.ForumChannel`
+- `Snowflake`: `str | int`
+
+---
+
+Source: [`rum/types/guild.py`](https://github.com/breedservices/Rum/blob/master/rum/types/guild.py)

@@ -55,13 +55,13 @@ The following table illustrates what methods will obtain the attributes:
 <td colspan="2"><code>uses</code> | <code>abc.GuildChannel.invites</code>, <code>Guild.invites</code> |</td>
 </tr>
 <tr>
-<td colspan="2"><code>approximate_member_count</code> | <code>Client.fetch_invite</code> with <span class="title-ref">with_counts</span> enabled |</td>
+<td colspan="2"><code>approximate_member_count</code> | <code>Client.fetch_invite</code> with `with_counts` enabled |</td>
 </tr>
 <tr>
-<td colspan="2"><code>approximate_presence_count</code> | <code>Client.fetch_invite</code> with <span class="title-ref">with_counts</span> enabled |</td>
+<td colspan="2"><code>approximate_presence_count</code> | <code>Client.fetch_invite</code> with `with_counts` enabled |</td>
 </tr>
 <tr>
-<td colspan="2"><code>expires_at</code> | <code>Client.fetch_invite</code> with <span class="title-ref">with_expiration</span> enabled |</td>
+<td colspan="2"><code>expires_at</code> | <code>Client.fetch_invite</code> with `with_expiration` enabled |</td>
 </tr>
 </tbody>
 </table>
@@ -104,7 +104,7 @@ approximate_presence_count: `int` | `None`
 The approximate number of members currently active in the guild. This includes idle, dnd, online, and invisible members. Offline members are excluded.
 
 expires_at: `datetime.datetime` | `None`  
-The expiration date of the invite. If the value is `None` when received through <span class="title-ref">Client.fetch_invite</span> with <span class="title-ref">with_expiration</span> enabled, the invite will never expire.
+The expiration date of the invite. If the value is `None` when received through `Client.fetch_invite` with `with_expiration` enabled, the invite will never expire.
 
 *Added in 2.0.*
 
@@ -132,7 +132,7 @@ The scheduled event linked with the invite.
 roles: List\[`Role` | `Object`\]  
 The roles that will be assigned to a user that joins via this invite.
 
-When using <span class="title-ref">Client.fetch_invite</span>, these may be partial role objects and have nullish attributes.
+When using `Client.fetch_invite`, these may be partial role objects and have nullish attributes.
 
 *Added in 2.8.*
 
@@ -445,3 +445,7 @@ A list of features the guild has. See `Guild.features` for more information.
 
 description: `str` | `None`  
 The partial guild's description.
+
+---
+
+Source: [`rum/invite.py`](https://github.com/breedservices/Rum/blob/master/rum/invite.py)

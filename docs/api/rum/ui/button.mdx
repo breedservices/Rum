@@ -58,6 +58,8 @@ from_component(button: ButtonComponent) -> B
 to_component_dict() -> ButtonComponentPayload
 ```
 
+Returns the component payload dictionary for this item.
+
 #### `is_dispatchable()`
 
 ```python
@@ -81,6 +83,8 @@ is_persistent() -> bool
 ```python
 refresh_component(button: ButtonComponent) -> None
 ```
+
+Updates this item to wrap the given component.
 
 ## Functions
 
@@ -119,3 +123,11 @@ The relative row this button belongs to. A Discord component can only have 5 row
 
 > [!WARNING]
 > This parameter does not work in `ActionRow`.
+
+## Type aliases
+
+- `ItemCallbackType`: `collections.abc.Callable[[typing.Any, ~I, rum.interactions.Interaction], collections.abc.Coroutine[typing.Any, typing.Any, typing.Any]]`
+
+---
+
+Source: [`rum/ui/button.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/button.py)

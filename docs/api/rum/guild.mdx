@@ -310,15 +310,15 @@ object_type: Type\[`VoiceChannel` | `TextChannel` | `ForumChannel` | `StageChann
 Type of object to fetch or get.
 
 object_id: `int` | `None`  
-ID of the object to get. If `None`, returns <span class="title-ref">default</span> if provided, otherwise `None`.
+ID of the object to get. If `None`, returns `default` if provided, otherwise `None`.
 
 default: Any | `None`  
-The value to return instead of raising if fetching fails or if <span class="title-ref">object_id</span> is `None`.
+The value to return instead of raising if fetching fails or if `object_id` is `None`.
 
 #### Returns
 
 `VoiceChannel` | `TextChannel` | `ForumChannel` | `StageChannel` | `CategoryChannel` | `Thread` | `Role` | `Member` | `GuildEmoji` | `None`  
-The object if found, or <span class="title-ref">default</span> if provided when not found.
+The object if found, or `default` if provided when not found.
 
 #### Raises
 
@@ -462,7 +462,7 @@ topic: `str`
 The new channel's topic.
 
 slowmode_delay: `int`  
-Specifies the slowmode rate limit for user in this channel, in seconds. A value of <span class="title-ref">0</span> disables slowmode. The maximum value possible is <span class="title-ref">21600</span>.
+Specifies the slowmode rate limit for user in this channel, in seconds. A value of `0` disables slowmode. The maximum value possible is `21600`.
 
 nsfw: `bool`  
 Whether the channel is marked as NSFW.
@@ -861,9 +861,9 @@ Edits the guild.
 
 You must have the `Permissions.manage_guild` permission to edit the guild.
 
-*Changed in 1.4 The <span class="title-ref">rules_channel</span> and <span class="title-ref">public_updates_channel</span> keyword-only parameters were added.*
+*Changed in 1.4 The `rules_channel` and `public_updates_channel` keyword-only parameters were added.*
 
-*Changed in 2.0 The <span class="title-ref">discovery_splash</span> and <span class="title-ref">community</span> keyword-only parameters were added.*
+*Changed in 2.0 The `discovery_splash` and `community` keyword-only parameters were added.*
 
 *Changed in 2.0 The newly updated guild is returned.*
 
@@ -1193,7 +1193,7 @@ bans(limit: int | None = None, before: Snowflake | None = None, after: Snowflake
 
 Retrieves an `.AsyncIterator` that enables receiving the guild's bans. In order to use this, you must have the `Permissions.ban_members` permission. Users will always be returned in ascending order sorted by user ID. If both the `before` and `after` parameters are provided, only before is respected.
 
-*Changed in 2.5 The `before`. and `after` parameters were changed. They are now of the type `.abc.Snowflake` instead of <span class="title-ref">SnowflakeTime</span> to comply with the discord api.*
+*Changed in 2.5 The `before`. and `after` parameters were changed. They are now of the type `.abc.Snowflake` instead of `SnowflakeTime` to comply with the discord api.*
 
 *Changed in 2.0 The `limit`, `before`. and `after` parameters were added. Now returns a `.BanIterator` instead of a list of `BanEntry` objects.*
 
@@ -2112,7 +2112,7 @@ Returns an `AsyncIterator` that enables receiving the guild's audit logs.
 
 You must have the `Permissions.view_audit_log` permission to use this.
 
-See [API documentation](https://docs.discord.com/developers/resources/audit-log#get-guild-audit-log) for more information about the <span class="title-ref">before</span> and <span class="title-ref">after</span> parameters.
+See [API documentation](https://docs.discord.com/developers/resources/audit-log#get-guild-audit-log) for more information about the `before` and `after` parameters.
 
 #### Parameters
 
@@ -2828,35 +2828,8 @@ The sound or `None` if not found.
 ### `GuildRoleCounts`
 
 ```python
-class GuildRoleCounts(...)
+class GuildRoleCounts(TypedDict)
 ```
-
-A dictionary subclass that maps role IDs to their member counts.
-
-This class allows accessing member counts by either role ID (`int`) or by a Snowflake object (which has an `.id` attribute).
-
-*Added in 2.7.*
-
-#### `get()`
-
-```python
-get(key: int | abc.Snowflake, default: T = None) -> int | T
-```
-
-Get the member count for a role, returning a default if not found.
-
-#### Parameters
-
-key: `int` | `discord.abc.Snowflake`  
-The role ID or a Snowflake object (e.g., a `Role`).
-
-default: Any  
-The value to return if the role ID is not found.
-
-#### Returns
-
-`int` | `None`  
-The member count for the role, or `default` if the role is not present.
 
 ### `VoiceServerRegion`
 
@@ -2886,3 +2859,7 @@ Whether the region is deprecated.
 
 custom: `bool`  
 Whether the region is a custom region.
+
+---
+
+Source: [`rum/guild.py`](https://github.com/breedservices/Rum/blob/master/rum/guild.py)

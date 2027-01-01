@@ -27,6 +27,35 @@ class ApplicationCommand(TypedDict)
 - `nsfw`: `NotRequired[bool]`
 - `version`: `Snowflake`
 
+### `ApplicationCommandInteractionData`
+
+```python
+class ApplicationCommandInteractionData(TypedDict)
+```
+
+#### Fields
+
+- `options`: `NotRequired[list[ApplicationCommandInteractionDataOption]]`
+- `resolved`: `NotRequired[ApplicationCommandInteractionDataResolved]`
+- `target_id`: `NotRequired[Snowflake]`
+- `type`: `NotRequired[ApplicationCommandType]`
+- `id`: `Snowflake`
+- `name`: `str`
+
+### `ApplicationCommandInteractionDataResolved`
+
+```python
+class ApplicationCommandInteractionDataResolved(TypedDict)
+```
+
+#### Fields
+
+- `users`: `dict[Snowflake, User]`
+- `members`: `dict[Snowflake, Member]`
+- `roles`: `dict[Snowflake, Role]`
+- `channels`: `dict[Snowflake, ApplicationCommandResolvedPartialChannel]`
+- `attachments`: `dict[Snowflake, Attachment]`
+
 ### `ApplicationCommandOption`
 
 ```python
@@ -74,37 +103,6 @@ class ApplicationCommandPermissions(TypedDict)
 - `type`: `ApplicationCommandPermissionType`
 - `permission`: `bool`
 
-### `BaseGuildApplicationCommandPermissions`
-
-```python
-class BaseGuildApplicationCommandPermissions(TypedDict)
-```
-
-#### Fields
-
-- `permissions`: `list[ApplicationCommandPermissions]`
-
-### `PartialGuildApplicationCommandPermissions`
-
-```python
-class PartialGuildApplicationCommandPermissions(BaseGuildApplicationCommandPermissions)
-```
-
-#### Fields
-
-- `id`: `Snowflake`
-
-### `GuildApplicationCommandPermissions`
-
-```python
-class GuildApplicationCommandPermissions(PartialGuildApplicationCommandPermissions)
-```
-
-#### Fields
-
-- `application_id`: `Snowflake`
-- `guild_id`: `Snowflake`
-
 ### `ApplicationCommandResolvedPartialChannel`
 
 ```python
@@ -118,34 +116,15 @@ class ApplicationCommandResolvedPartialChannel(TypedDict)
 - `permissions`: `str`
 - `name`: `str`
 
-### `ApplicationCommandInteractionDataResolved`
+### `BaseGuildApplicationCommandPermissions`
 
 ```python
-class ApplicationCommandInteractionDataResolved(TypedDict)
+class BaseGuildApplicationCommandPermissions(TypedDict)
 ```
 
 #### Fields
 
-- `users`: `dict[Snowflake, User]`
-- `members`: `dict[Snowflake, Member]`
-- `roles`: `dict[Snowflake, Role]`
-- `channels`: `dict[Snowflake, ApplicationCommandResolvedPartialChannel]`
-- `attachments`: `dict[Snowflake, Attachment]`
-
-### `ApplicationCommandInteractionData`
-
-```python
-class ApplicationCommandInteractionData(TypedDict)
-```
-
-#### Fields
-
-- `options`: `NotRequired[list[ApplicationCommandInteractionDataOption]]`
-- `resolved`: `NotRequired[ApplicationCommandInteractionDataResolved]`
-- `target_id`: `NotRequired[Snowflake]`
-- `type`: `NotRequired[ApplicationCommandType]`
-- `id`: `Snowflake`
-- `name`: `str`
+- `permissions`: `list[ApplicationCommandPermissions]`
 
 ### `ComponentInteractionData`
 
@@ -158,6 +137,33 @@ class ComponentInteractionData(TypedDict)
 - `values`: `NotRequired[list[str]]`
 - `custom_id`: `str`
 - `component_type`: `ComponentType`
+
+### `EditApplicationCommand`
+
+```python
+class EditApplicationCommand(TypedDict)
+```
+
+#### Fields
+
+- `description`: `NotRequired[str]`
+- `options`: `NotRequired[list[ApplicationCommandOption] | None]`
+- `type`: `NotRequired[ApplicationCommandType]`
+- `name`: `str`
+- `default_permission`: `bool`
+
+### `GuildApplicationCommandPermissions`
+
+```python
+class GuildApplicationCommandPermissions(TypedDict)
+```
+
+#### Fields
+
+- `permissions`: `list[ApplicationCommandPermissions]`
+- `id`: `Snowflake`
+- `application_id`: `Snowflake`
+- `guild_id`: `Snowflake`
 
 ### `Interaction`
 
@@ -187,22 +193,6 @@ class Interaction(TypedDict)
 - `authorizing_integration_owners`: `AuthorizingIntegrationOwners`
 - `context`: `InteractionContextType`
 
-### `InteractionMetadata`
-
-```python
-class InteractionMetadata(TypedDict)
-```
-
-#### Fields
-
-- `id`: `Snowflake`
-- `type`: `InteractionType`
-- `user_id`: `Snowflake`
-- `authorizing_integration_owners`: `AuthorizingIntegrationOwners`
-- `original_response_message_id`: `NotRequired[Snowflake]`
-- `interacted_message_id`: `NotRequired[Snowflake]`
-- `triggering_interaction_metadata`: `NotRequired[InteractionMetadata]`
-
 ### `InteractionApplicationCommandCallbackData`
 
 ```python
@@ -217,55 +207,6 @@ class InteractionApplicationCommandCallbackData(TypedDict)
 - `allowed_mentions`: `AllowedMentions`
 - `flags`: `int`
 - `components`: `list[Component]`
-
-### `InteractionResponse`
-
-```python
-class InteractionResponse(TypedDict)
-```
-
-#### Fields
-
-- `data`: `NotRequired[InteractionApplicationCommandCallbackData]`
-- `type`: `InteractionResponseType`
-
-### `MessageInteraction`
-
-```python
-class MessageInteraction(TypedDict)
-```
-
-#### Fields
-
-- `id`: `Snowflake`
-- `type`: `InteractionType`
-- `name`: `str`
-- `user`: `User`
-
-### `EditApplicationCommand`
-
-```python
-class EditApplicationCommand(TypedDict)
-```
-
-#### Fields
-
-- `description`: `NotRequired[str]`
-- `options`: `NotRequired[list[ApplicationCommandOption] | None]`
-- `type`: `NotRequired[ApplicationCommandType]`
-- `name`: `str`
-- `default_permission`: `bool`
-
-### `InteractionCallbackResponse`
-
-```python
-class InteractionCallbackResponse(TypedDict)
-```
-
-#### Fields
-
-- `interaction`: `InteractionCallback`
-- `resource`: `NotRequired[InteractionCallbackResource]`
 
 ### `InteractionCallback`
 
@@ -293,3 +234,77 @@ class InteractionCallbackResource(TypedDict)
 - `type`: `InteractionResponseType`
 - `activity_instance`: `NotRequired[dict]`
 - `message`: `NotRequired[Message]`
+
+### `InteractionCallbackResponse`
+
+```python
+class InteractionCallbackResponse(TypedDict)
+```
+
+#### Fields
+
+- `interaction`: `InteractionCallback`
+- `resource`: `NotRequired[InteractionCallbackResource]`
+
+### `InteractionMetadata`
+
+```python
+class InteractionMetadata(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `type`: `InteractionType`
+- `user_id`: `Snowflake`
+- `authorizing_integration_owners`: `AuthorizingIntegrationOwners`
+- `original_response_message_id`: `NotRequired[Snowflake]`
+- `interacted_message_id`: `NotRequired[Snowflake]`
+- `triggering_interaction_metadata`: `NotRequired[InteractionMetadata]`
+
+### `InteractionResponse`
+
+```python
+class InteractionResponse(TypedDict)
+```
+
+#### Fields
+
+- `data`: `NotRequired[InteractionApplicationCommandCallbackData]`
+- `type`: `InteractionResponseType`
+
+### `MessageInteraction`
+
+```python
+class MessageInteraction(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `type`: `InteractionType`
+- `name`: `str`
+- `user`: `User`
+
+### `PartialGuildApplicationCommandPermissions`
+
+```python
+class PartialGuildApplicationCommandPermissions(TypedDict)
+```
+
+#### Fields
+
+- `permissions`: `list[ApplicationCommandPermissions]`
+- `id`: `Snowflake`
+
+## Type aliases
+
+- `ApplicationCommandInteractionDataOption`: `rum.types.interactions._ApplicationCommandInteractionDataOptionString | rum.types.interactions._ApplicationCommandInteractionDataOptionInteger | rum.types.interactions._ApplicationCommandInteractionDataOptionSubcommand | rum.types.interactions._ApplicationCommandInteractionDataOptionBoolean | rum.types.interactions._ApplicationCommandInteractionDataOptionSnowflake | rum.types.interactions._ApplicationCommandInteractionDataOptionNumber`
+- `AuthorizingIntegrationOwners`: `dict[typing.Literal['0', '1'], str | int]`
+- `Component`: `rum.types.components.ActionRow | rum.types.components.ButtonComponent | rum.types.components.SelectMenu | rum.types.components.InputText | rum.types.components.TextDisplayComponent | rum.types.components.SectionComponent | rum.types.components.ThumbnailComponent | rum.types.components.MediaGalleryComponent | rum.types.components.FileComponent | rum.types.components.SeparatorComponent | rum.types.components.ContainerComponent | rum.types.components.LabelComponent | rum.types.components.FileUploadComponent | rum.types.components.RadioGroupComponent | rum.types.components.CheckboxGroupComponent | rum.types.components.CheckboxComponent | rum.types.components.CollapsibleComponent | rum.types.components.OverflowMenuComponent | rum.types.components.MenuActionItemComponent | rum.types.components.ColorPickerComponent`
+- `InteractionData`: `rum.types.interactions.ApplicationCommandInteractionData | rum.types.interactions.ComponentInteractionData`
+- `Snowflake`: `str | int`
+
+---
+
+Source: [`rum/types/interactions.py`](https://github.com/breedservices/Rum/blob/master/rum/types/interactions.py)

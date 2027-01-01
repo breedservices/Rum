@@ -4,54 +4,30 @@ title: "rum.types.activity"
 
 ## Classes
 
-### `PartialPresenceUpdate`
+### `Activity`
 
 ```python
-class PartialPresenceUpdate(TypedDict)
+class Activity(TypedDict)
 ```
 
 #### Fields
 
-- `user`: `PartialUser`
-- `guild_id`: `Snowflake`
-- `status`: `StatusType`
-- `activities`: `list[Activity]`
-- `client_status`: `ClientStatus`
-
-### `ClientStatus`
-
-```python
-class ClientStatus(TypedDict)
-```
-
-#### Fields
-
-- `desktop`: `str`
-- `mobile`: `str`
-- `web`: `str`
-- `vr`: `str`
-
-### `ActivityTimestamps`
-
-```python
-class ActivityTimestamps(TypedDict)
-```
-
-#### Fields
-
-- `start`: `int`
-- `end`: `int`
-
-### `ActivityParty`
-
-```python
-class ActivityParty(TypedDict)
-```
-
-#### Fields
-
-- `id`: `str`
-- `size`: `list[int]`
+- `url`: `NotRequired[str | None]`
+- `name`: `str`
+- `type`: `ActivityType`
+- `created_at`: `int`
+- `state`: `str | None`
+- `details`: `str | None`
+- `timestamps`: `ActivityTimestamps`
+- `assets`: `ActivityAssets`
+- `party`: `ActivityParty`
+- `application_id`: `Snowflake`
+- `flags`: `int`
+- `emoji`: `ActivityEmoji | None`
+- `secrets`: `ActivitySecrets`
+- `session_id`: `str | None`
+- `instance`: `bool`
+- `buttons`: `list[str]`
 
 ### `ActivityAssets`
 
@@ -66,17 +42,16 @@ class ActivityAssets(TypedDict)
 - `small_image`: `str`
 - `small_text`: `str`
 
-### `ActivitySecrets`
+### `ActivityButton`
 
 ```python
-class ActivitySecrets(TypedDict)
+class ActivityButton(TypedDict)
 ```
 
 #### Fields
 
-- `join`: `str`
-- `spectate`: `str`
-- `match`: `str`
+- `label`: `str`
+- `url`: `str`
 
 ### `ActivityEmoji`
 
@@ -90,16 +65,66 @@ class ActivityEmoji(TypedDict)
 - `animated`: `NotRequired[bool]`
 - `name`: `str`
 
-### `ActivityButton`
+### `ActivityParty`
 
 ```python
-class ActivityButton(TypedDict)
+class ActivityParty(TypedDict)
 ```
 
 #### Fields
 
-- `label`: `str`
-- `url`: `str`
+- `id`: `str`
+- `size`: `list[int]`
+
+### `ActivitySecrets`
+
+```python
+class ActivitySecrets(TypedDict)
+```
+
+#### Fields
+
+- `join`: `str`
+- `spectate`: `str`
+- `match`: `str`
+
+### `ActivityTimestamps`
+
+```python
+class ActivityTimestamps(TypedDict)
+```
+
+#### Fields
+
+- `start`: `int`
+- `end`: `int`
+
+### `ClientStatus`
+
+```python
+class ClientStatus(TypedDict)
+```
+
+#### Fields
+
+- `desktop`: `str`
+- `mobile`: `str`
+- `web`: `str`
+- `vr`: `str`
+
+### `PartialPresenceUpdate`
+
+```python
+class PartialPresenceUpdate(TypedDict)
+```
+
+#### Fields
+
+- `user`: `PartialUser`
+- `guild_id`: `Snowflake`
+- `status`: `StatusType`
+- `activities`: `list[Activity]`
+- `client_status`: `ClientStatus`
 
 ### `SendableActivity`
 
@@ -113,23 +138,10 @@ class SendableActivity(TypedDict)
 - `name`: `str`
 - `type`: `ActivityType`
 
-### `Activity`
+## Type aliases
 
-```python
-class Activity(_BaseActivity)
-```
+- `Snowflake`: `str | int`
 
-#### Fields
+---
 
-- `state`: `str | None`
-- `details`: `str | None`
-- `timestamps`: `ActivityTimestamps`
-- `assets`: `ActivityAssets`
-- `party`: `ActivityParty`
-- `application_id`: `Snowflake`
-- `flags`: `int`
-- `emoji`: `ActivityEmoji | None`
-- `secrets`: `ActivitySecrets`
-- `session_id`: `str | None`
-- `instance`: `bool`
-- `buttons`: `list[str]`
+Source: [`rum/types/activity.py`](https://github.com/breedservices/Rum/blob/master/rum/types/activity.py)

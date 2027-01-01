@@ -4,19 +4,6 @@ title: "rum.types.gateway"
 
 ## Classes
 
-### `SessionStartLimit`
-
-```python
-class SessionStartLimit(TypedDict)
-```
-
-#### Fields
-
-- `total`: `int`
-- `remaining`: `int`
-- `reset_after`: `int`
-- `max_concurrency`: `int`
-
 ### `Gateway`
 
 ```python
@@ -30,10 +17,28 @@ class Gateway(TypedDict)
 ### `GatewayBot`
 
 ```python
-class GatewayBot(Gateway)
+class GatewayBot(TypedDict)
 ```
 
 #### Fields
 
+- `url`: `str`
 - `shards`: `int`
 - `session_start_limit`: `SessionStartLimit`
+
+### `SessionStartLimit`
+
+```python
+class SessionStartLimit(TypedDict)
+```
+
+#### Fields
+
+- `total`: `int`
+- `remaining`: `int`
+- `reset_after`: `int`
+- `max_concurrency`: `int`
+
+---
+
+Source: [`rum/types/gateway.py`](https://github.com/breedservices/Rum/blob/master/rum/types/gateway.py)

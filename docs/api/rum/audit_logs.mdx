@@ -53,3 +53,11 @@ The reason this action was done.
 
 extra: Any  
 Extra information that this entry has that might be useful. For most actions, this is `None`. However, in some cases it contains extra information. See `AuditLogAction` for which actions have this field filled out.
+
+## Type aliases
+
+- `Transformer`: `collections.abc.Callable[['AuditLogEntry', typing.Any], typing.Any]`
+
+---
+
+Source: [`rum/audit_logs.py`](https://github.com/breedservices/Rum/blob/master/rum/audit_logs.py)

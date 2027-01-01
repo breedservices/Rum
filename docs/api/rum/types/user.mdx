@@ -21,11 +21,16 @@ class PartialUser(TypedDict)
 ### `User`
 
 ```python
-class User(PartialUser)
+class User(TypedDict)
 ```
 
 #### Fields
 
+- `id`: `Snowflake`
+- `username`: `str`
+- `discriminator`: `str`
+- `global_name`: `str | None`
+- `avatar`: `str | None`
 - `bot`: `bool`
 - `system`: `bool`
 - `mfa_enabled`: `bool`
@@ -37,3 +42,11 @@ class User(PartialUser)
 - `public_flags`: `int`
 - `primary_guild`: `PrimaryGuild`
 - `collectibles`: `Collectibles`
+
+## Type aliases
+
+- `Snowflake`: `str | int`
+
+---
+
+Source: [`rum/types/user.py`](https://github.com/breedservices/Rum/blob/master/rum/types/user.py)

@@ -49,17 +49,23 @@ The relative row this input text field belongs to. A modal dialog can only have 
 to_component_dict() -> InputTextComponentPayload
 ```
 
+Returns the component payload dictionary for this item.
+
 #### `refresh_state()`
 
 ```python
 refresh_state(data) -> None
 ```
 
+Refreshes the item's state from incoming interaction data.
+
 #### `refresh_from_modal()`
 
 ```python
 refresh_from_modal(interaction: Interaction, data: InputTextComponentPayload) -> None
 ```
+
+Refreshes the item's state from a modal submission.
 
 #### `from_component()`
 
@@ -112,11 +118,15 @@ The relative row this input text field belongs to. A modal dialog can only have 
 to_component_dict() -> InputTextComponentPayload
 ```
 
+Returns the component payload dictionary for this item.
+
 #### `refresh_state()`
 
 ```python
 refresh_state(data) -> None
 ```
+
+Refreshes the item's state from incoming interaction data.
 
 #### `refresh_from_modal()`
 
@@ -124,8 +134,14 @@ refresh_state(data) -> None
 refresh_from_modal(interaction: Interaction, data: InputTextComponentPayload) -> None
 ```
 
+Refreshes the item's state from a modal submission.
+
 #### `from_component()`
 
 ```python
 from_component(component: InputTextComponent) -> InputText
 ```
+
+---
+
+Source: [`rum/ui/input_text.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/input_text.py)

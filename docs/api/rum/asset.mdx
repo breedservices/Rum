@@ -42,10 +42,10 @@ size: `int`
 The new size of the asset.
 
 format: `str`  
-The new format to change it to. Must be either 'webp', 'jpeg', 'jpg', 'png', or 'gif' if it's animated.
+The new format to change it to. Must be either 'webp', 'jpeg', 'jpg', 'png', 'avif', or 'gif' if it's animated.
 
 static_format: `str`  
-The new format to change it to if the asset isn't animated. Must be either 'webp', 'jpeg', 'jpg', or 'png'.
+The new format to change it to if the asset isn't animated. Must be either 'webp', 'jpeg', 'jpg', 'png', or 'avif'.
 
 #### Returns
 
@@ -193,3 +193,7 @@ Downloading the asset failed.
 
 NotFound  
 The asset was deleted.
+
+---
+
+Source: [`rum/asset.py`](https://github.com/breedservices/Rum/blob/master/rum/asset.py)

@@ -214,7 +214,7 @@ Disables all buttons and select menus in the view.
 #### Parameters
 
 exclusions: List\[`ViewItem`\] | `None`  
-A list of items in <span class="title-ref">self.children</span> to not disable from the view.
+A list of items in `self.children` to not disable from the view.
 
 #### `enable_all_items()`
 
@@ -227,7 +227,7 @@ Enables all buttons and select menus in the view.
 #### Parameters
 
 exclusions: List\[`ViewItem`\] | `None`  
-A list of items in <span class="title-ref">self.children</span> to not enable from the view.
+A list of items in `self.children` to not enable from the view.
 
 #### `copy_text()`
 
@@ -235,7 +235,7 @@ A list of items in <span class="title-ref">self.children</span> to not enable fr
 copy_text() -> str
 ```
 
-Returns the text of all `discord.ui.TextDisplay` items in this View. Equivalent to the <span class="title-ref">Copy Text</span> option on Discord clients.
+Returns the text of all `discord.ui.TextDisplay` items in this View. Equivalent to the `Copy Text` option on Discord clients.
 
 #### `walk_children()`
 
@@ -553,3 +553,11 @@ remove_message_tracking(message_id: int) -> BaseView | None
 ```python
 update_from_message(message_id: int, components: list[ComponentPayload])
 ```
+
+## Type aliases
+
+- `ItemCallbackType`: `collections.abc.Callable[[typing.Any, ~I, rum.interactions.Interaction], collections.abc.Coroutine[typing.Any, typing.Any, typing.Any]]`
+
+---
+
+Source: [`rum/ui/view.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/view.py)

@@ -10,8 +10,51 @@ title: "rum.voice.enums"
 class ConnectionFlowState(value)
 ```
 
+#### Members
+
+- `disconnected`: `0`
+- `set_guild_voice_state`: `1`
+- `got_voice_state_update`: `2`
+- `got_voice_server_update`: `3`
+- `got_both_voice_updates`: `4`
+- `websocket_connected`: `5`
+- `got_websocket_ready`: `6`
+- `got_ip_discovery`: `7`
+- `connected`: `8`
+
 ### `OpCodes`
 
 ```python
 class OpCodes(value)
 ```
+
+#### Members
+
+- `identify`: `0`
+- `select_protocol`: `1`
+- `ready`: `2`
+- `heartbeat`: `3`
+- `session_description`: `4`
+- `speaking`: `5`
+- `heartbeat_ack`: `6`
+- `resume`: `7`
+- `hello`: `8`
+- `resumed`: `9`
+- `clients_connect`: `11`
+- `client_connect`: `12`
+- `client_disconnect`: `13`
+- `dave_prepare_transition`: `21`
+- `dave_execute_transition`: `22`
+- `dave_transition_ready`: `23`
+- `dave_prepare_epoch`: `24`
+- `mls_external_sender_package`: `25`
+- `mls_key_package`: `26`
+- `mls_proposals`: `27`
+- `mls_commit_welcome`: `28`
+- `mls_commit_transition`: `29`
+- `mls_welcome`: `30`
+- `mls_invalid_commit_welcome`: `31`
+
+---
+
+Source: [`rum/voice/enums.py`](https://github.com/breedservices/Rum/blob/master/rum/voice/enums.py)

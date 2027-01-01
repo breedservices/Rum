@@ -55,7 +55,7 @@ application_id: `int`
 The application ID that the interaction was for.
 
 user: `User` | `Member` | `None`  
-The user or member that sent the interaction. Will be <span class="title-ref">None</span> in PING interactions.
+The user or member that sent the interaction. Will be `None` in PING interactions.
 
 message: `Message` | `None`  
 The message that sent this interaction.
@@ -91,7 +91,7 @@ The context in which this command was executed.
 *Added in 2.6.*
 
 callback: `InteractionCallback` | `None`  
-The callback of the interaction. Contains information about the status of the interaction response. Will be <span class="title-ref">None</span> until the interaction is responded to.
+The callback of the interaction. Contains information about the status of the interaction response. Will be `None` until the interaction is responded to.
 
 *Added in 2.7.*
 
@@ -676,7 +676,7 @@ This can only be used with the following interaction types:
 - `InteractionType.modal_submit`
 
 > [!NOTE]
-> The follow-up response will also be non-ephemeral if the <span class="title-ref">ephemeral</span> argument is `False`, and ephemeral if `True`.
+> The follow-up response will also be non-ephemeral if the `ephemeral` argument is `False`, and ephemeral if `True`.
 
 #### Parameters
 
@@ -970,3 +970,7 @@ The user that sent the interaction.
 
 data: `dict`  
 The raw interaction data.
+
+---
+
+Source: [`rum/interactions.py`](https://github.com/breedservices/Rum/blob/master/rum/interactions.py)

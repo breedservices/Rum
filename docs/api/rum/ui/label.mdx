@@ -301,6 +301,8 @@ is_persistent() -> bool
 refresh_component(component: LabelComponent) -> None
 ```
 
+Updates this item to wrap the given component.
+
 #### `walk_items()`
 
 ```python
@@ -313,14 +315,22 @@ walk_items() -> Iterator[ModalItem]
 to_component_dict() -> LabelComponentPayload
 ```
 
+Returns the component payload dictionary for this item.
+
 #### `refresh_from_modal()`
 
 ```python
 refresh_from_modal(interaction: Interaction, data: LabelComponentPayload) -> None
 ```
 
+Refreshes the item's state from a modal submission.
+
 #### `from_component()`
 
 ```python
 from_component(component: LabelComponent) -> L
 ```
+
+---
+
+Source: [`rum/ui/label.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/label.py)

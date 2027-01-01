@@ -19,6 +19,7 @@ import os
 import pkgutil
 import re
 import shutil
+import types as types_module
 from pathlib import Path
 from typing import Any
 
@@ -112,6 +113,10 @@ def render(text: str) -> str:
     text = re.sub(r"\bpy:([a-zA-Z_]+)", r"\1", text)
     text = text.replace("\\|", "|")
     text = re.sub(r"^``` +$", "```", text, flags=re.MULTILINE)
+    text = re.sub(r"<(https?://[^>]+)>", r"[\1](\1)", text)
+    text = re.sub(
+        r'<span class="title-ref">(.*?)</span>', r"`\1`", text, flags=re.DOTALL
+    )
     text = OPS_RE.sub(_render_operations, text)
     text = DIV_RE.sub("", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
@@ -143,16 +148,20 @@ def method_signature(func: Any) -> str:
 
 
 def docstring(obj: Any) -> str:
-    if inspect.isclass(obj):
-        text = obj.__dict__.get("__doc__") or ""
-    else:
-        text = obj.__doc__ or ""
-    text = inspect.cleandoc(text)
+    text = inspect.getdoc(obj) or ""
     if text.startswith("The MIT License (MIT)") or text.startswith(
         "Base class for protocol classes"
     ):
         return ""
+    if inspect.isclass(obj) and issubclass(obj, dict):
+        return ""
     return render(text)
+
+
+def annotation_name(annotation: Any) -> str:
+    if hasattr(annotation, "__forward_arg__"):
+        return annotation.__forward_arg__
+    return getattr(annotation, "__name__", str(annotation))
 
 
 def members(cls: type) -> list[tuple[str, Any]]:
@@ -200,7 +209,10 @@ def module_page(module: Any, paths: dict[str, str]) -> str:
             lines.append(f"### `{cls.__name__}`")
             lines.append("")
             lines.append("```python")
-            lines.append(f"class {cls.__name__}{signature(cls)}")
+            if issubclass(cls, dict):
+                lines.append(f"class {cls.__name__}(TypedDict)")
+            else:
+                lines.append(f"class {cls.__name__}{signature(cls)}")
             lines.append("```")
             lines.append("")
             class_doc = docstring(cls)
@@ -211,7 +223,28 @@ def module_page(module: Any, paths: dict[str, str]) -> str:
                 lines += ["#### Fields", ""]
                 for field, annotation in annotations.items():
                     if not field.startswith("_"):
-                        lines.append(f"- `{field}`: `{annotation}`")
+                        lines.append(f"- `{field}`: `{annotation_name(annotation)}`")
+                lines.append("")
+            enum_members = []
+            member_names = getattr(cls, "_enum_member_names_", None)
+            if isinstance(member_names, list):
+                member_map = getattr(cls, "_enum_member_map_", {})
+                enum_members = [
+                    (member_name, member_map.get(member_name))
+                    for member_name in member_names
+                ]
+            elif hasattr(cls, "__members__"):
+                try:
+                    mapping = cls.__members__
+                    if hasattr(mapping, "items"):
+                        enum_members = list(mapping.items())
+                except Exception:
+                    pass
+            if enum_members:
+                lines += ["#### Members", ""]
+                for member_name, member in enum_members:
+                    value = getattr(member, "value", member)
+                    lines.append(f"- `{member_name}`: `{value!r}`")
                 lines.append("")
             for method_name, method in members(cls):
                 lines.append(f"#### `{method_name}()`")
@@ -238,6 +271,47 @@ def module_page(module: Any, paths: dict[str, str]) -> str:
             if func_doc:
                 lines += [func_doc, ""]
 
+    aliases = []
+    constants = []
+    for attr_name, value in vars(module).items():
+        if attr_name.startswith("_"):
+            continue
+        if isinstance(value, (types_module.UnionType, types_module.GenericAlias)):
+            aliases.append((attr_name, str(value)))
+        elif (
+            isinstance(value, (str, int, float, bool))
+            and attr_name.isupper()
+            and attr_name != "TYPE_CHECKING"
+        ):
+            constants.append((attr_name, repr(value)))
+
+    if aliases:
+        lines += ["## Type aliases", ""]
+        for attr_name, value in sorted(aliases):
+            lines.append(f"- `{attr_name}`: `{value}`")
+        lines.append("")
+
+    if constants:
+        lines += ["## Constants", ""]
+        for attr_name, value in sorted(constants):
+            lines.append(f"- `{attr_name}`: `{value}`")
+        lines.append("")
+
+    if not classes and not functions and not aliases and not constants and not is_package:
+        lines += ["No public API is documented for this module.", ""]
+
+    source_path = name.replace(".", "/")
+    if is_package:
+        source_path += "/__init__.py"
+    else:
+        source_path += ".py"
+    lines += [
+        "---",
+        "",
+        f"Source: [`{source_path}`](https://github.com/breedservices/Rum/blob/master/{source_path})",
+        "",
+    ]
+
     if is_package:
         children = sorted(
             info.name
@@ -250,10 +324,7 @@ def module_page(module: Any, paths: dict[str, str]) -> str:
             for child in children:
                 full_name = f"{name}.{child}"
                 if full_name in paths:
-                    target = os.path.relpath(
-                        paths[full_name], os.path.dirname(paths[name])
-                    )
-                    lines.append(f"- [`{full_name}`]({target}.mdx)")
+                    lines.append(f"- [`{full_name}`](/api/{paths[full_name]})")
             lines.append("")
 
     return "\n".join(lines).rstrip() + "\n"
@@ -299,7 +370,7 @@ def main() -> None:
         "",
     ]
     for name in sorted(paths):
-        index.append(f"- [`{name}`]({paths[name]}.mdx)")
+        index.append(f"- [`{name}`](/api/{paths[name]})")
 
     (DOCS / "index.mdx").write_text("\n".join(index) + "\n", encoding="utf-8")
     print(f"Wrote {len(paths)} module pages and the index to {DOCS}")

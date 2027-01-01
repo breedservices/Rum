@@ -26,7 +26,7 @@ files: List\[`discord.File`\] | `None`
 A list of local files to be shown with the page.
 
 custom_view: `discord.ui.View` | `None`  
-The custom view shown when the page is visible. Overrides the <span class="title-ref">custom_view</span> attribute of the main paginator.
+The custom view shown when the page is visible. Overrides the `custom_view` attribute of the main paginator.
 
 #### `callback()`
 
@@ -36,7 +36,7 @@ callback(interaction: rum.Interaction | None = None)
 
 *(coroutine)*
 
-The coroutine associated with a specific page. If <span class="title-ref">Paginator.page_action()</span> is used, this coroutine is called.
+The coroutine associated with a specific page. If `Paginator.page_action()` is used, this coroutine is called.
 
 #### Parameters
 
@@ -112,7 +112,7 @@ custom_buttons: List\[`PaginatorButton`\] | `None`
 A list of PaginatorButtons to initialize the Paginator with. If `use_default_buttons` is `True`, this parameter is ignored.
 
 trigger_on_display: `bool`  
-Whether to automatically trigger the callback associated with a <span class="title-ref">Page</span> whenever it is displayed. Has no effect if no callback exists for a <span class="title-ref">Page</span>.
+Whether to automatically trigger the callback associated with a `Page` whenever it is displayed. Has no effect if no callback exists for a `Page`.
 
 ### `Paginator`
 
@@ -125,7 +125,7 @@ Creates a paginator which can be sent as a message and uses buttons for navigati
 #### Parameters
 
 pages: List\[`PageGroup`\] | List\[`Page`\] | List\[`str`\] | List\[List\[`discord.Embed`\] | `discord.Embed`\]  
-The list of `PageGroup` objects, `Page` objects, strings, embeds, or list of embeds to paginate. If a list of `PageGroup` objects is provided and <span class="title-ref">show_menu</span> is `False`, only the first page group will be displayed.
+The list of `PageGroup` objects, `Page` objects, strings, embeds, or list of embeds to paginate. If a list of `PageGroup` objects is provided and `show_menu` is `False`, only the first page group will be displayed.
 
 show_disabled: `bool`  
 Whether to show disabled buttons.
@@ -155,7 +155,7 @@ loop_pages: `bool`
 Whether to loop the pages when clicking prev/next while at the first/last page in the list.
 
 custom_view: `discord.ui.View` | `None`  
-A custom view whose items are appended below the pagination components. If the currently displayed page has a <span class="title-ref">custom_view</span> assigned, it will replace these view components when that page is displayed.
+A custom view whose items are appended below the pagination components. If the currently displayed page has a `custom_view` assigned, it will replace these view components when that page is displayed.
 
 timeout: `float` | `None`  
 Timeout in seconds from last interaction with the paginator before no longer accepting input.
@@ -164,7 +164,7 @@ custom_buttons: List\[`PaginatorButton`\] | `None`
 A list of PaginatorButtons to initialize the Paginator with. If `use_default_buttons` is `True`, this parameter is ignored.
 
 trigger_on_display: `bool`  
-Whether to automatically trigger the callback associated with a <span class="title-ref">Page</span> whenever it is displayed. Has no effect if no callback exists for a <span class="title-ref">Page</span>.
+Whether to automatically trigger the callback associated with a `Page` whenever it is displayed. Has no effect if no callback exists for a `Page`.
 
 #### Attributes
 
@@ -242,7 +242,7 @@ custom_buttons: List\[`PaginatorButton`\] | `None`
 A list of PaginatorButtons to initialize the Paginator with. If `use_default_buttons` is `True`, this parameter is ignored.
 
 trigger_on_display: `bool`  
-Whether to automatically trigger the callback associated with a <span class="title-ref">Page</span> whenever it is displayed. Has no effect if no callback exists for a <span class="title-ref">Page</span>.
+Whether to automatically trigger the callback associated with a `Page` whenever it is displayed. Has no effect if no callback exists for a `Page`.
 
 interaction: `discord.Interaction` | `None`  
 The interaction to use when updating the paginator. If not provided, the paginator will be updated by using its stored `message` attribute instead.
@@ -402,7 +402,7 @@ Updates the custom view shown on the paginator.
 get_page_group_content(page_group: PageGroup) -> list[Page]
 ```
 
-Returns a converted list of <span class="title-ref">Page</span> objects for the given page group based on the content of its pages.
+Returns a converted list of `Page` objects for the given page group based on the content of its pages.
 
 #### `get_page_content()`
 
@@ -608,3 +608,7 @@ The coroutine that is called when a menu option is selected.
 
 interaction: `discord.Interaction`  
 The interaction created by selecting the menu option.
+
+---
+
+Source: [`rum/ext/pages/pagination.py`](https://github.com/breedservices/Rum/blob/master/rum/ext/pages/pagination.py)

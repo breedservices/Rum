@@ -45,7 +45,7 @@ last_message_id: `int` | `None`
 The last message ID of the message sent to this thread. It may *not* point to an existing or valid message.
 
 slowmode_delay: `int`  
-The number of seconds a member must wait between sending messages in this thread. A value of <span class="title-ref">0</span> denotes that it is disabled. Bots and users with `Permissions.manage_channels` or `Permissions.manage_messages` bypass slowmode.
+The number of seconds a member must wait between sending messages in this thread. A value of `0` denotes that it is disabled. Bots and users with `Permissions.manage_channels` or `Permissions.manage_messages` bypass slowmode.
 
 message_count: `int`  
 An approximate number of messages in this thread. This caps at 50.
@@ -519,3 +519,7 @@ The thread's ID.
 
 joined_at: `datetime.datetime`  
 The time the member joined the thread in UTC.
+
+---
+
+Source: [`rum/threads.py`](https://github.com/breedservices/Rum/blob/master/rum/threads.py)

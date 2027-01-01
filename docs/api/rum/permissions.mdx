@@ -4,75 +4,6 @@ title: "rum.permissions"
 
 ## Classes
 
-### `PermissionOverwrite`
-
-```python
-class PermissionOverwrite(**kwargs: bool | None)
-```
-
-A type that is used to represent a channel specific permission.
-
-Unlike a regular `Permissions`, the default value of a permission is equivalent to `None` and not `False`. Setting a value to `False` is **explicitly** denying that permission, while setting a value to `True` is **explicitly** allowing that permission.
-
-The values supported by this are the same as `Permissions` with the added possibility of it being set to `None`.
-
-#### Operations
-
-- `x == y`: Checks if two overwrites are equal.
-- `x != y`: Checks if two overwrites are not equal.
-- `iter(x)`: Returns an iterator of `(perm, value)` pairs. This allows it to be, for example, constructed as a dict or a list of pairs. Note that aliases are not shown.
-
-#### Parameters
-
-\*\*kwargs  
-Set the value of permissions by their name.
-
-#### `pair()`
-
-```python
-pair() -> tuple[Permissions, Permissions]
-```
-
-Returns the (allow, deny) pair from this overwrite.
-
-#### `from_pair()`
-
-```python
-from_pair(allow: Permissions, deny: Permissions) -> PO
-```
-
-Creates an overwrite from an allow/deny pair of `Permissions`.
-
-#### `is_empty()`
-
-```python
-is_empty() -> bool
-```
-
-Checks if the permission overwrite is currently empty.
-
-An empty permission overwrite is one that has no overwrites set to `True` or `False`.
-
-#### Returns
-
-`bool`  
-Indicates if the overwrite is empty.
-
-#### `update()`
-
-```python
-update(**kwargs: bool | None) -> None
-```
-
-Bulk updates this permission overwrite object.
-
-Allows you to set multiple attributes by using keyword arguments. The names must be equivalent to the properties listed. Extraneous key/value pairs will be silently ignored.
-
-#### Parameters
-
-\*\*kwargs  
-A list of key/value pairs to bulk update with.
-
 ### `Permissions`
 
 ```python
@@ -283,3 +214,7 @@ class permission_alias(func: Callable[[Any], int])
 ```python
 make_permission_alias(alias: str) -> Callable[[Callable[[Any], int]], permission_alias]
 ```
+
+---
+
+Source: [`rum/permissions.py`](https://github.com/breedservices/Rum/blob/master/rum/permissions.py)

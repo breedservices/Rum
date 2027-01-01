@@ -52,6 +52,8 @@ from_component(component: MenuActionItemComponent) -> M
 to_component_dict() -> MenuActionItemComponentPayload
 ```
 
+Returns the component payload dictionary for this item.
+
 #### `is_dispatchable()`
 
 ```python
@@ -75,3 +77,9 @@ is_persistent() -> bool
 ```python
 refresh_component(component: MenuActionItemComponent) -> None
 ```
+
+Updates this item to wrap the given component.
+
+---
+
+Source: [`rum/ui/menu_action_item.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/menu_action_item.py)

@@ -7,7 +7,7 @@ title: "rum.ext.commands.bot"
 ### `AutoShardedBot`
 
 ```python
-class AutoShardedBot(command_prefix: str | Iterable[str] | Callable[[Bot | AutoShardedBot, Message], str | Iterable[str] | Coroutine[Any, Any, str | Iterable[str]]] = <function when_mentioned at 0x7fe280bd3cc0>, help_command: HelpCommand | None = ..., **options)
+class AutoShardedBot(command_prefix: str | Iterable[str] | Callable[[Bot | AutoShardedBot, Message], str | Iterable[str] | Coroutine[Any, Any, str | Iterable[str]]] = <function when_mentioned at 0x7f9f95be7320>, help_command: HelpCommand | None = ..., **options)
 ```
 
 This is similar to `.Bot` except that it is inherited from `discord.AutoShardedBot` instead.
@@ -15,7 +15,7 @@ This is similar to `.Bot` except that it is inherited from `discord.AutoShardedB
 ### `Bot`
 
 ```python
-class Bot(command_prefix: str | Iterable[str] | Callable[[Bot | AutoShardedBot, Message], str | Iterable[str] | Coroutine[Any, Any, str | Iterable[str]]] = <function when_mentioned at 0x7fe280bd3cc0>, help_command: HelpCommand | None = ..., **options)
+class Bot(command_prefix: str | Iterable[str] | Callable[[Bot | AutoShardedBot, Message], str | Iterable[str] | Coroutine[Any, Any, str | Iterable[str]]] = <function when_mentioned at 0x7f9f95be7320>, help_command: HelpCommand | None = ..., **options)
 ```
 
 Represents a discord bot.
@@ -53,7 +53,7 @@ Whether to strip whitespace characters after encountering the command prefix. Th
 ### `BotBase`
 
 ```python
-class BotBase(command_prefix: str | Iterable[str] | Callable[[Bot | AutoShardedBot, Message], str | Iterable[str] | Coroutine[Any, Any, str | Iterable[str]]] = <function when_mentioned at 0x7fe280bd3cc0>, help_command: HelpCommand | None = ..., **options)
+class BotBase(command_prefix: str | Iterable[str] | Callable[[Bot | AutoShardedBot, Message], str | Iterable[str] | Coroutine[Any, Any, str | Iterable[str]]] = <function when_mentioned at 0x7f9f95be7320>, help_command: HelpCommand | None = ..., **options)
 ```
 
 A mixin that implements common functionality for classes that behave similar to `.Group` and are allowed to register commands.
@@ -225,3 +225,7 @@ bot = commands.Bot(command_prefix=commands.when_mentioned_or('!'))
 >     extras = await prefixes_for(message.guild) # returns a list
 >     return commands.when_mentioned_or(*extras)(bot, message)
 > ```
+
+---
+
+Source: [`rum/ext/commands/bot.py`](https://github.com/breedservices/Rum/blob/master/rum/ext/commands/bot.py)

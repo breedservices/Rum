@@ -12,6 +12,16 @@ class ActivityType(value)
 
 Activity type
 
+#### Members
+
+- `unknown`: `-1`
+- `playing`: `0`
+- `streaming`: `1`
+- `listening`: `2`
+- `watching`: `3`
+- `custom`: `4`
+- `competing`: `5`
+
 ### `ApplicationEventWebhookStatus`
 
 ```python
@@ -19,6 +29,12 @@ class ApplicationEventWebhookStatus(value)
 ```
 
 Represents the application event webhook status.
+
+#### Members
+
+- `disabled`: `1`
+- `enabled`: `2`
+- `disabled_by_discord`: `3`
 
 ### `ApplicationRoleConnectionMetadataType`
 
@@ -28,6 +44,17 @@ class ApplicationRoleConnectionMetadataType(value)
 
 Application role connection metadata type
 
+#### Members
+
+- `integer_less_than_or_equal`: `1`
+- `integer_greater_than_or_equal`: `2`
+- `integer_equal`: `3`
+- `integer_not_equal`: `4`
+- `datetime_less_than_or_equal`: `5`
+- `datetime_greater_than_or_equal`: `6`
+- `boolean_equal`: `7`
+- `boolean_not_equal`: `8`
+
 ### `ApplicationType`
 
 ```python
@@ -35,6 +62,13 @@ class ApplicationType(value)
 ```
 
 Application type
+
+#### Members
+
+- `game`: `1`
+- `music`: `2`
+- `ticketed_events`: `3`
+- `guild_role_subscriptions`: `4`
 
 ### `AuditLogAction`
 
@@ -44,6 +78,80 @@ class AuditLogAction(value)
 
 Audit log action
 
+#### Members
+
+- `guild_update`: `1`
+- `channel_create`: `10`
+- `channel_update`: `11`
+- `channel_delete`: `12`
+- `overwrite_create`: `13`
+- `overwrite_update`: `14`
+- `overwrite_delete`: `15`
+- `channel_position_update`: `16`
+- `kick`: `20`
+- `member_prune`: `21`
+- `ban`: `22`
+- `unban`: `23`
+- `member_update`: `24`
+- `member_role_update`: `25`
+- `member_move`: `26`
+- `member_disconnect`: `27`
+- `bot_add`: `28`
+- `role_create`: `30`
+- `role_update`: `31`
+- `role_delete`: `32`
+- `role_position_update`: `33`
+- `invite_create`: `40`
+- `invite_update`: `41`
+- `invite_delete`: `42`
+- `webhook_create`: `50`
+- `webhook_update`: `51`
+- `webhook_delete`: `52`
+- `emoji_create`: `60`
+- `emoji_update`: `61`
+- `emoji_delete`: `62`
+- `message_delete`: `72`
+- `message_bulk_delete`: `73`
+- `message_pin`: `74`
+- `message_unpin`: `75`
+- `integration_create`: `80`
+- `integration_update`: `81`
+- `integration_delete`: `82`
+- `stage_instance_create`: `83`
+- `stage_instance_update`: `84`
+- `stage_instance_delete`: `85`
+- `sticker_create`: `90`
+- `sticker_update`: `91`
+- `sticker_delete`: `92`
+- `scheduled_event_create`: `100`
+- `scheduled_event_update`: `101`
+- `scheduled_event_delete`: `102`
+- `thread_create`: `110`
+- `thread_update`: `111`
+- `thread_delete`: `112`
+- `application_command_permission_update`: `121`
+- `soundboard_sound_create`: `130`
+- `soundboard_sound_update`: `131`
+- `soundboard_sound_delete`: `132`
+- `auto_moderation_rule_create`: `140`
+- `auto_moderation_rule_update`: `141`
+- `auto_moderation_rule_delete`: `142`
+- `auto_moderation_block_message`: `143`
+- `auto_moderation_flag_to_channel`: `144`
+- `auto_moderation_user_communication_disabled`: `145`
+- `auto_moderation_quarantine_user`: `146`
+- `creator_monetization_request_created`: `150`
+- `creator_monetization_terms_accepted`: `151`
+- `onboarding_question_create`: `163`
+- `onboarding_question_update`: `164`
+- `onboarding_question_delete`: `165`
+- `onboarding_create`: `166`
+- `onboarding_update`: `167`
+- `server_guide_create`: `190`
+- `server_guide_update`: `191`
+- `voice_channel_status_update`: `192`
+- `voice_channel_status_delete`: `193`
+
 ### `AuditLogActionCategory`
 
 ```python
@@ -51,6 +159,12 @@ class AuditLogActionCategory(value)
 ```
 
 Audit log action category
+
+#### Members
+
+- `create`: `1`
+- `delete`: `2`
+- `update`: `3`
 
 ### `AutoModActionType`
 
@@ -60,6 +174,12 @@ class AutoModActionType(value)
 
 Automod action type
 
+#### Members
+
+- `block_message`: `1`
+- `send_alert_message`: `2`
+- `timeout`: `3`
+
 ### `AutoModEventType`
 
 ```python
@@ -67,6 +187,10 @@ class AutoModEventType(value)
 ```
 
 Automod event type
+
+#### Members
+
+- `message_send`: `1`
 
 ### `AutoModKeywordPresetType`
 
@@ -76,6 +200,12 @@ class AutoModKeywordPresetType(value)
 
 Automod keyword preset type
 
+#### Members
+
+- `profanity`: `1`
+- `sexual_content`: `2`
+- `slurs`: `3`
+
 ### `AutoModTriggerType`
 
 ```python
@@ -83,6 +213,14 @@ class AutoModTriggerType(value)
 ```
 
 Automod trigger type
+
+#### Members
+
+- `keyword`: `1`
+- `harmful_link`: `2`
+- `spam`: `3`
+- `keyword_preset`: `4`
+- `mention_spam`: `5`
 
 ### `ButtonStyle`
 
@@ -92,6 +230,15 @@ class ButtonStyle(value)
 
 Button style
 
+#### Members
+
+- `primary`: `1`
+- `secondary`: `2`
+- `success`: `3`
+- `danger`: `4`
+- `link`: `5`
+- `premium`: `6`
+
 ### `ChannelType`
 
 ```python
@@ -99,6 +246,22 @@ class ChannelType(value)
 ```
 
 Channel type
+
+#### Members
+
+- `text`: `0`
+- `private`: `1`
+- `voice`: `2`
+- `group`: `3`
+- `category`: `4`
+- `news`: `5`
+- `news_thread`: `10`
+- `public_thread`: `11`
+- `private_thread`: `12`
+- `stage_voice`: `13`
+- `directory`: `14`
+- `forum`: `15`
+- `media`: `16`
 
 ### `ClientPlatform`
 
@@ -110,6 +273,12 @@ The platform a gateway session identifies as.
 
 *Added in 2.10.*
 
+#### Members
+
+- `desktop`: `'desktop'`
+- `mobile`: `'mobile'`
+- `vr`: `'vr'`
+
 ### `ComponentType`
 
 ```python
@@ -117,6 +286,34 @@ class ComponentType(value)
 ```
 
 Component type
+
+#### Members
+
+- `action_row`: `1`
+- `button`: `2`
+- `string_select`: `3`
+- `input_text`: `4`
+- `user_select`: `5`
+- `role_select`: `6`
+- `mentionable_select`: `7`
+- `channel_select`: `8`
+- `section`: `9`
+- `text_display`: `10`
+- `thumbnail`: `11`
+- `media_gallery`: `12`
+- `file`: `13`
+- `separator`: `14`
+- `content_inventory_entry`: `16`
+- `container`: `17`
+- `label`: `18`
+- `file_upload`: `19`
+- `radio_group`: `21`
+- `checkbox_group`: `22`
+- `checkbox`: `23`
+- `collapsible`: `24`
+- `overflow_menu`: `25`
+- `menu_action_item`: `26`
+- `color_picker`: `28`
 
 ### `ContentFilter`
 
@@ -126,6 +323,12 @@ class ContentFilter(value)
 
 Content Filter
 
+#### Members
+
+- `disabled`: `0`
+- `no_role`: `1`
+- `all_members`: `2`
+
 ### `DisplayNameEffect`
 
 ```python
@@ -133,6 +336,17 @@ class DisplayNameEffect(value)
 ```
 
 Effects available for display name styles.
+
+#### Members
+
+- `solid`: `1`
+- `gradient`: `2`
+- `neon`: `3`
+- `toon`: `4`
+- `pop`: `5`
+- `glow`: `6`
+- `prism`: `7`
+- `gummy`: `8`
 
 ### `DisplayNameFont`
 
@@ -142,6 +356,25 @@ class DisplayNameFont(value)
 
 Fonts available for display name styles.
 
+#### Members
+
+- `bangers`: `1`
+- `bio_rhyme`: `2`
+- `cherry_bomb`: `3`
+- `chicle`: `4`
+- `compagnon`: `5`
+- `museo_moderno`: `6`
+- `neo_castel`: `7`
+- `pixelify`: `8`
+- `ribes`: `9`
+- `sinistre`: `10`
+- `default`: `11`
+- `zilla_slab`: `12`
+- `playpen_sans`: `13`
+- `orbitron`: `14`
+- `new_rocker`: `15`
+- `kalam`: `16`
+
 ### `EmbeddedActivity`
 
 ```python
@@ -149,6 +382,57 @@ class EmbeddedActivity(value)
 ```
 
 Embedded activity
+
+#### Members
+
+- `ask_away`: `976052223358406656`
+- `awkword`: `879863881349087252`
+- `awkword_dev`: `879863923543785532`
+- `bash_out`: `1006584476094177371`
+- `betrayal`: `773336526917861400`
+- `blazing_8s`: `832025144389533716`
+- `blazing_8s_dev`: `832013108234289153`
+- `blazing_8s_qa`: `832025114077298718`
+- `blazing_8s_staging`: `832025061657280566`
+- `bobble_league`: `947957217959759964`
+- `checkers_in_the_park`: `832013003968348200`
+- `checkers_in_the_park_dev`: `832012682520428625`
+- `checkers_in_the_park_qa`: `832012894068801636`
+- `checkers_in_the_park_staging`: `832012938398400562`
+- `chess_in_the_park`: `832012774040141894`
+- `chess_in_the_park_dev`: `832012586023256104`
+- `chess_in_the_park_qa`: `832012815819604009`
+- `chess_in_the_park_staging`: `832012730599735326`
+- `decoders_dev`: `891001866073296967`
+- `doodle_crew`: `878067389634314250`
+- `doodle_crew_dev`: `878067427668275241`
+- `fishington`: `814288819477020702`
+- `gartic_phone`: `1007373802981822582`
+- `jamspace`: `1070087967294631976`
+- `know_what_i_meme`: `950505761862189096`
+- `land`: `903769130790969345`
+- `letter_league`: `879863686565621790`
+- `letter_league_dev`: `879863753519292467`
+- `poker_night`: `755827207812677713`
+- `poker_night_dev`: `763133495793942528`
+- `poker_night_qa`: `801133024841957428`
+- `poker_night_staging`: `763116274876022855`
+- `putt_party`: `945737671223947305`
+- `putt_party_dev`: `910224161476083792`
+- `putt_party_qa`: `945748195256979606`
+- `putt_party_staging`: `945732077960188005`
+- `putts`: `832012854282158180`
+- `sketch_heads`: `902271654783242291`
+- `sketch_heads_dev`: `902271746701414431`
+- `sketchy_artist`: `879864070101172255`
+- `sketchy_artist_dev`: `879864104980979792`
+- `spell_cast`: `852509694341283871`
+- `spell_cast_staging`: `893449443918086174`
+- `watch_together`: `880218394199220334`
+- `watch_together_dev`: `880218832743055411`
+- `word_snacks`: `879863976006127627`
+- `word_snacks_dev`: `879864010126786570`
+- `youtube_together`: `755600276941176913`
 
 ### `EntitlementOwnerType`
 
@@ -158,6 +442,11 @@ class EntitlementOwnerType(value)
 
 The entitlement owner type
 
+#### Members
+
+- `guild`: `1`
+- `user`: `2`
+
 ### `EntitlementType`
 
 ```python
@@ -165,6 +454,17 @@ class EntitlementType(value)
 ```
 
 The entitlement type
+
+#### Members
+
+- `purchase`: `1`
+- `premium_subscription`: `2`
+- `developer_gift`: `3`
+- `test_mode_purchase`: `4`
+- `free_purchase`: `5`
+- `user_gift`: `6`
+- `premium_purchase`: `7`
+- `application_subscription`: `8`
 
 ### `Enum`
 
@@ -194,6 +494,11 @@ class ExpireBehaviour(value)
 
 Expire Behaviour
 
+#### Members
+
+- `remove_role`: `0`
+- `kick`: `1`
+
 ### `ExpireBehaviour`
 
 ```python
@@ -201,6 +506,11 @@ class ExpireBehaviour(value)
 ```
 
 Expire Behaviour
+
+#### Members
+
+- `remove_role`: `0`
+- `kick`: `1`
 
 ### `InputTextStyle`
 
@@ -210,6 +520,11 @@ class InputTextStyle(value)
 
 Input text style
 
+#### Members
+
+- `short`: `1`
+- `paragraph`: `2`
+
 ### `IntegrationType`
 
 ```python
@@ -217,6 +532,11 @@ class IntegrationType(value)
 ```
 
 The application's integration type.
+
+#### Members
+
+- `guild_install`: `0`
+- `user_install`: `1`
 
 ### `InteractionContextType`
 
@@ -226,6 +546,12 @@ class InteractionContextType(value)
 
 The interaction's context type
 
+#### Members
+
+- `guild`: `0`
+- `bot_dm`: `1`
+- `private_channel`: `2`
+
 ### `InteractionResponseType`
 
 ```python
@@ -233,6 +559,18 @@ class InteractionResponseType(value)
 ```
 
 Interaction response type
+
+#### Members
+
+- `pong`: `1`
+- `channel_message`: `4`
+- `deferred_channel_message`: `5`
+- `deferred_message_update`: `6`
+- `message_update`: `7`
+- `auto_complete_result`: `8`
+- `modal`: `9`
+- `premium_required`: `10`
+- `launch_activity`: `12`
 
 ### `InteractionType`
 
@@ -242,6 +580,14 @@ class InteractionType(value)
 
 Interaction type
 
+#### Members
+
+- `ping`: `1`
+- `application_command`: `2`
+- `component`: `3`
+- `auto_complete`: `4`
+- `modal_submit`: `5`
+
 ### `InviteTarget`
 
 ```python
@@ -250,11 +596,24 @@ class InviteTarget(value)
 
 Invite target
 
+#### Members
+
+- `unknown`: `0`
+- `stream`: `1`
+- `embedded_application`: `2`
+
 ### `InviteTargetUsersJobStatusCode`
 
 ```python
 class InviteTargetUsersJobStatusCode(value)
 ```
+
+#### Members
+
+- `unspecified`: `0`
+- `processing`: `1`
+- `completed`: `2`
+- `failed`: `3`
 
 ### `MenuActionItemStyle`
 
@@ -264,6 +623,12 @@ class MenuActionItemStyle(value)
 
 Menu action item style
 
+#### Members
+
+- `default`: `1`
+- `danger`: `2`
+- `link`: `3`
+
 ### `MessageReferenceType`
 
 ```python
@@ -271,6 +636,11 @@ class MessageReferenceType(value)
 ```
 
 The type of the message reference object
+
+#### Members
+
+- `default`: `0`
+- `forward`: `1`
 
 ### `MessageType`
 
@@ -280,6 +650,48 @@ class MessageType(value)
 
 Message type
 
+#### Members
+
+- `default`: `0`
+- `recipient_add`: `1`
+- `recipient_remove`: `2`
+- `call`: `3`
+- `channel_name_change`: `4`
+- `channel_icon_change`: `5`
+- `pins_add`: `6`
+- `new_member`: `7`
+- `premium_guild_subscription`: `8`
+- `premium_guild_tier_1`: `9`
+- `premium_guild_tier_2`: `10`
+- `premium_guild_tier_3`: `11`
+- `channel_follow_add`: `12`
+- `guild_stream`: `13`
+- `guild_discovery_disqualified`: `14`
+- `guild_discovery_requalified`: `15`
+- `guild_discovery_grace_period_initial_warning`: `16`
+- `guild_discovery_grace_period_final_warning`: `17`
+- `thread_created`: `18`
+- `reply`: `19`
+- `application_command`: `20`
+- `thread_starter_message`: `21`
+- `guild_invite_reminder`: `22`
+- `context_menu_command`: `23`
+- `auto_moderation_action`: `24`
+- `role_subscription_purchase`: `25`
+- `interaction_premium_upsell`: `26`
+- `stage_start`: `27`
+- `stage_end`: `28`
+- `stage_speaker`: `29`
+- `stage_raise_hand`: `30`
+- `stage_topic`: `31`
+- `guild_application_premium_subscription`: `32`
+- `guild_incident_alert_mode_enabled`: `36`
+- `guild_incident_alert_mode_disabled`: `37`
+- `guild_incident_report_raid`: `38`
+- `guild_incident_report_false_alarm`: `39`
+- `purchase_notification`: `44`
+- `poll_result`: `46`
+
 ### `NSFWLevel`
 
 ```python
@@ -287,6 +699,13 @@ class NSFWLevel(value)
 ```
 
 NSFW level
+
+#### Members
+
+- `default`: `0`
+- `explicit`: `1`
+- `safe`: `2`
+- `age_restricted`: `3`
 
 ### `NotificationLevel`
 
@@ -296,6 +715,11 @@ class NotificationLevel(value)
 
 Notification level
 
+#### Members
+
+- `all_messages`: `0`
+- `only_mentions`: `1`
+
 ### `OnboardingMode`
 
 ```python
@@ -303,6 +727,11 @@ class OnboardingMode(value)
 ```
 
 Guild Onboarding Mode
+
+#### Members
+
+- `default`: `0`
+- `advanced`: `1`
 
 ### `PollLayoutType`
 
@@ -312,6 +741,10 @@ class PollLayoutType(value)
 
 The poll's layout type.
 
+#### Members
+
+- `default`: `1`
+
 ### `PromptType`
 
 ```python
@@ -320,6 +753,11 @@ class PromptType(value)
 
 Guild Onboarding Prompt Type
 
+#### Members
+
+- `multiple_choice`: `0`
+- `dropdown`: `1`
+
 ### `ReactionType`
 
 ```python
@@ -327,6 +765,11 @@ class ReactionType(value)
 ```
 
 The reaction type
+
+#### Members
+
+- `normal`: `0`
+- `burst`: `1`
 
 ### `RoleType`
 
@@ -378,6 +821,19 @@ The role is a guild connections role.
 UNKNOWN: `int`  
 The role type is unknown.
 
+#### Members
+
+- `NORMAL`: `0`
+- `APPLICATION`: `1`
+- `BOOSTER`: `2`
+- `GUILD_PRODUCT`: `3`
+- `PREMIUM_SUBSCRIPTION_BASE`: `4`
+- `PREMIUM_SUBSCRIPTION_TIER`: `5`
+- `DRAFT_PREMIUM_SUBSCRIPTION_TIER`: `6`
+- `INTEGRATION`: `7`
+- `CONNECTION`: `8`
+- `UNKNOWN`: `9`
+
 ### `SKUType`
 
 ```python
@@ -385,6 +841,13 @@ class SKUType(value)
 ```
 
 The SKU type
+
+#### Members
+
+- `durable`: `2`
+- `consumable`: `3`
+- `subscription`: `5`
+- `subscription_group`: `6`
 
 ### `ScheduledEventLocationType`
 
@@ -394,6 +857,12 @@ class ScheduledEventLocationType(value)
 
 Scheduled event location type
 
+#### Members
+
+- `stage_instance`: `1`
+- `voice`: `2`
+- `external`: `3`
+
 ### `ScheduledEventPrivacyLevel`
 
 ```python
@@ -401,6 +870,10 @@ class ScheduledEventPrivacyLevel(value)
 ```
 
 Scheduled event privacy level
+
+#### Members
+
+- `guild_only`: `2`
 
 ### `ScheduledEventStatus`
 
@@ -410,6 +883,13 @@ class ScheduledEventStatus(value)
 
 Scheduled event status
 
+#### Members
+
+- `scheduled`: `1`
+- `active`: `2`
+- `completed`: `3`
+- `canceled`: `4`
+
 ### `SelectDefaultValueType`
 
 ```python
@@ -417,6 +897,12 @@ class SelectDefaultValueType(value)
 ```
 
 Represents the default value type of a select menu.
+
+#### Members
+
+- `channel`: `'channel'`
+- `role`: `'role'`
+- `user`: `'user'`
 
 ### `SeparatorSpacingSize`
 
@@ -426,11 +912,24 @@ class SeparatorSpacingSize(value)
 
 A separator component's spacing size.
 
+#### Members
+
+- `small`: `1`
+- `large`: `2`
+
 ### `SharedClientThemeBaseType`
 
 ```python
 class SharedClientThemeBaseType(value)
 ```
+
+#### Members
+
+- `unset`: `0`
+- `dark`: `1`
+- `light`: `2`
+- `darker`: `3`
+- `midnight`: `4`
 
 ### `SlashCommandOptionType`
 
@@ -439,6 +938,20 @@ class SlashCommandOptionType(value)
 ```
 
 Slash command option type
+
+#### Members
+
+- `sub_command`: `1`
+- `sub_command_group`: `2`
+- `string`: `3`
+- `integer`: `4`
+- `boolean`: `5`
+- `user`: `6`
+- `channel`: `7`
+- `role`: `8`
+- `mentionable`: `9`
+- `number`: `10`
+- `attachment`: `11`
 
 #### `from_datatype()`
 
@@ -454,6 +967,11 @@ class SortOrder(value)
 
 Forum Channel Sort Order
 
+#### Members
+
+- `latest_activity`: `0`
+- `creation_date`: `1`
+
 ### `SpeakingState`
 
 ```python
@@ -461,6 +979,13 @@ class SpeakingState(value)
 ```
 
 Speaking state
+
+#### Members
+
+- `none`: `0`
+- `voice`: `1`
+- `soundshare`: `2`
+- `priority`: `4`
 
 ### `StagePrivacyLevel`
 
@@ -470,6 +995,10 @@ class StagePrivacyLevel(value)
 
 Stage privacy level
 
+#### Members
+
+- `closed`: `2`
+
 ### `Status`
 
 ```python
@@ -477,6 +1006,15 @@ class Status(value)
 ```
 
 Status
+
+#### Members
+
+- `online`: `'online'`
+- `offline`: `'offline'`
+- `idle`: `'idle'`
+- `dnd`: `'dnd'`
+- `invisible`: `'invisible'`
+- `streaming`: `'streaming'`
 
 ### `StickerFormatType`
 
@@ -486,6 +1024,13 @@ class StickerFormatType(value)
 
 Sticker format Type
 
+#### Members
+
+- `png`: `1`
+- `apng`: `2`
+- `lottie`: `3`
+- `gif`: `4`
+
 ### `StickerType`
 
 ```python
@@ -493,6 +1038,11 @@ class StickerType(value)
 ```
 
 Sticker type
+
+#### Members
+
+- `standard`: `1`
+- `guild`: `2`
 
 ### `SubscriptionStatus`
 
@@ -502,6 +1052,12 @@ class SubscriptionStatus(value)
 
 The status of a subscription.
 
+#### Members
+
+- `active`: `0`
+- `inactive`: `1`
+- `ending`: `2`
+
 ### `TeamMembershipState`
 
 ```python
@@ -509,6 +1065,11 @@ class TeamMembershipState(value)
 ```
 
 Team membership state
+
+#### Members
+
+- `invited`: `1`
+- `accepted`: `2`
 
 ### `TeamRole`
 
@@ -518,6 +1079,13 @@ class TeamRole(value)
 
 Role of a team member.
 
+#### Members
+
+- `owner`: `'owner'`
+- `admin`: `'admin'`
+- `developer`: `'developer'`
+- `read_only`: `'read_only'`
+
 ### `ThreadArchiveDuration`
 
 ```python
@@ -525,6 +1093,13 @@ class ThreadArchiveDuration(*values)
 ```
 
 The time set until a thread is automatically archived.
+
+#### Members
+
+- `one_hour`: `60`
+- `one_day`: `1440`
+- `three_days`: `4320`
+- `one_week`: `10080`
 
 ### `ThumbnailSize`
 
@@ -534,6 +1109,14 @@ class ThumbnailSize(value)
 
 Thumbnail size
 
+#### Members
+
+- `large_responsive`: `0`
+- `large`: `1`
+- `medium_responsive`: `2`
+- `medium`: `3`
+- `small`: `4`
+
 ### `UserFlags`
 
 ```python
@@ -541,6 +1124,31 @@ class UserFlags(value)
 ```
 
 User flags
+
+#### Members
+
+- `staff`: `1`
+- `partner`: `2`
+- `hypesquad`: `4`
+- `bug_hunter`: `8`
+- `mfa_sms`: `16`
+- `premium_promo_dismissed`: `32`
+- `hypesquad_bravery`: `64`
+- `hypesquad_brilliance`: `128`
+- `hypesquad_balance`: `256`
+- `early_supporter`: `512`
+- `team_user`: `1024`
+- `partner_or_verification_application`: `2048`
+- `system`: `4096`
+- `has_unread_urgent_messages`: `8192`
+- `bug_hunter_level_2`: `16384`
+- `underage_deleted`: `32768`
+- `verified_bot`: `65536`
+- `verified_bot_developer`: `131072`
+- `discord_certified_moderator`: `262144`
+- `bot_http_interactions`: `524288`
+- `spammer`: `1048576`
+- `active_developer`: `4194304`
 
 ### `VerificationLevel`
 
@@ -550,6 +1158,14 @@ class VerificationLevel(value)
 
 Verification level
 
+#### Members
+
+- `none`: `0`
+- `low`: `1`
+- `medium`: `2`
+- `high`: `3`
+- `highest`: `4`
+
 ### `VideoQualityMode`
 
 ```python
@@ -557,6 +1173,11 @@ class VideoQualityMode(value)
 ```
 
 Video quality mode
+
+#### Members
+
+- `auto`: `1`
+- `full`: `2`
 
 ### `VoiceChannelEffectAnimationType`
 
@@ -568,6 +1189,11 @@ Voice channel effect animation type.
 
 *Added in 2.7.*
 
+#### Members
+
+- `premium`: `0`
+- `basic`: `1`
+
 ### `VoiceRegion`
 
 ```python
@@ -578,6 +1204,22 @@ Specifies the region a voice server belongs to.
 
 2.9 The list of voice regions is dynamic, so this enum is deprecated. Use `Guild.fetch_voice_regions` to retrieve available regions as a list of `VoiceServerRegion` objects. This enum will be removed in version 3.0.
 
+#### Members
+
+- `brazil`: `'brazil'`
+- `hongkong`: `'hongkong'`
+- `india`: `'india'`
+- `japan`: `'japan'`
+- `rotterdam`: `'rotterdam'`
+- `singapore`: `'singapore'`
+- `south_korea`: `'south-korea'`
+- `southafrica`: `'southafrica'`
+- `sydney`: `'sydney'`
+- `us_central`: `'us-central'`
+- `us_east`: `'us-east'`
+- `us_south`: `'us-south'`
+- `us_west`: `'us-west'`
+
 ### `WebhookType`
 
 ```python
@@ -585,6 +1227,12 @@ class WebhookType(value)
 ```
 
 Webhook Type
+
+#### Members
+
+- `incoming`: `1`
+- `channel_follower`: `2`
+- `application`: `3`
 
 ## Functions
 
@@ -609,3 +1257,7 @@ try_enum(cls: type[T], val: Any) -> T
 A function that tries to turn the value into enum `cls`.
 
 If it fails it returns a proxy invalid value instead.
+
+---
+
+Source: [`rum/enums.py`](https://github.com/breedservices/Rum/blob/master/rum/enums.py)

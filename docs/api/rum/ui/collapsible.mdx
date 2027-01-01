@@ -82,11 +82,15 @@ copy_text() -> str
 refresh_component(component: CollapsibleComponent) -> None
 ```
 
+Updates this item to wrap the given component.
+
 #### `to_component_dict()`
 
 ```python
 to_component_dict() -> CollapsibleComponentPayload
 ```
+
+Returns the component payload dictionary for this item.
 
 #### `from_component()`
 
@@ -153,3 +157,7 @@ to_component_dict()
 ```python
 from_component(component: CollapsibleItemComponent) -> CI
 ```
+
+---
+
+Source: [`rum/ui/collapsible.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/collapsible.py)

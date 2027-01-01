@@ -362,12 +362,12 @@ The type of target for the voice channel invite, if any.
 *Added in 2.0.*
 
 target_user: `User` | `None`  
-The user whose stream to display for this invite, required if <span class="title-ref">target_type</span> is <span class="title-ref">TargetType.stream</span>. The user must be streaming in the channel.
+The user whose stream to display for this invite, required if `target_type` is `TargetType.stream`. The user must be streaming in the channel.
 
 *Added in 2.0.*
 
 target_application_id: `int` | `None`  
-The id of the embedded application for the invite, required if <span class="title-ref">target_type</span> is <span class="title-ref">TargetType.embedded_application</span>.
+The id of the embedded application for the invite, required if `target_type` is `TargetType.embedded_application`.
 
 *Added in 2.0.*
 
@@ -679,7 +679,7 @@ Returns a `discord.MessagePinIterator` that enables receiving the destination's 
 You must have `discord.Permissions.read_message_history` permissions to use this.
 
 > [!WARNING]
-> Starting from version 3.0, <span class="title-ref">await channel.pins()</span> will no longer return a list of `Message`. See examples below for new usage instead.
+> Starting from version 3.0, `await channel.pins()` will no longer return a list of `Message`. See examples below for new usage instead.
 
 #### Parameters
 
@@ -866,3 +866,7 @@ The avatar asset the user has.
 
 bot: `bool`  
 If the user is a bot account.
+
+---
+
+Source: [`rum/abc.py`](https://github.com/breedservices/Rum/blob/master/rum/abc.py)

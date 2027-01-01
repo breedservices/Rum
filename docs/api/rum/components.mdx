@@ -44,7 +44,7 @@ walk_components() -> Iterator[Component]
 get_component(id: str | int) -> Component | None
 ```
 
-Get a component from this action row. Roughly equivalent to <span class="title-ref">utils.get(row.children, ...)</span>. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`.
+Get a component from this action row. Roughly equivalent to `utils.get(row.children, ...)`. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`.
 
 #### Parameters
 
@@ -257,7 +257,7 @@ walk_components() -> Iterator[Component]
 get_component(id: str | int) -> Component | None
 ```
 
-Get a component from this collapsible. Roughly equivalent to <span class="title-ref">utils.get(collapsible.walk_components(), ...)</span>. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`.
+Get a component from this collapsible. Roughly equivalent to `utils.get(collapsible.walk_components(), ...)`. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`.
 
 #### Parameters
 
@@ -377,7 +377,7 @@ type: `ComponentType`
 The type of component.
 
 id: `int`  
-The component's ID. If not provided by the user, it is set sequentially by Discord. The ID <span class="title-ref">0</span> is treated as if no ID was provided.
+The component's ID. If not provided by the user, it is set sequentially by Discord. The ID `0` is treated as if no ID was provided.
 
 #### `to_dict()`
 
@@ -447,7 +447,7 @@ walk_components() -> Iterator[Component]
 get_component(id: str | int) -> Component | None
 ```
 
-Get a component from this container. Roughly equivalent to <span class="title-ref">utils.get(container.components, ...)</span>. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`. This method will also search for nested components.
+Get a component from this container. Roughly equivalent to `utils.get(container.components, ...)`. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`. This method will also search for nested components.
 
 #### Parameters
 
@@ -523,7 +523,7 @@ max_values: `int` | `None`
 The maximum number of files that can be uploaded.
 
 required: `bool` | `None`  
-Whether the file upload field is required or not. Defaults to <span class="title-ref">True</span>.
+Whether the file upload field is required or not. Defaults to `True`.
 
 id: `int` | `None`  
 The file upload's ID.
@@ -563,7 +563,7 @@ max_length: `int` | `None`
 The maximum number of characters that can be entered
 
 required: `bool` | `None`  
-Whether the input text field is required or not. Defaults to <span class="title-ref">True</span>.
+Whether the input text field is required or not. Defaults to `True`.
 
 value: `str` | `None`  
 The value that has been entered in the input text field.
@@ -772,7 +772,7 @@ walk_components() -> Iterator[Component]
 get_component(id: str | int) -> Component | None
 ```
 
-Get a component from this overflow menu. Roughly equivalent to <span class="title-ref">utils.get(overflow_menu.walk_components(), ...)</span>. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`.
+Get a component from this overflow menu. Roughly equivalent to `utils.get(overflow_menu.walk_components(), ...)`. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`.
 
 #### Parameters
 
@@ -930,7 +930,7 @@ walk_components() -> Iterator[Component]
 get_component(id: str | int) -> Component | None
 ```
 
-Get a component from this section. Roughly equivalent to <span class="title-ref">utils.get(section.walk_components(), ...)</span>. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`.
+Get a component from this section. Roughly equivalent to `utils.get(section.walk_components(), ...)`. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`.
 
 #### Parameters
 
@@ -1231,3 +1231,7 @@ from_dict(data: UnfurledMediaItemPayload, state=None) -> UnfurledMediaItem
 ```python
 to_dict() -> dict[str, str]
 ```
+
+---
+
+Source: [`rum/components.py`](https://github.com/breedservices/Rum/blob/master/rum/components.py)

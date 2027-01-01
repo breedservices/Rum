@@ -4,20 +4,17 @@ title: "rum.types.monetization"
 
 ## Classes
 
-### `SKU`
+### `CreateTestEntitlementPayload`
 
 ```python
-class SKU(TypedDict)
+class CreateTestEntitlementPayload(TypedDict)
 ```
 
 #### Fields
 
-- `id`: `Snowflake`
-- `type`: `SKUType`
-- `application_id`: `Snowflake`
-- `name`: `str`
-- `slug`: `str`
-- `flags`: `int`
+- `sku_id`: `Snowflake`
+- `owner_id`: `Snowflake`
+- `owner_type`: `OwnerType`
 
 ### `Entitlement`
 
@@ -38,17 +35,20 @@ class Entitlement(TypedDict)
 - `guild_id`: `NotRequired[Snowflake]`
 - `consumed`: `NotRequired[bool]`
 
-### `CreateTestEntitlementPayload`
+### `SKU`
 
 ```python
-class CreateTestEntitlementPayload(TypedDict)
+class SKU(TypedDict)
 ```
 
 #### Fields
 
-- `sku_id`: `Snowflake`
-- `owner_id`: `Snowflake`
-- `owner_type`: `OwnerType`
+- `id`: `Snowflake`
+- `type`: `SKUType`
+- `application_id`: `Snowflake`
+- `name`: `str`
+- `slug`: `str`
+- `flags`: `int`
 
 ### `Subscription`
 
@@ -68,3 +68,11 @@ class Subscription(TypedDict)
 - `status`: `SubscriptionStatus`
 - `canceled_at`: `str | None`
 - `country`: `NotRequired[str]`
+
+## Type aliases
+
+- `Snowflake`: `str | int`
+
+---
+
+Source: [`rum/types/monetization.py`](https://github.com/breedservices/Rum/blob/master/rum/types/monetization.py)

@@ -73,7 +73,7 @@ The item, item `id`, or item `custom_id` to remove from the section.
 get_item(id: int | str) -> ViewItem | None
 ```
 
-Get an item from this section. Alias for <span class="title-ref">utils.get(section.walk_items(), ...)</span>. If an `int` is provided, it will be retrieved by `id`, otherwise it will check the accessory's `custom_id`.
+Get an item from this section. Alias for `utils.get(section.walk_items(), ...)`. If an `int` is provided, it will be retrieved by `id`, otherwise it will check the accessory's `custom_id`.
 
 #### Parameters
 
@@ -155,7 +155,7 @@ The thumbnail's ID.
 copy_text() -> str
 ```
 
-Returns the text of all `discord.ui.TextDisplay` items in this section. Equivalent to the <span class="title-ref">Copy Text</span> option on Discord clients.
+Returns the text of all `discord.ui.TextDisplay` items in this section. Equivalent to the `Copy Text` option on Discord clients.
 
 #### `is_dispatchable()`
 
@@ -175,6 +175,8 @@ is_persistent() -> bool
 refresh_component(component: SectionComponent) -> None
 ```
 
+Updates this item to wrap the given component.
+
 #### `disable_all_items()`
 
 ```python
@@ -186,7 +188,7 @@ Disables all buttons and select menus in the section. At the moment, this only d
 #### Parameters
 
 exclusions: List\[`ViewItem`\] | `None`  
-A list of items in <span class="title-ref">self.items</span> to not disable from the view.
+A list of items in `self.items` to not disable from the view.
 
 #### `enable_all_items()`
 
@@ -199,7 +201,7 @@ Enables all buttons and select menus in the section. At the moment, this only en
 #### Parameters
 
 exclusions: List\[`ViewItem`\] | `None`  
-A list of items in <span class="title-ref">self.items</span> to not enable from the view.
+A list of items in `self.items` to not enable from the view.
 
 #### `walk_items()`
 
@@ -213,8 +215,18 @@ walk_items() -> Iterator[ViewItem]
 to_component_dict() -> SectionComponentPayload
 ```
 
+Returns the component payload dictionary for this item.
+
 #### `from_component()`
 
 ```python
 from_component(component: SectionComponent) -> S
 ```
+
+## Type aliases
+
+- `ItemCallbackType`: `collections.abc.Callable[[typing.Any, ~I, rum.interactions.Interaction], collections.abc.Coroutine[typing.Any, typing.Any, typing.Any]]`
+
+---
+
+Source: [`rum/ui/section.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/section.py)

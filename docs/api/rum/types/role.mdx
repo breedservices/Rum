@@ -4,18 +4,6 @@ title: "rum.types.role"
 
 ## Classes
 
-### `RoleColours`
-
-```python
-class RoleColours(TypedDict)
-```
-
-#### Fields
-
-- `primary_color`: `int`
-- `secondary_color`: `int | None`
-- `tertiary_color`: `int | None`
-
 ### `Role`
 
 ```python
@@ -36,6 +24,18 @@ class Role(TypedDict)
 - `mentionable`: `bool`
 - `flags`: `int`
 
+### `RoleColours`
+
+```python
+class RoleColours(TypedDict)
+```
+
+#### Fields
+
+- `primary_color`: `int`
+- `secondary_color`: `int | None`
+- `tertiary_color`: `int | None`
+
 ### `RoleTags`
 
 ```python
@@ -50,3 +50,11 @@ class RoleTags(TypedDict)
 - `premium_subscriber`: `NotRequired[Literal[None]]`
 - `available_for_purchase`: `NotRequired[Literal[None]]`
 - `guild_connections`: `NotRequired[Literal[None]]`
+
+## Type aliases
+
+- `Snowflake`: `str | int`
+
+---
+
+Source: [`rum/types/role.py`](https://github.com/breedservices/Rum/blob/master/rum/types/role.py)

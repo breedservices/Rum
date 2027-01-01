@@ -95,14 +95,24 @@ Remove all options from the checkbox group.
 to_component_dict() -> CheckboxGroupComponentPayload
 ```
 
+Returns the component payload dictionary for this item.
+
 #### `refresh_state()`
 
 ```python
 refresh_state(data) -> None
 ```
 
+Refreshes the item's state from incoming interaction data.
+
 #### `refresh_from_modal()`
 
 ```python
 refresh_from_modal(interaction: Interaction, data: CheckboxGroupComponentPayload) -> None
 ```
+
+Refreshes the item's state from a modal submission.
+
+---
+
+Source: [`rum/ui/checkbox_group.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/checkbox_group.py)

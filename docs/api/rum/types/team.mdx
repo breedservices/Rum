@@ -4,19 +4,6 @@ title: "rum.types.team"
 
 ## Classes
 
-### `TeamMember`
-
-```python
-class TeamMember(TypedDict)
-```
-
-#### Fields
-
-- `user`: `PartialUser`
-- `membership_state`: `int`
-- `role`: `str`
-- `team_id`: `Snowflake`
-
 ### `Team`
 
 ```python
@@ -30,3 +17,24 @@ class Team(TypedDict)
 - `owner_id`: `Snowflake`
 - `members`: `list[TeamMember]`
 - `icon`: `str | None`
+
+### `TeamMember`
+
+```python
+class TeamMember(TypedDict)
+```
+
+#### Fields
+
+- `user`: `PartialUser`
+- `membership_state`: `int`
+- `role`: `str`
+- `team_id`: `Snowflake`
+
+## Type aliases
+
+- `Snowflake`: `str | int`
+
+---
+
+Source: [`rum/types/team.py`](https://github.com/breedservices/Rum/blob/master/rum/types/team.py)

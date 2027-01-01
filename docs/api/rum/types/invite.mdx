@@ -4,56 +4,6 @@ title: "rum.types.invite"
 
 ## Classes
 
-### `VanityInvite`
-
-```python
-class VanityInvite(TypedDict)
-```
-
-#### Fields
-
-- `code`: `str | None`
-- `uses`: `int`
-
-### `IncompleteInvite`
-
-```python
-class IncompleteInvite(TypedDict)
-```
-
-#### Fields
-
-- `code`: `str`
-- `channel`: `PartialChannel`
-- `uses`: `NotRequired[int]`
-- `max_uses`: `NotRequired[int]`
-- `max_age`: `NotRequired[int]`
-- `temporary`: `NotRequired[bool]`
-- `created_at`: `NotRequired[str]`
-- `expires_at`: `NotRequired[str | None]`
-
-### `Invite`
-
-```python
-class Invite(IncompleteInvite)
-```
-
-#### Fields
-
-- `guild`: `NotRequired[InviteGuild]`
-- `inviter`: `NotRequired[PartialUser]`
-- `scheduled_event`: `NotRequired[ScheduledEvent]`
-- `target_user`: `NotRequired[PartialUser]`
-- `target_type`: `NotRequired[InviteTargetType]`
-- `target_application`: `NotRequired[PartialAppInfo]`
-- `roles`: `NotRequired[list[Role]]`
-
-### `InviteWithCounts`
-
-```python
-class InviteWithCounts(Invite, _GuildPreviewUnique)
-```
-
 ### `GatewayInviteCreate`
 
 ```python
@@ -88,6 +38,47 @@ class GatewayInviteDelete(TypedDict)
 - `channel_id`: `Snowflake`
 - `code`: `str`
 
+### `IncompleteInvite`
+
+```python
+class IncompleteInvite(TypedDict)
+```
+
+#### Fields
+
+- `code`: `str`
+- `channel`: `PartialChannel`
+- `uses`: `NotRequired[int]`
+- `max_uses`: `NotRequired[int]`
+- `max_age`: `NotRequired[int]`
+- `temporary`: `NotRequired[bool]`
+- `created_at`: `NotRequired[str]`
+- `expires_at`: `NotRequired[str | None]`
+
+### `Invite`
+
+```python
+class Invite(TypedDict)
+```
+
+#### Fields
+
+- `code`: `str`
+- `channel`: `PartialChannel`
+- `uses`: `NotRequired[int]`
+- `max_uses`: `NotRequired[int]`
+- `max_age`: `NotRequired[int]`
+- `temporary`: `NotRequired[bool]`
+- `created_at`: `NotRequired[str]`
+- `expires_at`: `NotRequired[str | None]`
+- `guild`: `NotRequired[InviteGuild]`
+- `inviter`: `NotRequired[PartialUser]`
+- `scheduled_event`: `NotRequired[ScheduledEvent]`
+- `target_user`: `NotRequired[PartialUser]`
+- `target_type`: `NotRequired[InviteTargetType]`
+- `target_application`: `NotRequired[PartialAppInfo]`
+- `roles`: `NotRequired[list[Role]]`
+
 ### `InviteTargetUsersJobStatus`
 
 ```python
@@ -102,3 +93,49 @@ class InviteTargetUsersJobStatus(TypedDict)
 - `created_at`: `NotRequired[str]`
 - `completed_at`: `NotRequired[str | None]`
 - `error_message`: `NotRequired[str]`
+
+### `InviteWithCounts`
+
+```python
+class InviteWithCounts(TypedDict)
+```
+
+#### Fields
+
+- `code`: `str`
+- `channel`: `PartialChannel`
+- `uses`: `NotRequired[int]`
+- `max_uses`: `NotRequired[int]`
+- `max_age`: `NotRequired[int]`
+- `temporary`: `NotRequired[bool]`
+- `created_at`: `NotRequired[str]`
+- `expires_at`: `NotRequired[str | None]`
+- `guild`: `NotRequired[InviteGuild]`
+- `inviter`: `NotRequired[PartialUser]`
+- `scheduled_event`: `NotRequired[ScheduledEvent]`
+- `target_user`: `NotRequired[PartialUser]`
+- `target_type`: `NotRequired[InviteTargetType]`
+- `target_application`: `NotRequired[PartialAppInfo]`
+- `roles`: `NotRequired[list[Role]]`
+- `approximate_member_count`: `int`
+- `approximate_presence_count`: `int`
+
+### `VanityInvite`
+
+```python
+class VanityInvite(TypedDict)
+```
+
+#### Fields
+
+- `code`: `str | None`
+- `uses`: `int`
+
+## Type aliases
+
+- `GatewayInvite`: `rum.types.invite.GatewayInviteCreate | rum.types.invite.GatewayInviteDelete`
+- `Snowflake`: `str | int`
+
+---
+
+Source: [`rum/types/invite.py`](https://github.com/breedservices/Rum/blob/master/rum/types/invite.py)

@@ -128,7 +128,7 @@ NotFound
 The attachment was deleted.
 
 InvalidArgument  
-Argument <span class="title-ref">chunksize</span> is less than 1.
+Argument `chunksize` is less than 1.
 
 #### `read()`
 
@@ -198,7 +198,7 @@ NotFound
 The attachment was deleted.
 
 InvalidArgument  
-Argument <span class="title-ref">chunksize</span> is less than 1.
+Argument `chunksize` is less than 1.
 
 #### `to_file()`
 
@@ -953,7 +953,7 @@ to_message_reference_dict(type: MessageReferenceType = None) -> MessageReference
 get_component(id: str | int) -> Component | None
 ```
 
-Gets a component from this message. Roughly equal to <span class="title-ref">utils.get(message.components, ...)</span>. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`. This method will also search nested components.
+Gets a component from this message. Roughly equal to `utils.get(message.components, ...)`. If an `int` is provided, the component will be retrieved by `id`, otherwise by `custom_id`. This method will also search nested components.
 
 #### Parameters
 
@@ -1577,3 +1577,7 @@ convert_emoji_reaction(emoji)
 ```python
 flatten_handlers(cls)
 ```
+
+---
+
+Source: [`rum/message.py`](https://github.com/breedservices/Rum/blob/master/rum/message.py)

@@ -4,38 +4,35 @@ title: "rum.types.channel"
 
 ## Classes
 
-### `PermissionOverwrite`
+### `CategoryChannel`
 
 ```python
-class PermissionOverwrite(TypedDict)
+class CategoryChannel(TypedDict)
 ```
 
 #### Fields
 
 - `id`: `Snowflake`
-- `type`: `OverwriteType`
-- `allow`: `str`
-- `deny`: `str`
+- `name`: `str`
+- `guild_id`: `Snowflake`
+- `position`: `int`
+- `permission_overwrites`: `list[PermissionOverwrite]`
+- `nsfw`: `bool`
+- `parent_id`: `Snowflake | None`
+- `type`: `Literal[4]`
 
-### `PartialChannel`
+### `DMChannel`
 
 ```python
-class PartialChannel(_BaseChannel)
+class DMChannel(TypedDict)
 ```
 
 #### Fields
 
-- `type`: `ChannelType`
-
-### `TextChannel`
-
-```python
-class TextChannel(_BaseGuildChannel, _TextChannelOptional)
-```
-
-#### Fields
-
-- `type`: `Literal[0]`
+- `id`: `Snowflake`
+- `type`: `Literal[1]`
+- `last_message_id`: `Snowflake | None`
+- `recipients`: `list[User]`
 
 ### `DefaultReaction`
 
@@ -47,6 +44,33 @@ class DefaultReaction(TypedDict)
 
 - `emoji_id`: `NotRequired[Snowflake | None]`
 - `emoji_name`: `NotRequired[str | None]`
+
+### `ForumChannel`
+
+```python
+class ForumChannel(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `guild_id`: `Snowflake`
+- `position`: `int`
+- `permission_overwrites`: `list[PermissionOverwrite]`
+- `nsfw`: `bool`
+- `parent_id`: `Snowflake | None`
+- `topic`: `str`
+- `last_message_id`: `Snowflake | None`
+- `last_pin_timestamp`: `str`
+- `rate_limit_per_user`: `int`
+- `default_auto_archive_duration`: `ThreadArchiveDuration`
+- `default_thread_rate_limit_per_user`: `int`
+- `type`: `Literal[15]`
+- `available_tags`: `NotRequired[list[ForumTag] | None]`
+- `default_reaction_emoji`: `NotRequired[DefaultReaction | None]`
+- `default_sort_order`: `NotRequired[SortOrder | None]`
+- `flags`: `ChannelFlags`
 
 ### `ForumTag`
 
@@ -62,117 +86,88 @@ class ForumTag(TypedDict)
 - `emoji_id`: `NotRequired[Snowflake | None]`
 - `emoji_name`: `NotRequired[str | None]`
 
-### `ForumChannel`
+### `GroupDMChannel`
 
 ```python
-class ForumChannel(_BaseGuildChannel, _TextChannelOptional)
-```
-
-#### Fields
-
-- `type`: `Literal[15]`
-- `available_tags`: `NotRequired[list[ForumTag] | None]`
-- `default_reaction_emoji`: `NotRequired[DefaultReaction | None]`
-- `default_sort_order`: `NotRequired[SortOrder | None]`
-- `flags`: `ChannelFlags`
-
-### `NewsChannel`
-
-```python
-class NewsChannel(_BaseGuildChannel, _TextChannelOptional)
-```
-
-#### Fields
-
-- `type`: `Literal[5]`
-
-### `VoiceChannel`
-
-```python
-class VoiceChannel(_BaseGuildChannel)
-```
-
-#### Fields
-
-- `rtc_region`: `NotRequired[str | None]`
-- `video_quality_mode`: `NotRequired[VideoQualityMode]`
-- `status`: `NotRequired[str | None]`
-- `type`: `Literal[2]`
-- `bitrate`: `int`
-- `user_limit`: `int`
-
-### `CategoryChannel`
-
-```python
-class CategoryChannel(_BaseGuildChannel)
-```
-
-#### Fields
-
-- `type`: `Literal[4]`
-
-### `StageChannel`
-
-```python
-class StageChannel(_BaseGuildChannel)
-```
-
-#### Fields
-
-- `rtc_region`: `NotRequired[str | None]`
-- `topic`: `NotRequired[str]`
-- `type`: `Literal[13]`
-- `bitrate`: `int`
-- `user_limit`: `int`
-
-### `ThreadChannel`
-
-```python
-class ThreadChannel(_BaseChannel)
-```
-
-#### Fields
-
-- `member`: `NotRequired[ThreadMember]`
-- `owner_id`: `NotRequired[Snowflake]`
-- `rate_limit_per_user`: `NotRequired[int]`
-- `last_message_id`: `NotRequired[Snowflake | None]`
-- `last_pin_timestamp`: `NotRequired[str]`
-- `type`: `Literal[10, 11, 12]`
-- `guild_id`: `Snowflake`
-- `parent_id`: `Snowflake`
-- `nsfw`: `bool`
-- `message_count`: `int`
-- `member_count`: `int`
-- `thread_metadata`: `ThreadMetadata`
-- `applied_tags`: `NotRequired[list[Snowflake] | None]`
-- `flags`: `ChannelFlags`
-- `total_message_sent`: `int`
-
-### `DMChannel`
-
-```python
-class DMChannel(TypedDict)
+class GroupDMChannel(TypedDict)
 ```
 
 #### Fields
 
 - `id`: `Snowflake`
-- `type`: `Literal[1]`
-- `last_message_id`: `Snowflake | None`
-- `recipients`: `list[User]`
+- `name`: `str`
+- `type`: `Literal[3]`
+- `icon`: `str | None`
+- `owner_id`: `Snowflake`
 
-### `GroupDMChannel`
+### `NewsChannel`
 
 ```python
-class GroupDMChannel(_BaseChannel)
+class NewsChannel(TypedDict)
 ```
 
 #### Fields
 
-- `type`: `Literal[3]`
-- `icon`: `str | None`
-- `owner_id`: `Snowflake`
+- `id`: `Snowflake`
+- `name`: `str`
+- `guild_id`: `Snowflake`
+- `position`: `int`
+- `permission_overwrites`: `list[PermissionOverwrite]`
+- `nsfw`: `bool`
+- `parent_id`: `Snowflake | None`
+- `topic`: `str`
+- `last_message_id`: `Snowflake | None`
+- `last_pin_timestamp`: `str`
+- `rate_limit_per_user`: `int`
+- `default_auto_archive_duration`: `ThreadArchiveDuration`
+- `default_thread_rate_limit_per_user`: `int`
+- `type`: `Literal[5]`
+
+### `PartialChannel`
+
+```python
+class PartialChannel(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `type`: `ChannelType`
+
+### `PermissionOverwrite`
+
+```python
+class PermissionOverwrite(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `type`: `OverwriteType`
+- `allow`: `str`
+- `deny`: `str`
+
+### `StageChannel`
+
+```python
+class StageChannel(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `guild_id`: `Snowflake`
+- `position`: `int`
+- `permission_overwrites`: `list[PermissionOverwrite]`
+- `nsfw`: `bool`
+- `parent_id`: `Snowflake | None`
+- `rtc_region`: `NotRequired[str | None]`
+- `topic`: `NotRequired[str]`
+- `type`: `Literal[13]`
+- `bitrate`: `int`
+- `user_limit`: `int`
 
 ### `StageInstance`
 
@@ -190,6 +185,77 @@ class StageInstance(TypedDict)
 - `discoverable_disabled`: `bool`
 - `guild_scheduled_event_id`: `Snowflake`
 
+### `TextChannel`
+
+```python
+class TextChannel(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `guild_id`: `Snowflake`
+- `position`: `int`
+- `permission_overwrites`: `list[PermissionOverwrite]`
+- `nsfw`: `bool`
+- `parent_id`: `Snowflake | None`
+- `topic`: `str`
+- `last_message_id`: `Snowflake | None`
+- `last_pin_timestamp`: `str`
+- `rate_limit_per_user`: `int`
+- `default_auto_archive_duration`: `ThreadArchiveDuration`
+- `default_thread_rate_limit_per_user`: `int`
+- `type`: `Literal[0]`
+
+### `ThreadChannel`
+
+```python
+class ThreadChannel(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `member`: `NotRequired[ThreadMember]`
+- `owner_id`: `NotRequired[Snowflake]`
+- `rate_limit_per_user`: `NotRequired[int]`
+- `last_message_id`: `NotRequired[Snowflake | None]`
+- `last_pin_timestamp`: `NotRequired[str]`
+- `type`: `Literal[10, 11, 12]`
+- `guild_id`: `Snowflake`
+- `parent_id`: `Snowflake`
+- `nsfw`: `bool`
+- `message_count`: `int`
+- `member_count`: `int`
+- `thread_metadata`: `ThreadMetadata`
+- `applied_tags`: `NotRequired[list[Snowflake] | None]`
+- `flags`: `ChannelFlags`
+- `total_message_sent`: `int`
+
+### `VoiceChannel`
+
+```python
+class VoiceChannel(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `guild_id`: `Snowflake`
+- `position`: `int`
+- `permission_overwrites`: `list[PermissionOverwrite]`
+- `nsfw`: `bool`
+- `parent_id`: `Snowflake | None`
+- `rtc_region`: `NotRequired[str | None]`
+- `video_quality_mode`: `NotRequired[VideoQualityMode]`
+- `status`: `NotRequired[str | None]`
+- `type`: `Literal[2]`
+- `bitrate`: `int`
+- `user_limit`: `int`
+
 ### `VoiceChannelEffectSendEvent`
 
 ```python
@@ -206,3 +272,13 @@ class VoiceChannelEffectSendEvent(TypedDict)
 - `animation_id`: `NotRequired[int]`
 - `sound_id`: `NotRequired[Snowflake | int]`
 - `sound_volume`: `NotRequired[float]`
+
+## Type aliases
+
+- `Channel`: `rum.types.channel.TextChannel | rum.types.channel.NewsChannel | rum.types.channel.VoiceChannel | rum.types.channel.CategoryChannel | rum.types.channel.StageChannel | rum.types.channel.ThreadChannel | rum.types.channel.ForumChannel | rum.types.channel.DMChannel | rum.types.channel.GroupDMChannel`
+- `GuildChannel`: `rum.types.channel.TextChannel | rum.types.channel.NewsChannel | rum.types.channel.VoiceChannel | rum.types.channel.CategoryChannel | rum.types.channel.StageChannel | rum.types.channel.ThreadChannel | rum.types.channel.ForumChannel`
+- `Snowflake`: `str | int`
+
+---
+
+Source: [`rum/types/channel.py`](https://github.com/breedservices/Rum/blob/master/rum/types/channel.py)

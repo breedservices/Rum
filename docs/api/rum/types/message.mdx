@@ -4,45 +4,18 @@ title: "rum.types.message"
 
 ## Classes
 
-### `ChannelMention`
+### `AllowedMentions`
 
 ```python
-class ChannelMention(TypedDict)
+class AllowedMentions(TypedDict)
 ```
 
 #### Fields
 
-- `id`: `Snowflake`
-- `guild_id`: `Snowflake`
-- `type`: `ChannelType`
-- `name`: `str`
-
-### `Reaction`
-
-```python
-class Reaction(TypedDict)
-```
-
-#### Fields
-
-- `count`: `int`
-- `me`: `bool`
-- `emoji`: `PartialEmoji`
-- `burst`: `bool`
-- `me_burst`: `bool`
-- `burst_colors`: `list[str]`
-- `count_details`: `ReactionCountDetails`
-
-### `ReactionCountDetails`
-
-```python
-class ReactionCountDetails(TypedDict)
-```
-
-#### Fields
-
-- `normal`: `int`
-- `burst`: `int`
+- `parse`: `list[AllowedMentionType]`
+- `roles`: `SnowflakeList`
+- `users`: `SnowflakeList`
+- `replied_user`: `bool`
 
 ### `Attachment`
 
@@ -68,55 +41,18 @@ class Attachment(TypedDict)
 - `title`: `NotRequired[str]`
 - `ephemeral`: `NotRequired[bool]`
 
-### `MessageActivity`
+### `ChannelMention`
 
 ```python
-class MessageActivity(TypedDict)
+class ChannelMention(TypedDict)
 ```
 
 #### Fields
 
-- `type`: `MessageActivityType`
-- `party_id`: `str`
-
-### `MessageApplication`
-
-```python
-class MessageApplication(TypedDict)
-```
-
-#### Fields
-
-- `cover_image`: `NotRequired[str]`
 - `id`: `Snowflake`
-- `description`: `str`
-- `icon`: `str | None`
-- `name`: `str`
-
-### `MessageReference`
-
-```python
-class MessageReference(TypedDict)
-```
-
-#### Fields
-
-- `type`: `NotRequired[MessageReferenceType]`
-- `message_id`: `Snowflake`
-- `channel_id`: `Snowflake`
 - `guild_id`: `Snowflake`
-- `fail_if_not_exists`: `bool`
-
-### `MessageCall`
-
-```python
-class MessageCall(TypedDict)
-```
-
-#### Fields
-
-- `participants`: `SnowflakeList`
-- `ended_timestamp`: `NotRequired[str]`
+- `type`: `ChannelType`
+- `name`: `str`
 
 ### `ForwardedMessage`
 
@@ -137,16 +73,6 @@ class ForwardedMessage(TypedDict)
 - `mention_roles`: `SnowflakeList`
 - `sticker_items`: `NotRequired[list[StickerItem]]`
 - `components`: `NotRequired[list[Component]]`
-
-### `MessageSnapshot`
-
-```python
-class MessageSnapshot(TypedDict)
-```
-
-#### Fields
-
-- `message`: `ForwardedMessage`
 
 ### `Message`
 
@@ -192,6 +118,42 @@ class Message(TypedDict)
 - `message_snapshots`: `NotRequired[list[MessageSnapshot]]`
 - `shared_client_theme`: `NotRequired[SharedClientTheme]`
 
+### `MessageActivity`
+
+```python
+class MessageActivity(TypedDict)
+```
+
+#### Fields
+
+- `type`: `MessageActivityType`
+- `party_id`: `str`
+
+### `MessageApplication`
+
+```python
+class MessageApplication(TypedDict)
+```
+
+#### Fields
+
+- `cover_image`: `NotRequired[str]`
+- `id`: `Snowflake`
+- `description`: `str`
+- `icon`: `str | None`
+- `name`: `str`
+
+### `MessageCall`
+
+```python
+class MessageCall(TypedDict)
+```
+
+#### Fields
+
+- `participants`: `SnowflakeList`
+- `ended_timestamp`: `NotRequired[str]`
+
 ### `MessagePin`
 
 ```python
@@ -214,15 +176,63 @@ class MessagePinPagination(TypedDict)
 - `items`: `list[MessagePin]`
 - `has_more`: `bool`
 
-### `AllowedMentions`
+### `MessageReference`
 
 ```python
-class AllowedMentions(TypedDict)
+class MessageReference(TypedDict)
 ```
 
 #### Fields
 
-- `parse`: `list[AllowedMentionType]`
-- `roles`: `SnowflakeList`
-- `users`: `SnowflakeList`
-- `replied_user`: `bool`
+- `type`: `NotRequired[MessageReferenceType]`
+- `message_id`: `Snowflake`
+- `channel_id`: `Snowflake`
+- `guild_id`: `Snowflake`
+- `fail_if_not_exists`: `bool`
+
+### `MessageSnapshot`
+
+```python
+class MessageSnapshot(TypedDict)
+```
+
+#### Fields
+
+- `message`: `ForwardedMessage`
+
+### `Reaction`
+
+```python
+class Reaction(TypedDict)
+```
+
+#### Fields
+
+- `count`: `int`
+- `me`: `bool`
+- `emoji`: `PartialEmoji`
+- `burst`: `bool`
+- `me_burst`: `bool`
+- `burst_colors`: `list[str]`
+- `count_details`: `ReactionCountDetails`
+
+### `ReactionCountDetails`
+
+```python
+class ReactionCountDetails(TypedDict)
+```
+
+#### Fields
+
+- `normal`: `int`
+- `burst`: `int`
+
+## Type aliases
+
+- `Component`: `rum.types.components.ActionRow | rum.types.components.ButtonComponent | rum.types.components.SelectMenu | rum.types.components.InputText | rum.types.components.TextDisplayComponent | rum.types.components.SectionComponent | rum.types.components.ThumbnailComponent | rum.types.components.MediaGalleryComponent | rum.types.components.FileComponent | rum.types.components.SeparatorComponent | rum.types.components.ContainerComponent | rum.types.components.LabelComponent | rum.types.components.FileUploadComponent | rum.types.components.RadioGroupComponent | rum.types.components.CheckboxGroupComponent | rum.types.components.CheckboxComponent | rum.types.components.CollapsibleComponent | rum.types.components.OverflowMenuComponent | rum.types.components.MenuActionItemComponent | rum.types.components.ColorPickerComponent`
+- `Snowflake`: `str | int`
+- `SnowflakeList`: `list[str | int]`
+
+---
+
+Source: [`rum/types/message.py`](https://github.com/breedservices/Rum/blob/master/rum/types/message.py)

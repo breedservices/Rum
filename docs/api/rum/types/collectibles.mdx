@@ -4,6 +4,17 @@ title: "rum.types.collectibles"
 
 ## Classes
 
+### `AvatarDecoration`
+
+```python
+class AvatarDecoration(TypedDict)
+```
+
+#### Fields
+
+- `sku_id`: `Snowflake`
+- `asset`: `str`
+
 ### `Collectibles`
 
 ```python
@@ -27,13 +38,10 @@ class Nameplate(TypedDict)
 - `label`: `str`
 - `palette`: `str`
 
-### `AvatarDecoration`
+## Type aliases
 
-```python
-class AvatarDecoration(TypedDict)
-```
+- `Snowflake`: `str | int`
 
-#### Fields
+---
 
-- `sku_id`: `Snowflake`
-- `asset`: `str`
+Source: [`rum/types/collectibles.py`](https://github.com/breedservices/Rum/blob/master/rum/types/collectibles.py)

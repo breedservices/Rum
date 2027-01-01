@@ -65,7 +65,7 @@ The item, `id`, or item `custom_id` to remove from the action row.
 get_item(id: str | int) -> ViewItem | None
 ```
 
-Get an item from this action row. Roughly equivalent to <span class="title-ref">utils.get(row.children, ...)</span>. If an `int` is provided, the item will be retrieved by `id`, otherwise by `custom_id`.
+Get an item from this action row. Roughly equivalent to `utils.get(row.children, ...)`. If an `int` is provided, the item will be retrieved by `id`, otherwise by `custom_id`.
 
 #### Parameters
 
@@ -193,6 +193,8 @@ is_persistent() -> bool
 refresh_component(component: ActionRowComponent) -> None
 ```
 
+Updates this item to wrap the given component.
+
 #### `disable_all_items()`
 
 ```python
@@ -204,7 +206,7 @@ Disables all items in the row.
 #### Parameters
 
 exclusions: List\[`ViewItem`\] | `None`  
-A list of items in <span class="title-ref">self.children</span> to not disable.
+A list of items in `self.children` to not disable.
 
 #### `enable_all_items()`
 
@@ -217,7 +219,7 @@ Enables all items in the row.
 #### Parameters
 
 exclusions: List\[`ViewItem`\] | `None`  
-A list of items in <span class="title-ref">self.children</span> to not enable.
+A list of items in `self.children` to not enable.
 
 #### `walk_items()`
 
@@ -231,8 +233,18 @@ walk_items() -> Iterator[ViewItem]
 to_component_dict() -> ActionRowPayload
 ```
 
+Returns the component payload dictionary for this item.
+
 #### `from_component()`
 
 ```python
 from_component(component: ActionRowComponent) -> A
 ```
+
+## Type aliases
+
+- `ItemCallbackType`: `collections.abc.Callable[[typing.Any, ~I, rum.interactions.Interaction], collections.abc.Coroutine[typing.Any, typing.Any, typing.Any]]`
+
+---
+
+Source: [`rum/ui/action_row.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/action_row.py)

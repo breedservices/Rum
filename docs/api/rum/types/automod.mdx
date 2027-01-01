@@ -4,19 +4,16 @@ title: "rum.types.automod"
 
 ## Classes
 
-### `AutoModTriggerMetadata`
+### `AutoModAction`
 
 ```python
-class AutoModTriggerMetadata(TypedDict)
+class AutoModAction(TypedDict)
 ```
 
 #### Fields
 
-- `keyword_filter`: `list[str]`
-- `regex_patterns`: `list[str]`
-- `presets`: `list[AutoModKeywordPresetType]`
-- `allow_list`: `list[str]`
-- `mention_total_limit`: `int`
+- `type`: `AutoModActionType`
+- `metadata`: `AutoModActionMetadata`
 
 ### `AutoModActionMetadata`
 
@@ -29,17 +26,6 @@ class AutoModActionMetadata(TypedDict)
 - `channel_id`: `Snowflake`
 - `duration_seconds`: `int`
 - `custom_message`: `str`
-
-### `AutoModAction`
-
-```python
-class AutoModAction(TypedDict)
-```
-
-#### Fields
-
-- `type`: `AutoModActionType`
-- `metadata`: `AutoModActionMetadata`
 
 ### `AutoModRule`
 
@@ -60,6 +46,20 @@ class AutoModRule(TypedDict)
 - `enabled`: `bool`
 - `exempt_roles`: `list[Snowflake]`
 - `exempt_channels`: `list[Snowflake]`
+
+### `AutoModTriggerMetadata`
+
+```python
+class AutoModTriggerMetadata(TypedDict)
+```
+
+#### Fields
+
+- `keyword_filter`: `list[str]`
+- `regex_patterns`: `list[str]`
+- `presets`: `list[AutoModKeywordPresetType]`
+- `allow_list`: `list[str]`
+- `mention_total_limit`: `int`
 
 ### `CreateAutoModRule`
 
@@ -93,3 +93,11 @@ class EditAutoModRule(TypedDict)
 - `enabled`: `bool`
 - `exempt_roles`: `list[Snowflake]`
 - `exempt_channels`: `list[Snowflake]`
+
+## Type aliases
+
+- `Snowflake`: `str | int`
+
+---
+
+Source: [`rum/types/automod.py`](https://github.com/breedservices/Rum/blob/master/rum/types/automod.py)

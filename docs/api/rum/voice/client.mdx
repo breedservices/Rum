@@ -64,7 +64,7 @@ A method called when the client's voice state has changed. This corresponds to t
 data: `RawVoiceStateUpdateEvent`  
 The voice state payload.
 
-*Changed in 2.7 This now gets passed a <span class="title-ref">RawVoiceStateUpdateEvent</span> object instead of a `dict`, but accessing keys via `data[key]` or `data.get(key)` is still supported, but deprecated.*
+*Changed in 2.7 This now gets passed a `RawVoiceStateUpdateEvent` object instead of a `dict`, but accessing keys via `data[key]` or `data.get(key)` is still supported, but deprecated.*
 
 #### `on_voice_server_update()`
 
@@ -81,7 +81,7 @@ A method called when the client is initially connecting to voice. This correspon
 data: `RawVoiceServerUpdateEvent`  
 The voice server payload.
 
-*Changed in 2.7 This now gets passed a <span class="title-ref">RawVoiceServerUpdateEvent</span> object instead of a `dict`, but accessing keys via `data[key]` or `data.get(key)` is still supported, but deprecated.*
+*Changed in 2.7 This now gets passed a `RawVoiceServerUpdateEvent` object instead of a `dict`, but accessing keys via `data[key]` or `data.get(key)` is still supported, but deprecated.*
 
 #### `connect()`
 
@@ -415,3 +415,12 @@ This is an approximate calculation and may have outdated or wrong data.
 If the member speaking status has not been yet saved, it returns `None`.
 
 *Added in 2.7.*
+
+## Constants
+
+- `HAS_DAVEY`: `True`
+- `HAS_NACL`: `True`
+
+---
+
+Source: [`rum/voice/client.py`](https://github.com/breedservices/Rum/blob/master/rum/voice/client.py)

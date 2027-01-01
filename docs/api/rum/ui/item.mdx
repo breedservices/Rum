@@ -22,11 +22,15 @@ Represents the base UI item that all UI components inherit from.
 to_component_dict() -> dict[str, Any]
 ```
 
+Returns the component payload dictionary for this item.
+
 #### `refresh_component()`
 
 ```python
 refresh_component(component: Component) -> None
 ```
+
+Updates this item to wrap the given component.
 
 #### `refresh_state()`
 
@@ -34,11 +38,15 @@ refresh_component(component: Component) -> None
 refresh_state(interaction: Interaction) -> None
 ```
 
+Refreshes the item's state from incoming interaction data.
+
 #### `from_component()`
 
 ```python
 from_component(component: Component) -> I
 ```
+
+Creates an item from an existing component.
 
 #### `is_dispatchable()`
 
@@ -97,6 +105,8 @@ And `discord.ui.Label` should be used in `discord.ui.DesignerModal` to add the f
 refresh_from_modal(interaction: Interaction, data: dict) -> None
 ```
 
+Refreshes the item's state from a modal submission.
+
 ### `ViewItem`
 
 ```python
@@ -143,3 +153,11 @@ This can be overridden by subclasses.
 
 interaction: `.Interaction`  
 The interaction that triggered this UI item.
+
+## Type aliases
+
+- `ItemCallbackType`: `collections.abc.Callable[[typing.Any, ~I, rum.interactions.Interaction], collections.abc.Coroutine[typing.Any, typing.Any, typing.Any]]`
+
+---
+
+Source: [`rum/ui/item.py`](https://github.com/breedservices/Rum/blob/master/rum/ui/item.py)

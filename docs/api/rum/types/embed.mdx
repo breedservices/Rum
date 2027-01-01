@@ -4,17 +4,40 @@ title: "rum.types.embed"
 
 ## Classes
 
-### `EmbedFooter`
+### `Embed`
 
 ```python
-class EmbedFooter(TypedDict)
+class Embed(TypedDict)
 ```
 
 #### Fields
 
-- `icon_url`: `NotRequired[str]`
-- `proxy_icon_url`: `NotRequired[str]`
-- `text`: `str`
+- `title`: `str`
+- `type`: `EmbedType`
+- `description`: `str`
+- `url`: `str`
+- `timestamp`: `str`
+- `color`: `int`
+- `footer`: `EmbedFooter`
+- `image`: `EmbedImage`
+- `thumbnail`: `EmbedThumbnail`
+- `video`: `EmbedVideo`
+- `provider`: `EmbedProvider`
+- `author`: `EmbedAuthor`
+- `fields`: `list[EmbedField]`
+
+### `EmbedAuthor`
+
+```python
+class EmbedAuthor(TypedDict)
+```
+
+#### Fields
+
+- `name`: `str`
+- `url`: `str`
+- `icon_url`: `str`
+- `proxy_icon_url`: `str`
 
 ### `EmbedField`
 
@@ -27,6 +50,42 @@ class EmbedField(TypedDict)
 - `inline`: `NotRequired[bool]`
 - `name`: `str`
 - `value`: `str`
+
+### `EmbedFooter`
+
+```python
+class EmbedFooter(TypedDict)
+```
+
+#### Fields
+
+- `icon_url`: `NotRequired[str]`
+- `proxy_icon_url`: `NotRequired[str]`
+- `text`: `str`
+
+### `EmbedImage`
+
+```python
+class EmbedImage(TypedDict)
+```
+
+#### Fields
+
+- `url`: `str`
+- `proxy_url`: `str`
+- `height`: `int`
+- `width`: `int`
+
+### `EmbedProvider`
+
+```python
+class EmbedProvider(TypedDict)
+```
+
+#### Fields
+
+- `name`: `str`
+- `url`: `str`
 
 ### `EmbedThumbnail`
 
@@ -54,61 +113,6 @@ class EmbedVideo(TypedDict)
 - `height`: `int`
 - `width`: `int`
 
-### `EmbedImage`
+---
 
-```python
-class EmbedImage(TypedDict)
-```
-
-#### Fields
-
-- `url`: `str`
-- `proxy_url`: `str`
-- `height`: `int`
-- `width`: `int`
-
-### `EmbedProvider`
-
-```python
-class EmbedProvider(TypedDict)
-```
-
-#### Fields
-
-- `name`: `str`
-- `url`: `str`
-
-### `EmbedAuthor`
-
-```python
-class EmbedAuthor(TypedDict)
-```
-
-#### Fields
-
-- `name`: `str`
-- `url`: `str`
-- `icon_url`: `str`
-- `proxy_icon_url`: `str`
-
-### `Embed`
-
-```python
-class Embed(TypedDict)
-```
-
-#### Fields
-
-- `title`: `str`
-- `type`: `EmbedType`
-- `description`: `str`
-- `url`: `str`
-- `timestamp`: `str`
-- `color`: `int`
-- `footer`: `EmbedFooter`
-- `image`: `EmbedImage`
-- `thumbnail`: `EmbedThumbnail`
-- `video`: `EmbedVideo`
-- `provider`: `EmbedProvider`
-- `author`: `EmbedAuthor`
-- `fields`: `list[EmbedField]`
+Source: [`rum/types/embed.py`](https://github.com/breedservices/Rum/blob/master/rum/types/embed.py)

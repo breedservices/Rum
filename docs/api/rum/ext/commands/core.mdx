@@ -843,7 +843,7 @@ This check raises a special exception, `.NoPrivateMessage` that is inherited fro
 has_any_role(*items: int | str) -> Callable[[T], T]
 ```
 
-A `.check` that is added that checks if the member invoking the command has **any** of the roles specified. This means that if they have one out of the three roles specified, then this check will return <span class="title-ref">True</span>.
+A `.check` that is added that checks if the member invoking the command has **any** of the roles specified. This means that if they have one out of the three roles specified, then this check will return `True`.
 
 Similar to `.has_role`, the names or IDs passed in must be exact.
 
@@ -1000,3 +1000,7 @@ unwrap_function(function: Callable[..., Any]) -> Callable[..., Any]
 ```python
 wrap_callback(coro)
 ```
+
+---
+
+Source: [`rum/ext/commands/core.py`](https://github.com/breedservices/Rum/blob/master/rum/ext/commands/core.py)

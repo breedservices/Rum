@@ -35,3 +35,7 @@ Compute the next delay
 Returns the next delay to wait according to the exponential backoff algorithm. This is a value between 0 and base \* 2^exp where exponent starts off at 1 and is incremented at every invocation of this method up to a maximum of 10.
 
 If a period of more than base \* 2^11 has passed since the last retry, the exponent is reset to 1.
+
+---
+
+Source: [`rum/backoff.py`](https://github.com/breedservices/Rum/blob/master/rum/backoff.py)

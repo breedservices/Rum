@@ -4,16 +4,6 @@ title: "rum.types.scheduled_events"
 
 ## Classes
 
-### `ScheduledEventEntityMetadata`
-
-```python
-class ScheduledEventEntityMetadata(TypedDict)
-```
-
-#### Fields
-
-- `location`: `str`
-
 ### `ScheduledEvent`
 
 ```python
@@ -39,6 +29,16 @@ class ScheduledEvent(TypedDict)
 - `creator`: `NotRequired[User]`
 - `user_count`: `NotRequired[int]`
 
+### `ScheduledEventEntityMetadata`
+
+```python
+class ScheduledEventEntityMetadata(TypedDict)
+```
+
+#### Fields
+
+- `location`: `str`
+
 ### `ScheduledEventSubscriber`
 
 ```python
@@ -50,3 +50,11 @@ class ScheduledEventSubscriber(TypedDict)
 - `guild_scheduled_event_id`: `Snowflake`
 - `user`: `User`
 - `member`: `NotRequired[Member]`
+
+## Type aliases
+
+- `Snowflake`: `str | int`
+
+---
+
+Source: [`rum/types/scheduled_events.py`](https://github.com/breedservices/Rum/blob/master/rum/types/scheduled_events.py)

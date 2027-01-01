@@ -4,18 +4,6 @@ title: "rum.types.sticker"
 
 ## Classes
 
-### `StickerItem`
-
-```python
-class StickerItem(TypedDict)
-```
-
-#### Fields
-
-- `id`: `Snowflake`
-- `name`: `str`
-- `format_type`: `StickerFormatType`
-
 ### `BaseSticker`
 
 ```python
@@ -29,47 +17,6 @@ class BaseSticker(TypedDict)
 - `description`: `str`
 - `tags`: `str`
 - `format_type`: `StickerFormatType`
-
-### `StandardSticker`
-
-```python
-class StandardSticker(BaseSticker)
-```
-
-#### Fields
-
-- `type`: `Literal[1]`
-- `sort_value`: `int`
-- `pack_id`: `Snowflake`
-
-### `GuildSticker`
-
-```python
-class GuildSticker(BaseSticker)
-```
-
-#### Fields
-
-- `user`: `NotRequired[User]`
-- `type`: `Literal[2]`
-- `available`: `bool`
-- `guild_id`: `Snowflake`
-
-### `StickerPack`
-
-```python
-class StickerPack(TypedDict)
-```
-
-#### Fields
-
-- `id`: `Snowflake`
-- `stickers`: `list[StandardSticker]`
-- `name`: `str`
-- `sku_id`: `Snowflake`
-- `cover_sticker_id`: `Snowflake`
-- `description`: `str`
-- `banner_asset_id`: `Snowflake`
 
 ### `CreateGuildSticker`
 
@@ -95,6 +42,24 @@ class EditGuildSticker(TypedDict)
 - `tags`: `str`
 - `description`: `str`
 
+### `GuildSticker`
+
+```python
+class GuildSticker(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `description`: `str`
+- `tags`: `str`
+- `format_type`: `StickerFormatType`
+- `user`: `NotRequired[User]`
+- `type`: `Literal[2]`
+- `available`: `bool`
+- `guild_id`: `Snowflake`
+
 ### `ListPremiumStickerPacks`
 
 ```python
@@ -104,3 +69,57 @@ class ListPremiumStickerPacks(TypedDict)
 #### Fields
 
 - `sticker_packs`: `list[StickerPack]`
+
+### `StandardSticker`
+
+```python
+class StandardSticker(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `description`: `str`
+- `tags`: `str`
+- `format_type`: `StickerFormatType`
+- `type`: `Literal[1]`
+- `sort_value`: `int`
+- `pack_id`: `Snowflake`
+
+### `StickerItem`
+
+```python
+class StickerItem(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `name`: `str`
+- `format_type`: `StickerFormatType`
+
+### `StickerPack`
+
+```python
+class StickerPack(TypedDict)
+```
+
+#### Fields
+
+- `id`: `Snowflake`
+- `stickers`: `list[StandardSticker]`
+- `name`: `str`
+- `sku_id`: `Snowflake`
+- `cover_sticker_id`: `Snowflake`
+- `description`: `str`
+- `banner_asset_id`: `Snowflake`
+
+## Type aliases
+
+- `Snowflake`: `str | int`
+- `Sticker`: `rum.types.sticker.BaseSticker | rum.types.sticker.StandardSticker | rum.types.sticker.GuildSticker`
+
+---
+
+Source: [`rum/types/sticker.py`](https://github.com/breedservices/Rum/blob/master/rum/types/sticker.py)
