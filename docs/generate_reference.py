@@ -48,6 +48,27 @@ OBJECT_RE = re.compile(r"<object object at 0x[0-9a-f]+>")
 
 _rendered: dict[str, str] = {}
 
+OPS_RE = re.compile(
+    r'<div class="container operations">\s*((?:<div class="describe">.*?</div>\s*)+)</div>',
+    re.DOTALL,
+)
+DESC_RE = re.compile(r'<div class="describe">\s*(.*?)\s*</div>', re.DOTALL)
+DIV_RE = re.compile(r'</?div[^>]*>\s*')
+
+
+def _render_operations(match: re.Match[str]) -> str:
+    items = []
+    for desc in DESC_RE.findall(match.group(1)):
+        lines = [line.strip() for line in desc.strip().splitlines() if line.strip()]
+        if not lines:
+            continue
+        term = lines[0]
+        body = " ".join(lines[1:])
+        items.append(f"- `{term}`: {body}" if body else f"- `{term}`")
+    if not items:
+        return ""
+    return "#### Operations\n\n" + "\n".join(items) + "\n"
+
 
 def render(text: str) -> str:
     if not text:
@@ -91,6 +112,8 @@ def render(text: str) -> str:
     text = re.sub(r"\bpy:([a-zA-Z_]+)", r"\1", text)
     text = text.replace("\\|", "|")
     text = re.sub(r"^``` +$", "```", text, flags=re.MULTILINE)
+    text = OPS_RE.sub(_render_operations, text)
+    text = DIV_RE.sub("", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     text = text.strip()
     _rendered[text] = text
@@ -120,13 +143,21 @@ def method_signature(func: Any) -> str:
 
 
 def docstring(obj: Any) -> str:
-    text = inspect.getdoc(obj) or ""
-    if text.startswith("The MIT License (MIT)"):
+    if inspect.isclass(obj):
+        text = obj.__dict__.get("__doc__") or ""
+    else:
+        text = obj.__doc__ or ""
+    text = inspect.cleandoc(text)
+    if text.startswith("The MIT License (MIT)") or text.startswith(
+        "Base class for protocol classes"
+    ):
         return ""
     return render(text)
 
 
 def members(cls: type) -> list[tuple[str, Any]]:
+    if issubclass(cls, dict):
+        return []
     found = []
     for name, member in vars(cls).items():
         if name.startswith("_"):

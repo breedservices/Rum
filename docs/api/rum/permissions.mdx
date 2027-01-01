@@ -16,33 +16,11 @@ Unlike a regular `Permissions`, the default value of a permission is equivalent 
 
 The values supported by this are the same as `Permissions` with the added possibility of it being set to `None`.
 
-<div class="container operations">
+#### Operations
 
-<div class="describe">
-
-x == y
-
-Checks if two overwrites are equal.
-
-</div>
-
-<div class="describe">
-
-x != y
-
-Checks if two overwrites are not equal.
-
-</div>
-
-<div class="describe">
-
-iter(x)
-
-Returns an iterator of `(perm, value)` pairs. This allows it to be, for example, constructed as a dict or a list of pairs. Note that aliases are not shown.
-
-</div>
-
-</div>
+- `x == y`: Checks if two overwrites are equal.
+- `x != y`: Checks if two overwrites are not equal.
+- `iter(x)`: Returns an iterator of `(perm, value)` pairs. This allows it to be, for example, constructed as a dict or a list of pairs. Note that aliases are not shown.
 
 #### Parameters
 
@@ -107,113 +85,21 @@ The properties provided are two way. You can set and retrieve individual bits us
 
 *Changed in 1.3 You can now use keyword arguments to initialize `Permissions` similar to `update`.*
 
-<div class="container operations">
+#### Operations
 
-<div class="describe">
-
-x == y
-
-Checks if two permissions are equal.
-
-</div>
-
-<div class="describe">
-
-x != y
-
-Checks if two permissions are not equal.
-
-</div>
-
-<div class="describe">
-
-x \<= y
-
-Checks if a permission is a subset of another permission.
-
-</div>
-
-<div class="describe">
-
-x \>= y
-
-Checks if a permission is a superset of another permission.
-
-</div>
-
-<div class="describe">
-
-x \< y
-
-Checks if a permission is a strict subset of another permission.
-
-</div>
-
-<div class="describe">
-
-x \> y
-
-</div>
-
-<div class="describe">
-
-x + y
-
-Adds two permissions together. Equivalent to `x | y`.
-
-</div>
-
-<div class="describe">
-
-x - y
-
-Subtracts two permissions from each other.
-
-</div>
-
-<div class="describe">
-
-x | y
-
-Returns the union of two permissions. Equivalent to `x + y`.
-
-</div>
-
-<div class="describe">
-
-x & y
-
-Returns the intersection of two permissions.
-
-</div>
-
-<div class="describe">
-
-~x
-
-Returns the inverse of a permission.
-
-> Checks if a permission is a strict superset of another permission.
-
-</div>
-
-<div class="describe">
-
-hash(x)
-
-Return the permission's hash.
-
-</div>
-
-<div class="describe">
-
-iter(x)
-
-Returns an iterator of `(perm, value)` pairs. This allows it to be, for example, constructed as a dict or a list of pairs. Note that aliases are not shown.
-
-</div>
-
-</div>
+- `x == y`: Checks if two permissions are equal.
+- `x != y`: Checks if two permissions are not equal.
+- `x \<= y`: Checks if a permission is a subset of another permission.
+- `x \>= y`: Checks if a permission is a superset of another permission.
+- `x \< y`: Checks if a permission is a strict subset of another permission.
+- `x \> y`
+- `x + y`: Adds two permissions together. Equivalent to `x | y`.
+- `x - y`: Subtracts two permissions from each other.
+- `x | y`: Returns the union of two permissions. Equivalent to `x + y`.
+- `x & y`: Returns the intersection of two permissions.
+- `~x`: Returns the inverse of a permission. > Checks if a permission is a strict superset of another permission.
+- `hash(x)`: Return the permission's hash.
+- `iter(x)`: Returns an iterator of `(perm, value)` pairs. This allows it to be, for example, constructed as a dict or a list of pairs. Note that aliases are not shown.
 
 #### Attributes
 

@@ -36,41 +36,12 @@ class TeamMember(team: Team, state: ConnectionState, data: TeamMemberPayload)
 
 Represents a team member in a team.
 
-<div class="container operations">
+#### Operations
 
-<div class="describe">
-
-x == y
-
-Checks if two team members are equal.
-
-</div>
-
-<div class="describe">
-
-x != y
-
-Checks if two team members are not equal.
-
-</div>
-
-<div class="describe">
-
-hash(x)
-
-Return the team member's hash.
-
-</div>
-
-<div class="describe">
-
-str(x)
-
-Returns the team member's name with discriminator or global_name.
-
-</div>
-
-</div>
+- `x == y`: Checks if two team members are equal.
+- `x != y`: Checks if two team members are not equal.
+- `hash(x)`: Return the team member's hash.
+- `str(x)`: Returns the team member's name with discriminator or global_name.
 
 *Added in 1.3.*
 

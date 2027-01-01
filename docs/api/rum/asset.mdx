@@ -12,51 +12,13 @@ class Asset(state, *, url: str, key: str, animated: bool = False)
 
 Represents a CDN asset on Discord.
 
-<div class="container operations">
+#### Operations
 
-<div class="describe">
-
-str(x)
-
-Returns the URL of the CDN asset.
-
-</div>
-
-<div class="describe">
-
-len(x)
-
-Returns the length of the CDN asset's URL.
-
-</div>
-
-<div class="describe">
-
-x == y
-
-Checks if the asset is equal to another asset.
-
-</div>
-
-<div class="describe">
-
-x != y
-
-Checks if the asset is not equal to another asset.
-
-</div>
-
-<div class="describe">
-
-hash(x)
-
-Returns the asset's url's hash.
-
-This is equivalent to hash(`url`).
-
-</div>
-
-</div>
+- `str(x)`: Returns the URL of the CDN asset.
+- `len(x)`: Returns the length of the CDN asset's URL.
+- `x == y`: Checks if the asset is equal to another asset.
+- `x != y`: Checks if the asset is not equal to another asset.
+- `hash(x)`: Returns the asset's url's hash. This is equivalent to hash(`url`).
 
 #### `is_animated()`
 

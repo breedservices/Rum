@@ -23,13 +23,9 @@ def setup(bot):
 
 In this example we define a simple command, and when the extension is loaded this command is added to the bot. Now the final step to this is loading the extension, which we do by calling `.Bot.load_extension`. To load this extension we call `bot.load_extension('hello')`.
 
-<div class="admonition helpful">
-
 Cogs
 
 Extensions are usually used in conjunction with cogs. To read more about them, check out the documentation, `ext_commands_cogs`.
-
-</div>
 
 > [!NOTE]
 > Extension paths are ultimately similar to the import mechanism. What this means is that if there is a folder, then it must be dot-qualified. For example to load an extension in `plugins/hello.py` then we use the string `plugins.hello`.

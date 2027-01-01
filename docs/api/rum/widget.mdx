@@ -12,33 +12,11 @@ class Widget(*, state: ConnectionState, data: WidgetPayload) -> None
 
 Represents a `Guild` widget.
 
-<div class="container operations">
+#### Operations
 
-<div class="describe">
-
-x == y
-
-Checks if two widgets are the same.
-
-</div>
-
-<div class="describe">
-
-x != y
-
-Checks if two widgets are not the same.
-
-</div>
-
-<div class="describe">
-
-str(x)
-
-Returns the widget's JSON URL.
-
-</div>
-
-</div>
+- `x == y`: Checks if two widgets are the same.
+- `x != y`: Checks if two widgets are not the same.
+- `str(x)`: Returns the widget's JSON URL.
 
 #### Attributes
 
@@ -85,41 +63,12 @@ class WidgetChannel(id: int, name: str, position: int) -> None
 
 Represents a "partial" widget channel.
 
-<div class="container operations">
+#### Operations
 
-<div class="describe">
-
-x == y
-
-Checks if two partial channels are the same.
-
-</div>
-
-<div class="describe">
-
-x != y
-
-Checks if two partial channels are not the same.
-
-</div>
-
-<div class="describe">
-
-hash(x)
-
-Return the partial channel's hash.
-
-</div>
-
-<div class="describe">
-
-str(x)
-
-Returns the partial channel's name.
-
-</div>
-
-</div>
+- `x == y`: Checks if two partial channels are the same.
+- `x != y`: Checks if two partial channels are not the same.
+- `hash(x)`: Return the partial channel's hash.
+- `str(x)`: Returns the partial channel's name.
 
 #### Attributes
 
@@ -140,41 +89,12 @@ class WidgetMember(*, state: ConnectionState, data: WidgetMemberPayload, connect
 
 Represents a "partial" member of the widget's guild.
 
-<div class="container operations">
+#### Operations
 
-<div class="describe">
-
-x == y
-
-Checks if two widget members are the same.
-
-</div>
-
-<div class="describe">
-
-x != y
-
-Checks if two widget members are not the same.
-
-</div>
-
-<div class="describe">
-
-hash(x)
-
-Return the widget member's hash.
-
-</div>
-
-<div class="describe">
-
-str(x)
-
-Returns the widget member's <span class="title-ref">name#discriminator</span>.
-
-</div>
-
-</div>
+- `x == y`: Checks if two widget members are the same.
+- `x != y`: Checks if two widget members are not the same.
+- `hash(x)`: Return the widget member's hash.
+- `str(x)`: Returns the widget member's <span class="title-ref">name#discriminator</span>.
 
 #### Attributes
 

@@ -12,73 +12,16 @@ class Role(*, guild: Guild, state: ConnectionState, data: RolePayload)
 
 Represents a Discord role in a `Guild`.
 
-<div class="container operations">
+#### Operations
 
-<div class="describe">
-
-x == y
-
-Checks if two roles are equal.
-
-</div>
-
-<div class="describe">
-
-x != y
-
-Checks if two roles are not equal.
-
-</div>
-
-<div class="describe">
-
-x \> y
-
-Checks if a role is higher than another in the hierarchy.
-
-</div>
-
-<div class="describe">
-
-x \< y
-
-Checks if a role is lower than another in the hierarchy.
-
-</div>
-
-<div class="describe">
-
-x \>= y
-
-Checks if a role is higher or equal to another in the hierarchy.
-
-</div>
-
-<div class="describe">
-
-x \<= y
-
-Checks if a role is lower or equal to another in the hierarchy.
-
-</div>
-
-<div class="describe">
-
-hash(x)
-
-Return the role's hash.
-
-</div>
-
-<div class="describe">
-
-str(x)
-
-Returns the role's name.
-
-</div>
-
-</div>
+- `x == y`: Checks if two roles are equal.
+- `x != y`: Checks if two roles are not equal.
+- `x \> y`: Checks if a role is higher than another in the hierarchy.
+- `x \< y`: Checks if a role is lower than another in the hierarchy.
+- `x \>= y`: Checks if a role is higher or equal to another in the hierarchy.
+- `x \<= y`: Checks if a role is lower or equal to another in the hierarchy.
+- `hash(x)`: Return the role's hash.
+- `str(x)`: Returns the role's name.
 
 #### Attributes
 
@@ -140,11 +83,7 @@ is_bot_managed() -> bool
 
 Whether the role is associated with a bot.
 
-<div class="deprecated">
-
 2.8 Use `Role.type` instead.
-
-</div>
 
 *Added in 1.6.*
 
@@ -156,11 +95,7 @@ is_premium_subscriber() -> bool
 
 Whether the role is the premium subscriber, AKA "boost", role for the guild.
 
-<div class="deprecated">
-
 2.8 Use `Role.type` instead.
-
-</div>
 
 *Added in 1.6.*
 
@@ -172,11 +107,7 @@ is_integration() -> bool
 
 Whether the guild manages the role through some form of integrations such as Twitch or through guild subscriptions.
 
-<div class="deprecated">
-
 2.8 Use `Role.type` instead.
-
-</div>
 
 *Added in 1.6.*
 
@@ -207,11 +138,7 @@ Whether the role is available for purchase.
 
 Returns `True` if the role is available for purchase, and `False` if it is not available for purchase or if the role is not linked to a guild subscription.
 
-<div class="deprecated">
-
 2.8 Use `Role.type` instead.
-
-</div>
 
 *Added in 2.7.*
 
@@ -223,11 +150,7 @@ is_guild_connections_role() -> bool
 
 Whether the role is a guild connections role.
 
-<div class="deprecated">
-
 2.8 Use `Role.type` instead.
-
-</div>
 
 *Added in 2.7.*
 
@@ -425,11 +348,7 @@ is_bot_managed() -> bool
 
 Whether the role is associated with a bot.
 
-<div class="deprecated">
-
 2.8 Use `RoleTags.type == RoleType.APPLICATION` instead.
-
-</div>
 
 #### `is_premium_subscriber()`
 
@@ -439,11 +358,7 @@ is_premium_subscriber() -> bool
 
 Whether the role is the premium subscriber, AKA "boost", role for the guild.
 
-<div class="deprecated">
-
 2.8 Use `RoleTags.type == RoleType.BOOSTER` instead.
-
-</div>
 
 #### `is_integration()`
 
@@ -453,11 +368,7 @@ is_integration() -> bool
 
 Whether the guild manages the role through some form of integrations such as Twitch or through guild subscriptions.
 
-<div class="deprecated">
-
 2.8 Use `RoleTags.type in (RoleType.INTEGRATION, RoleType.PREMIUM_SUBSCRIPTION_TIER, RoleType.DRAFT_PREMIUM_SUBSCRIPTION_TIER)` instead.
-
-</div>
 
 #### `is_available_for_purchase()`
 
@@ -469,11 +380,7 @@ Whether the role is available for purchase.
 
 Returns `True` if the role is available for purchase, and `False` if it is not available for purchase or if the role is not linked to a guild subscription.
 
-<div class="deprecated">
-
 2.8 Use `RoleTags.type == RoleType.PREMIUM_SUBSCRIPTION_TIER` instead.
-
-</div>
 
 *Added in 2.7.*
 
@@ -485,10 +392,6 @@ is_guild_connections_role() -> bool
 
 Whether the role is a guild connections role.
 
-<div class="deprecated">
-
 2.8 Use `RoleTags.type == RoleType.CONNECTION` instead.
-
-</div>
 
 *Added in 2.7.*
