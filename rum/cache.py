@@ -38,6 +38,7 @@ from collections.abc import (
     MutableMapping,
     ValuesView,
 )
+import weakref
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
@@ -545,6 +546,171 @@ class LRUCache(_BaseLRUCache):  # type: ignore[misc,valid-type]
             self._restore_stamp_ages(ages)
 
 
+class _SharedMemberCache(MutableMapping[int, Any]):
+    __slots__ = ("_store", "_guild_id", "__weakref__")
+
+    def __init__(self, store: _SharedMemberStore, guild_id: int) -> None:
+        self._store = store
+        self._guild_id = guild_id
+
+    def __getitem__(self, key: int) -> Any:
+        return self._store.get(self._guild_id, key)
+
+    def __setitem__(self, key: int, value: Any) -> None:
+        self._store.set(self._guild_id, key, value)
+
+    def __delitem__(self, key: int) -> None:
+        self._store.delete(self._guild_id, key)
+
+    def __iter__(self) -> Iterator[int]:
+        return self._store.iter_keys(self._guild_id)
+
+    def __len__(self) -> int:
+        return self._store.length(self._guild_id)
+
+    def __repr__(self) -> str:
+        return f"<_SharedMemberCache guild_id={self._guild_id} entries={len(self)}>"
+
+
+class _SharedMemberStore:
+    __slots__ = (
+        "_entries",
+        "_guild_orders",
+        "_stamps",
+        "_views",
+        "_max_total",
+        "_max_per_guild",
+        "_ttl",
+        "_fields",
+    )
+
+    def __init__(
+        self,
+        *,
+        max_total: int,
+        max_per_guild: int | None,
+        ttl: float | None,
+        fields: frozenset[str] | None,
+    ) -> None:
+        self._entries: OrderedDict[tuple[int, int], Any] = OrderedDict()
+        self._guild_orders: dict[int, OrderedDict[int, None]] = {}
+        self._stamps: dict[tuple[int, int], float] | None = (
+            {} if ttl is not None else None
+        )
+        self._views: weakref.WeakValueDictionary[int, _SharedMemberCache] = (
+            weakref.WeakValueDictionary()
+        )
+        self._max_total = max_total
+        self._max_per_guild = max_per_guild
+        self._ttl = ttl
+        self._fields = fields
+
+    def view(self, guild_id: int) -> _SharedMemberCache:
+        cache = self._views.get(guild_id)
+        if cache is None:
+            cache = _SharedMemberCache(self, guild_id)
+            self._views[guild_id] = cache
+            weakref.finalize(cache, self._drop_guild, guild_id)
+        return cache
+
+    def _drop_guild(self, guild_id: int) -> None:
+        order = self._guild_orders.pop(guild_id, None)
+        if not order:
+            return
+        for key in order:
+            composite = (guild_id, key)
+            self._entries.pop(composite, None)
+            if self._stamps is not None:
+                self._stamps.pop(composite, None)
+
+    def _remove(self, guild_id: int, key: int) -> None:
+        composite = (guild_id, key)
+        self._entries.pop(composite, None)
+        order = self._guild_orders.get(guild_id)
+        if order is not None:
+            order.pop(key, None)
+            if not order:
+                self._guild_orders.pop(guild_id, None)
+        if self._stamps is not None:
+            self._stamps.pop(composite, None)
+
+    def _expire(self, guild_id: int, key: int) -> bool:
+        if self._ttl is None or self._stamps is None:
+            return False
+        composite = (guild_id, key)
+        stamp = self._stamps.get(composite)
+        if stamp is not None and time.monotonic() - stamp > self._ttl:
+            self._remove(guild_id, key)
+            return True
+        return False
+
+    def _expire_guild(self, guild_id: int) -> None:
+        order = self._guild_orders.get(guild_id)
+        if order is None or self._ttl is None:
+            return
+        for key in list(order):
+            self._expire(guild_id, key)
+
+    def get(self, guild_id: int, key: int) -> Any:
+        if self._expire(guild_id, key):
+            raise KeyError(key)
+        composite = (guild_id, key)
+        try:
+            value = self._entries[composite]
+        except KeyError:
+            raise KeyError(key) from None
+        self._entries.move_to_end(composite)
+        order = self._guild_orders.get(guild_id)
+        if order is not None:
+            order.move_to_end(key)
+        return value
+
+    def set(self, guild_id: int, key: int, value: Any) -> None:
+        if self._fields is not None:
+            trim_fields(value, self._fields)
+        composite = (guild_id, key)
+        self._entries[composite] = value
+        self._entries.move_to_end(composite)
+        order = self._guild_orders.setdefault(guild_id, OrderedDict())
+        order[key] = None
+        order.move_to_end(key)
+        if self._stamps is not None:
+            self._stamps[composite] = time.monotonic()
+        if self._max_per_guild is not None:
+            while len(order) > self._max_per_guild:
+                evicted, _ = order.popitem(last=False)
+                self._remove(guild_id, evicted)
+        while len(self._entries) > self._max_total:
+            evicted_composite, _ = self._entries.popitem(last=False)
+            evicted_guild, evicted_key = evicted_composite
+            evicted_order = self._guild_orders.get(evicted_guild)
+            if evicted_order is not None:
+                evicted_order.pop(evicted_key, None)
+                if not evicted_order:
+                    self._guild_orders.pop(evicted_guild, None)
+            if self._stamps is not None:
+                self._stamps.pop(evicted_composite, None)
+
+    def delete(self, guild_id: int, key: int) -> None:
+        self._expire(guild_id, key)
+        composite = (guild_id, key)
+        if composite not in self._entries:
+            raise KeyError(key)
+        self._remove(guild_id, key)
+
+    def iter_keys(self, guild_id: int) -> Iterator[int]:
+        self._expire_guild(guild_id)
+        order = self._guild_orders.get(guild_id)
+        if order is None:
+            return iter(())
+        return iter(list(order))
+
+    def length(self, guild_id: int) -> int:
+        self._expire_guild(guild_id)
+        order = self._guild_orders.get(guild_id)
+        return len(order) if order is not None else 0
+
+
 @runtime_checkable
 class MessageCache(Protocol):
     """Protocol for the global message cache used by :class:`~discord.state.ConnectionState`.
@@ -586,6 +752,10 @@ class DefaultCacheProvider:
         Maximum number of members to keep per guild. The least recently used
         members are dropped beyond that. ``None`` keeps every member, which is
         the default.
+    max_total_members: Optional[:class:`int`]
+        Maximum number of members to keep across all guilds. The least recently
+        used cached member across every guild is dropped beyond that. ``None``
+        applies only the per-guild limit, which is the default.
     max_polls: Optional[:class:`int`]
         Maximum number of polls to keep. Polls hold a reference to their message,
         so they are dropped least-recently-used beyond that. ``None`` keeps every
@@ -612,16 +782,19 @@ class DefaultCacheProvider:
         max_messages: int | None = 1000,
         max_users: int | None = None,
         max_members: int | None = None,
+        max_total_members: int | None = None,
         max_polls: int | None = 1000,
         rules: Mapping[CacheKind, CacheRule] | None = None,
     ) -> None:
         self.max_messages = max_messages
         self.max_users = max_users
         self.max_members = max_members
+        self.max_total_members = max_total_members
         self.max_polls = max_polls
         self.rules: dict[CacheKind, CacheRule] = dict(rules or {})
         self.state: ConnectionState | None = None
         self.keeps_object_references: bool = True
+        self._shared_member_store: _SharedMemberStore | None = None
 
     def rule_for(self, kind: CacheKind) -> CacheRule:
         """Returns the rule of a kind."""
@@ -705,6 +878,25 @@ class DefaultCacheProvider:
         return self.cache_for(CacheKind.CHANNEL)
 
     def create_guild_member_cache(self, guild: Any) -> MutableMapping[int, Any]:
+        rule = self.rule_for(CacheKind.MEMBER)
+        if not rule.enabled:
+            return NullCache()
+        if self.max_total_members is not None:
+            if self.max_total_members <= 0:
+                return NullCache()
+            if self._shared_member_store is None:
+                max_per_guild = (
+                    rule.max_entries
+                    if rule.max_entries is not None
+                    else self.max_members
+                )
+                self._shared_member_store = _SharedMemberStore(
+                    max_total=self.max_total_members,
+                    max_per_guild=max_per_guild,
+                    ttl=rule.ttl,
+                    fields=rule.fields,
+                )
+            return self._shared_member_store.view(getattr(guild, "id", 0))
         return self.cache_for(CacheKind.MEMBER, max_entries=self.max_members)
 
     def create_guild_thread_cache(self, guild: Any) -> MutableMapping[int, Any]:

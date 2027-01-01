@@ -1244,3 +1244,70 @@ def test_trim_fields_keeps_named_and_private_fields():
     value.name = "kept"
     rum.trim_fields(value, frozenset())
     assert value.name == "kept"
+
+
+def test_total_member_cache_is_bounded_across_guilds():
+    provider = rum.DefaultCacheProvider(max_members=3, max_total_members=5)
+    first = provider.create_guild_member_cache(SimpleNamespace(id=1))
+    second = provider.create_guild_member_cache(SimpleNamespace(id=2))
+
+    for member_id in range(3):
+        first[member_id] = f"a{member_id}"
+    for member_id in range(3):
+        second[member_id] = f"b{member_id}"
+
+    assert len(first) == 2
+    assert len(second) == 3
+    assert len(first) + len(second) == 5
+    assert list(first) == [1, 2]
+    assert list(second) == [0, 1, 2]
+
+
+def test_total_member_cache_keeps_the_per_guild_limit():
+    provider = rum.DefaultCacheProvider(max_members=2, max_total_members=10)
+    cache = provider.create_guild_member_cache(SimpleNamespace(id=1))
+    for member_id in range(4):
+        cache[member_id] = member_id
+
+    assert list(cache) == [2, 3]
+
+
+def test_total_member_cache_releases_a_removed_guild():
+    provider = rum.DefaultCacheProvider(max_total_members=5)
+    cache = provider.create_guild_member_cache(SimpleNamespace(id=1))
+    cache[1] = "member"
+    other = provider.create_guild_member_cache(SimpleNamespace(id=2))
+    other[2] = "member"
+
+    del cache
+    gc.collect()
+
+    assert len(other) == 1
+    assert len(provider.create_guild_member_cache(SimpleNamespace(id=1))) == 0
+
+
+def test_total_member_cache_applies_ttl_and_fields():
+    provider = rum.DefaultCacheProvider(
+        max_total_members=5,
+        rules={
+            rum.CacheKind.MEMBER: rum.CacheRule(
+                ttl=0.01, fields=frozenset({"name"})
+            )
+        },
+    )
+    cache = provider.create_guild_member_cache(SimpleNamespace(id=1))
+
+    class Thing:
+        __slots__ = ("id", "name", "topic")
+
+        def __init__(self) -> None:
+            self.id = 1
+            self.name = "kept"
+            self.topic = "dropped"
+
+    value = Thing()
+    cache[1] = value
+    assert value.name == "kept"
+    assert value.topic is None
+    time.sleep(0.05)
+    assert len(cache) == 0

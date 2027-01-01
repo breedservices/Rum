@@ -33,7 +33,7 @@ Every kind has its own rule, so a bot can cache the members of one guild and no 
 ### `CacheProvider`
 
 ```python
-class CacheProvider(*, max_messages: int | None = 1000, max_users: int | None = None, max_members: int | None = None, max_polls: int | None = 1000, rules: Mapping[CacheKind, CacheRule] | None = None) -> None
+class CacheProvider(*, max_messages: int | None = 1000, max_users: int | None = None, max_members: int | None = None, max_total_members: int | None = None, max_polls: int | None = 1000, rules: Mapping[CacheKind, CacheRule] | None = None) -> None
 ```
 
 Alias for `DefaultCacheProvider` for convenience.
@@ -63,7 +63,7 @@ The fields to keep. Every other field is dropped when the entry is cached, so th
 ### `DefaultCacheProvider`
 
 ```python
-class DefaultCacheProvider(*, max_messages: int | None = 1000, max_users: int | None = None, max_members: int | None = None, max_polls: int | None = 1000, rules: Mapping[CacheKind, CacheRule] | None = None) -> None
+class DefaultCacheProvider(*, max_messages: int | None = 1000, max_users: int | None = None, max_members: int | None = None, max_total_members: int | None = None, max_polls: int | None = 1000, rules: Mapping[CacheKind, CacheRule] | None = None) -> None
 ```
 
 Default cache backend provider.
@@ -82,6 +82,9 @@ Maximum number of users to keep. The least recently used users are dropped beyon
 
 max_members: Optional\[`int`\]  
 Maximum number of members to keep per guild. The least recently used members are dropped beyond that. `None` keeps every member, which is the default.
+
+max_total_members: Optional\[`int`\]  
+Maximum number of members to keep across all guilds. The least recently used cached member across every guild is dropped beyond that. `None` applies only the per-guild limit, which is the default.
 
 max_polls: Optional\[`int`\]  
 Maximum number of polls to keep. Polls hold a reference to their message, so they are dropped least-recently-used beyond that. `None` keeps every poll. Defaults to `1000`.
@@ -256,7 +259,7 @@ create_modal_store(state: ConnectionState) -> ModalStore
 ### `DefaultCacheProvider`
 
 ```python
-class DefaultCacheProvider(*, max_messages: int | None = 1000, max_users: int | None = None, max_members: int | None = None, max_polls: int | None = 1000, rules: Mapping[CacheKind, CacheRule] | None = None) -> None
+class DefaultCacheProvider(*, max_messages: int | None = 1000, max_users: int | None = None, max_members: int | None = None, max_total_members: int | None = None, max_polls: int | None = 1000, rules: Mapping[CacheKind, CacheRule] | None = None) -> None
 ```
 
 Default cache backend provider.
@@ -275,6 +278,9 @@ Maximum number of users to keep. The least recently used users are dropped beyon
 
 max_members: Optional\[`int`\]  
 Maximum number of members to keep per guild. The least recently used members are dropped beyond that. `None` keeps every member, which is the default.
+
+max_total_members: Optional\[`int`\]  
+Maximum number of members to keep across all guilds. The least recently used cached member across every guild is dropped beyond that. `None` applies only the per-guild limit, which is the default.
 
 max_polls: Optional\[`int`\]  
 Maximum number of polls to keep. Polls hold a reference to their message, so they are dropped least-recently-used beyond that. `None` keeps every poll. Defaults to `1000`.
