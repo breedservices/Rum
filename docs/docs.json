@@ -1,0 +1,362 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "version": 2,
+  "name": "rum",
+  "description": "Documentation for rum, the async Python Discord API wrapper forked from Pycord.",
+  "colors": {
+    "primary": "#5865F2"
+  },
+  "favicon": "/images/pycord.ico",
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "cursor",
+      "vscode",
+      "mcp",
+      "add-mcp"
+    ]
+  },
+  "seo": {
+    "indexing": "all"
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "index",
+              "installing",
+              "quickstart",
+              "logging"
+            ]
+          },
+          {
+            "group": "Core concepts",
+            "pages": [
+              "discord",
+              "intents",
+              "cogs",
+              "faq",
+              "version_guarantees"
+            ]
+          },
+          {
+            "group": "Extensions",
+            "pages": [
+              "ext/commands/index",
+              "ext/commands/commands",
+              "ext/commands/cogs",
+              "ext/commands/extensions",
+              "ext/bridge/index",
+              "ext/music/index",
+              "ext/pages/index",
+              "ext/tasks/index"
+            ]
+          },
+          {
+            "group": "Migrating",
+            "pages": [
+              "migrating_to_v2",
+              "migrating_to_v1"
+            ]
+          },
+          {
+            "group": "AI & MCP",
+            "pages": [
+              "mcp"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/index",
+              "api/rum/index"
+            ]
+          },
+          {
+            "group": "Core modules",
+            "pages": [
+              "api/rum/abc",
+              "api/rum/activity",
+              "api/rum/appinfo",
+              "api/rum/application_role_connection",
+              "api/rum/asset",
+              "api/rum/audit_logs",
+              "api/rum/automod",
+              "api/rum/backoff",
+              "api/rum/bot",
+              "api/rum/cache",
+              "api/rum/channel",
+              "api/rum/client",
+              "api/rum/cog",
+              "api/rum/collectibles",
+              "api/rum/colour",
+              "api/rum/components",
+              "api/rum/context_managers",
+              "api/rum/embeds",
+              "api/rum/emoji",
+              "api/rum/enums",
+              "api/rum/errors",
+              "api/rum/file",
+              "api/rum/flags",
+              "api/rum/gateway",
+              "api/rum/guild",
+              "api/rum/http",
+              "api/rum/incidents",
+              "api/rum/integrations",
+              "api/rum/interactions",
+              "api/rum/invite",
+              "api/rum/iterators",
+              "api/rum/member",
+              "api/rum/mentions",
+              "api/rum/message",
+              "api/rum/mixins",
+              "api/rum/monetization",
+              "api/rum/object",
+              "api/rum/oggparse",
+              "api/rum/onboarding",
+              "api/rum/opus",
+              "api/rum/partial_emoji",
+              "api/rum/permissions",
+              "api/rum/player",
+              "api/rum/poll",
+              "api/rum/primary_guild",
+              "api/rum/raw_models",
+              "api/rum/reaction",
+              "api/rum/role",
+              "api/rum/scheduled_events",
+              "api/rum/shard",
+              "api/rum/shared_client_theme",
+              "api/rum/soundboard",
+              "api/rum/stage_instance",
+              "api/rum/state",
+              "api/rum/sticker",
+              "api/rum/team",
+              "api/rum/template",
+              "api/rum/threads",
+              "api/rum/transport",
+              "api/rum/user",
+              "api/rum/utils",
+              "api/rum/welcome_screen",
+              "api/rum/widget"
+            ]
+          },
+          {
+            "group": "Commands",
+            "pages": [
+              "api/rum/commands/context",
+              "api/rum/commands/core",
+              "api/rum/commands/index",
+              "api/rum/commands/options",
+              "api/rum/commands/permissions"
+            ]
+          },
+          {
+            "group": "Extensions",
+            "pages": [
+              {
+                "group": "Bridge",
+                "pages": [
+                  "api/rum/ext/bridge/bot",
+                  "api/rum/ext/bridge/context",
+                  "api/rum/ext/bridge/core",
+                  "api/rum/ext/bridge/index"
+                ]
+              },
+              {
+                "group": "Commands",
+                "pages": [
+                  "api/rum/ext/commands/bot",
+                  "api/rum/ext/commands/cog",
+                  "api/rum/ext/commands/context",
+                  "api/rum/ext/commands/converter",
+                  "api/rum/ext/commands/cooldowns",
+                  "api/rum/ext/commands/core",
+                  "api/rum/ext/commands/errors",
+                  "api/rum/ext/commands/flags",
+                  "api/rum/ext/commands/help",
+                  "api/rum/ext/commands/index",
+                  "api/rum/ext/commands/view"
+                ]
+              },
+              {
+                "group": "Music",
+                "pages": [
+                  "api/rum/ext/music/enums",
+                  "api/rum/ext/music/events",
+                  "api/rum/ext/music/exceptions",
+                  "api/rum/ext/music/filters",
+                  "api/rum/ext/music/index",
+                  "api/rum/ext/music/node",
+                  "api/rum/ext/music/objects",
+                  "api/rum/ext/music/player",
+                  "api/rum/ext/music/pool",
+                  "api/rum/ext/music/queue"
+                ]
+              },
+              {
+                "group": "Pages",
+                "pages": [
+                  "api/rum/ext/pages/index",
+                  "api/rum/ext/pages/pagination"
+                ]
+              },
+              {
+                "group": "Tasks",
+                "pages": [
+                  "api/rum/ext/tasks/index"
+                ]
+              }
+            ],
+            "root": "api/rum/ext/index"
+          },
+          {
+            "group": "UI",
+            "pages": [
+              "api/rum/ui/action_row",
+              "api/rum/ui/button",
+              "api/rum/ui/checkbox",
+              "api/rum/ui/checkbox_group",
+              "api/rum/ui/collapsible",
+              "api/rum/ui/color_picker",
+              "api/rum/ui/container",
+              "api/rum/ui/core",
+              "api/rum/ui/file",
+              "api/rum/ui/file_upload",
+              "api/rum/ui/index",
+              "api/rum/ui/input_text",
+              "api/rum/ui/item",
+              "api/rum/ui/label",
+              "api/rum/ui/media_gallery",
+              "api/rum/ui/menu_action_item",
+              "api/rum/ui/modal",
+              "api/rum/ui/overflow_menu",
+              "api/rum/ui/radio_group",
+              "api/rum/ui/section",
+              "api/rum/ui/select",
+              "api/rum/ui/separator",
+              "api/rum/ui/text_display",
+              "api/rum/ui/thumbnail",
+              "api/rum/ui/view"
+            ]
+          },
+          {
+            "group": "Types",
+            "pages": [
+              "api/rum/types/activity",
+              "api/rum/types/appinfo",
+              "api/rum/types/application_role_connection",
+              "api/rum/types/audit_log",
+              "api/rum/types/automod",
+              "api/rum/types/channel",
+              "api/rum/types/collectibles",
+              "api/rum/types/components",
+              "api/rum/types/embed",
+              "api/rum/types/emoji",
+              "api/rum/types/gateway",
+              "api/rum/types/guild",
+              "api/rum/types/index",
+              "api/rum/types/integration",
+              "api/rum/types/interactions",
+              "api/rum/types/invite",
+              "api/rum/types/member",
+              "api/rum/types/message",
+              "api/rum/types/monetization",
+              "api/rum/types/onboarding",
+              "api/rum/types/poll",
+              "api/rum/types/primary_guild",
+              "api/rum/types/raw_models",
+              "api/rum/types/role",
+              "api/rum/types/scheduled_events",
+              "api/rum/types/shared_client_theme",
+              "api/rum/types/snowflake",
+              "api/rum/types/soundboard",
+              "api/rum/types/sticker",
+              "api/rum/types/team",
+              "api/rum/types/template",
+              "api/rum/types/threads",
+              "api/rum/types/user",
+              "api/rum/types/voice",
+              "api/rum/types/webhook",
+              "api/rum/types/welcome_screen",
+              "api/rum/types/widget"
+            ]
+          },
+          {
+            "group": "Webhooks",
+            "pages": [
+              "api/rum/webhook/async_",
+              "api/rum/webhook/index",
+              "api/rum/webhook/sync"
+            ]
+          },
+          {
+            "group": "Sinks",
+            "pages": [
+              "api/rum/sinks/core",
+              "api/rum/sinks/errors",
+              "api/rum/sinks/index",
+              "api/rum/sinks/m4a",
+              "api/rum/sinks/mka",
+              "api/rum/sinks/mkv",
+              "api/rum/sinks/mp3",
+              "api/rum/sinks/mp4",
+              "api/rum/sinks/ogg",
+              "api/rum/sinks/pcm",
+              "api/rum/sinks/wave"
+            ]
+          },
+          {
+            "group": "Voice",
+            "pages": [
+              "api/rum/voice/client",
+              "api/rum/voice/enums",
+              "api/rum/voice/gateway",
+              "api/rum/voice/index",
+              "api/rum/voice/state",
+              {
+                "group": "Packets",
+                "pages": [
+                  "api/rum/voice/packets/core",
+                  "api/rum/voice/packets/index",
+                  "api/rum/voice/packets/rtp"
+                ]
+              },
+              {
+                "group": "Receive",
+                "pages": [
+                  "api/rum/voice/receive/index",
+                  "api/rum/voice/receive/reader",
+                  "api/rum/voice/receive/router"
+                ]
+              },
+              {
+                "group": "Utils",
+                "pages": [
+                  "api/rum/voice/utils/buffer",
+                  "api/rum/voice/utils/dependencies",
+                  "api/rum/voice/utils/index",
+                  "api/rum/voice/utils/multidataevent",
+                  "api/rum/voice/utils/wrapped"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

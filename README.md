@@ -12,8 +12,10 @@ rum is an async Python API wrapper for the Discord API, based on Pycord. It keep
 
 ## Documentation
 
-The documentation lives in [`docs/`](./docs) and renders directly on GitHub, so there
-is no site to build:
+The documentation lives in [`docs/`](./docs). It renders directly on GitHub and is
+configured for [Mintlify](./docs/docs.json) (`docs/docs.json`), which also hosts an
+MCP server for AI tools at `/mcp` once deployed. Run the site locally with
+`npx mint dev` from `docs/`.
 
 - [Guides](./docs/index.mdx) — installing, quickstart, intents, cogs, FAQ and the
   `ext` command framework

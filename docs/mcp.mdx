@@ -1,0 +1,55 @@
+---
+title: "MCP server"
+description: "Connect AI tools to the rum documentation with the Mintlify MCP server."
+---
+
+The rum documentation is published with Mintlify. Mintlify automatically hosts a
+Model Context Protocol (MCP) server for the site, so AI tools can search and read the
+same pages you see here.
+
+Once the site is deployed, the server is available at the `/mcp` path of your
+Mintlify URL, for example `https://<your-site>.mintlify.app/mcp`. It exposes tools
+to search the docs and query the docs filesystem, and it indexes every page in the
+navigation.
+
+## Connect an AI tool
+
+Use the contextual menu on any page to copy the MCP server URL, install it in Cursor
+or VS Code, or copy the install command. To configure a client manually:
+
+<CodeGroup>
+
+```json Claude Desktop / Cursor
+{
+  "mcpServers": {
+    "rum": {
+      "type": "http",
+      "url": "https://<your-site>.mintlify.app/mcp"
+    }
+  }
+}
+```
+
+```json VS Code
+{
+  "servers": {
+    "rum": {
+      "type": "http",
+      "url": "https://<your-site>.mintlify.app/mcp"
+    }
+  }
+}
+```
+
+```bash Claude Code
+claude mcp add --transport http rum https://<your-site>.mintlify.app/mcp
+```
+
+```toml Codex CLI
+[mcp_servers.rum]
+url = "https://<your-site>.mintlify.app/mcp"
+```
+
+</CodeGroup>
+
+For more details, see Mintlify's [docs MCP server documentation](https://www.mintlify.com/docs/ai/model-context-protocol).

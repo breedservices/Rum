@@ -158,6 +158,7 @@ cython_debug/
 # Custom
 *.json
 !renovate.json
+!docs/docs.json
 !rum/emojis.json
 *.egg-info
 .venv/
