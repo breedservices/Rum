@@ -55,14 +55,35 @@
           {
             "group": "Extensions",
             "pages": [
-              "ext/commands/index",
-              "ext/commands/commands",
-              "ext/commands/cogs",
-              "ext/commands/extensions",
-              "ext/bridge/index",
-              "ext/music/index",
-              "ext/pages/index",
-              "ext/tasks/index"
+              {
+                "group": "Commands",
+                "root": "ext/commands/index",
+                "pages": [
+                  "ext/commands/commands",
+                  "ext/commands/cogs",
+                  "ext/commands/extensions"
+                ]
+              },
+              {
+                "group": "Bridge",
+                "root": "ext/bridge/index",
+                "pages": []
+              },
+              {
+                "group": "Music",
+                "root": "ext/music/index",
+                "pages": []
+              },
+              {
+                "group": "Pages",
+                "root": "ext/pages/index",
+                "pages": []
+              },
+              {
+                "group": "Tasks",
+                "root": "ext/tasks/index",
+                "pages": []
+              }
             ],
             "icon": "puzzle"
           },
