@@ -16,6 +16,12 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Fixed
 
+## [0.5.3] - 2027-01-01
+
+### Added
+
+- Added `Client(platform=...)` and `ClientPlatform` to identify gateway sessions as `desktop`, `mobile`, or `vr`, along with the `Client.platform` property and local member platform status updates. Discord classifies the session from the IDENTIFY properties, which is undocumented and may change.
+
 ## [0.5.2] - 2027-01-01
 
 ### Added
@@ -173,7 +179,8 @@ These changes are available on the `master` branch, but have not yet been releas
   packaging files (`setup.py`, `MANIFEST.in`, `requirements/*.txt`) replaced by the
   Hatchling configuration.
 
-[unreleased]: https://github.com/breedservices/Rum/compare/v0.5.2...HEAD
+[unreleased]: https://github.com/breedservices/Rum/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/breedservices/Rum/releases/tag/v0.5.3
 [0.5.2]: https://github.com/breedservices/Rum/releases/tag/v0.5.2
 [0.5.1]: https://github.com/breedservices/Rum/releases/tag/v0.5.1
 [0.4.0]: https://github.com/breedservices/Rum/releases/tag/v0.4.0

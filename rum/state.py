@@ -50,7 +50,14 @@ from .cache import DefaultCacheProvider
 from .channel import *
 from .channel import _channel_factory
 from .emoji import AppEmoji, GuildEmoji
-from .enums import ChannelType, InteractionType, ScheduledEventStatus, Status, try_enum
+from .enums import (
+    ChannelType,
+    ClientPlatform,
+    InteractionType,
+    ScheduledEventStatus,
+    Status,
+    try_enum,
+)
 from .flags import ApplicationFlags, GatewayCapabilities, Intents, MemberCacheFlags
 from .guild import Guild
 from .integrations import _integration_factory
@@ -274,6 +281,12 @@ class ConnectionState:
                     "gateway_encoding='etf' requires the native extension"
                 )
         self.gateway_encoding: str = gateway_encoding
+        platform = options.pop("platform", "desktop")
+        if isinstance(platform, ClientPlatform):
+            platform = str(platform)
+        if platform not in ("desktop", "mobile", "vr"):
+            raise ValueError("platform must be 'desktop', 'mobile', or 'vr'")
+        self.platform: str = platform
         self.max_messages: int | None = options.get("max_messages", 1000)
         if self.max_messages is not None and self.max_messages <= 0:
             self.max_messages = 1000

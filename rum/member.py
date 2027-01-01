@@ -589,6 +589,15 @@ class Member(rum.abc.Messageable, _UserTag):
         self._statuses = dict(self._statuses) if self._statuses is not None else {}
         self._statuses[None] = str(value)
 
+    def _set_client_status(self, device: str, status: Status) -> None:
+        statuses = dict(self._statuses) if self._statuses is not None else {}
+        statuses.setdefault(None, "offline")
+        if status is Status.offline:
+            statuses.pop(device, None)
+        else:
+            statuses[device] = str(status)
+        self._statuses = _shared_statuses(statuses)
+
     def _device_status(self, device: str) -> Status:
         """Returns the status of the member on one device."""
         return try_enum(Status, self._client_status.get(device, "offline"))

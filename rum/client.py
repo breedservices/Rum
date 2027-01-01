@@ -49,7 +49,7 @@ from .application_role_connection import ApplicationRoleConnectionMetadata
 from .backoff import ExponentialBackoff
 from .channel import PartialMessageable, _threaded_channel_factory
 from .emoji import AppEmoji, GuildEmoji
-from .enums import ChannelType, Status
+from .enums import ChannelType, ClientPlatform, Status
 from .errors import *
 from .flags import ApplicationFlags, Intents
 from .gateway import *
@@ -223,6 +223,18 @@ class Client:
     gateway_encoding: :class:`str`
         The gateway payload encoding to use. Either ``"json"`` (default) or
         ``"etf"``. ETF requires the native extension.
+
+        .. versionadded:: 2.10
+    platform: :class:`.ClientPlatform` | :class:`str`
+        The platform this client identifies as in the gateway IDENTIFY payload.
+        Defaults to ``"desktop"``. Use ``"mobile"`` or ``"vr"`` to show the
+        corresponding platform indicator. Discord only reads this when a new
+        session identifies, so reconnecting with RESUME does not change it.
+
+        .. note::
+            Discord classifies the session from the IDENTIFY properties. This
+            is not part of the documented bot API and may be ignored or
+            changed by Discord at any time.
 
         .. versionadded:: 2.10
     enable_debug_events: :class:`bool`
@@ -983,6 +995,14 @@ class Client:
             raise TypeError("status must derive from Status.")
 
     @property
+    def platform(self) -> ClientPlatform:
+        """The platform this client identifies as.
+
+        .. versionadded:: 2.10
+        """
+        return ClientPlatform(self._connection.platform)
+
+    @property
     def allowed_mentions(self) -> AllowedMentions | None:
         """The allowed mention configuration.
 
@@ -1628,6 +1648,7 @@ class Client:
 
         await self.ws.change_presence(activity=activity, status=status_str)
 
+        platform = self._connection.platform
         for guild in self._connection.guilds:
             me = guild.me
             if me is None:
@@ -1635,6 +1656,7 @@ class Client:
 
             me.activities = (activity,) if activity is not None else ()
             me.status = status
+            me._set_client_status(platform, status)
 
     # Guild stuff
 

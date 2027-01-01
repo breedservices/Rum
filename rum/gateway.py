@@ -55,6 +55,19 @@ _log = logging.getLogger(__name__)
 
 _JSON_DECODER = json.JSONDecoder()
 
+_IDENTIFY_PLATFORM_PROPERTIES: dict[str, dict[str, str]] = {
+    "mobile": {
+        "os": "android",
+        "browser": "Discord Android",
+        "device": "Discord Android",
+    },
+    "vr": {
+        "os": "android",
+        "browser": "Discord VR",
+        "device": "Discord VR",
+    },
+}
+
 
 def _gateway_url_with_params(gateway: str, encoding: str) -> str:
     from .http import API_VERSION
@@ -537,15 +550,23 @@ class DiscordWebSocket:
 
     async def identify(self) -> None:
         """Sends the IDENTIFY packet."""
+        state = self._connection
+        platform = getattr(state, "platform", "desktop")
+        properties = _IDENTIFY_PLATFORM_PROPERTIES.get(platform)
+        if properties is None:
+            properties = {
+                "os": sys.platform,
+                "browser": "rum",
+                "device": "rum",
+            }
+        else:
+            properties = dict(properties)
+
         payload = {
             "op": self.IDENTIFY,
             "d": {
                 "token": self.token,
-                "properties": {
-                    "os": sys.platform,
-                    "browser": "rum",
-                    "device": "rum",
-                },
+                "properties": properties,
                 "compress": True,
                 "large_threshold": 250,
                 "capabilities": (
@@ -557,7 +578,6 @@ class DiscordWebSocket:
         if self.shard_id is not None and self.shard_count is not None:
             payload["d"]["shard"] = [self.shard_id, self.shard_count]
 
-        state = self._connection
         if state._activity is not None or state._status is not None:
             payload["d"]["presence"] = {
                 "status": state._status,

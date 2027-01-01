@@ -54,6 +54,7 @@ __all__ = (
     "VerificationLevel",
     "ContentFilter",
     "Status",
+    "ClientPlatform",
     "AuditLogAction",
     "AuditLogActionCategory",
     "UserFlags",
@@ -424,6 +425,20 @@ class Status(Enum):
     do_not_disturb = "dnd"
     invisible = "invisible"
     streaming = "streaming"
+
+    def __str__(self):
+        return self.value
+
+
+class ClientPlatform(Enum):
+    """The platform a gateway session identifies as.
+
+    .. versionadded:: 2.10
+    """
+
+    desktop = "desktop"
+    mobile = "mobile"
+    vr = "vr"
 
     def __str__(self):
         return self.value

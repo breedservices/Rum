@@ -419,6 +419,32 @@ def test_member_status_follows_a_presence():
     assert member.mobile_status is rum.Status.offline
 
 
+def test_member_client_status_updates_for_platform():
+    state = _make_state()
+    guild = state._get_create_guild({"id": "1", "name": "guild"})
+    member = Member(
+        guild=guild,
+        data={
+            "user": {
+                "id": "2",
+                "username": "someone",
+                "discriminator": "0",
+                "avatar": None,
+            },
+            "roles": [],
+        },
+        state=state,
+    )
+    member.status = rum.Status.online
+    member._set_client_status("vr", rum.Status.idle)
+    member._set_client_status("mobile", rum.Status.dnd)
+    assert member.vr_status is rum.Status.idle
+    assert member.mobile_status is rum.Status.dnd
+    assert member.desktop_status is rum.Status.offline
+    member._set_client_status("vr", rum.Status.offline)
+    assert member.vr_status is rum.Status.offline
+
+
 def test_cached_user_is_handed_out_when_the_data_is_the_same():
     state = _make_state()
     payload = {"id": "2", "username": "someone", "discriminator": "0", "avatar": None}

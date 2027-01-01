@@ -28,6 +28,7 @@ Tests for the gateway transport: the websocket and the zstd compression.
 
 import asyncio
 import json
+import sys
 from types import SimpleNamespace
 
 import h11
@@ -40,7 +41,7 @@ from wsproto.utilities import generate_accept_token
 from rum import AutoShardedClient, Client, Intents
 from rum.activity import Activity
 from rum.cache import _native as native
-from rum.enums import ActivityType
+from rum.enums import ActivityType, ClientPlatform
 from rum.gateway import DiscordWebSocket, _WebSocketAdapter, _ZstdStream
 from rum.http import HTTPClient
 from rum.state import ConnectionState
@@ -389,6 +390,69 @@ async def test_the_gateway_sends_etf_payloads():
     assert isinstance(socket.sent[0], bytes)
     assert native.etf_unpack(socket.sent[0]) == {"op": 1, "d": None}
     assert native.etf_unpack(socket.sent[1]) == {"op": 1, "d": 3}
+
+
+def test_client_platform_option():
+    client = Client(intents=Intents.default(), platform="vr")
+    assert client.platform is ClientPlatform.vr
+    assert client._connection.platform == "vr"
+
+    client = Client(intents=Intents.default(), platform=ClientPlatform.mobile)
+    assert client.platform is ClientPlatform.mobile
+
+    with pytest.raises(ValueError, match="platform"):
+        Client(intents=Intents.default(), platform="console")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("platform", "expected"),
+    [
+        (
+            "desktop",
+            {"os": sys.platform, "browser": "rum", "device": "rum"},
+        ),
+        (
+            "mobile",
+            {
+                "os": "android",
+                "browser": "Discord Android",
+                "device": "Discord Android",
+            },
+        ),
+        (
+            "vr",
+            {
+                "os": "android",
+                "browser": "Discord VR",
+                "device": "Discord VR",
+            },
+        ),
+    ],
+)
+async def test_identify_properties_follow_platform(platform, expected, monkeypatch):
+    state = make_state(platform=platform)
+    gateway = DiscordWebSocket(object(), loop=asyncio.get_running_loop())
+    gateway.token = "token"
+    gateway._connection = state
+    gateway.shard_id = 0
+    gateway.shard_count = None
+    gateway.capabilities = 0
+    gateway._initial_identify = True
+    sent = []
+
+    async def send_as_json(payload):
+        sent.append(payload)
+
+    async def call_hooks(*args, **kwargs):
+        return None
+
+    gateway.send_as_json = send_as_json
+    gateway.call_hooks = call_hooks
+
+    await gateway.identify()
+
+    assert sent[0]["d"]["properties"] == expected
 
 
 @requires_etf

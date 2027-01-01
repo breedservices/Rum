@@ -92,6 +92,14 @@ The gateway payload encoding to use. Either `"json"` (default) or `"etf"`. ETF r
 
 *Added in 2.10.*
 
+platform: `ClientPlatform` | `str`\
+The platform this client identifies as in the gateway IDENTIFY payload. Defaults to `"desktop"`. Use `"mobile"` or `"vr"` to show the corresponding platform indicator. Discord only reads this when a new session identifies, so reconnecting with RESUME does not change it.
+
+> [!NOTE]
+> Discord classifies the session from the IDENTIFY properties. This is not part of the documented bot API and may be ignored or changed by Discord at any time.
+
+*Added in 2.10.*
+
 enable_debug_events: `bool`  
 Whether to enable events that are useful only for debugging gateway related information.
 
@@ -127,6 +135,11 @@ The WebSocket gateway the client is currently connected to. Could be `None`.
 
 loop: `asyncio.AbstractEventLoop`  
 The event loop that the client uses for asynchronous operations.
+
+platform: `ClientPlatform`\
+The platform this client identifies as.
+
+*Added in 2.10.*
 
 #### `is_ws_ratelimited()`
 
