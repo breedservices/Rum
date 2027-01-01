@@ -757,7 +757,7 @@ The `name` (event name) does not start with `on_`.
 
 #### Example
 
-``` python3
+```python
 async def on_ready(): pass
 async def my_message(message): pass
 
@@ -801,7 +801,7 @@ The `name` (event name) does not start with `on_`.
 
 #### Example
 
-``` python3
+```python
 @client.listen()
 async def on_message(message):
     print('one')
@@ -842,7 +842,7 @@ The coroutine passed is not actually a coroutine.
 
 #### Example
 
-``` python3
+```python
 @client.event
 async def on_ready():
     print('Ready!')
@@ -873,7 +873,7 @@ If the `activity` parameter is not the proper type.
 
 #### Example
 
-``` python3
+```python
 game = discord.Game("with the API")
 await client.change_presence(status=discord.Status.idle, activity=game)
 ```

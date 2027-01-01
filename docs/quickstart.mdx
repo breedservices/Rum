@@ -13,7 +13,7 @@ It looks something like this:
 > [!NOTE]
 > Because this example utilizes message content, it requires the `Intents.message_content` privileged intent.
 
-``` python3
+```python
 import rum
 
 intents = rum.Intents.default()
@@ -58,13 +58,13 @@ Now that we've made a bot, we have to *run* the bot. Luckily, this is simple sin
 
 On Windows:
 
-``` shell
+```shell
 $ py -3 example_bot.py
 ```
 
 On other systems:
 
-``` shell
+```shell
 $ python3 example_bot.py
 ```
 
@@ -76,7 +76,7 @@ As a continuation, let's create a bot that registers a simple slash command!
 
 It looks something like this:
 
-``` python3
+```python
 import rum
 
 bot = rum.Bot()
@@ -106,7 +106,7 @@ Congratulations! Now you have created your first slash command!
 
 Large bots have to split their connection to Discord into shards. Let the library work that out for you by using `AutoShardedClient` instead of `Client`:
 
-``` python3
+```python
 import rum
 
 intents = rum.Intents.default()

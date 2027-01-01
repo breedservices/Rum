@@ -382,7 +382,7 @@ When a parser error is met the greedy converter stops converting, undoes the int
 
 For example, in the following code:
 
-``` python3
+```python
 @commands.command()
 async def test(ctx, numbers: Greedy[int], reason: str):
     await ctx.send("numbers: {}, reason: {}".format(numbers, reason))

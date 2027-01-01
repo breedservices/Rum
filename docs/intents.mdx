@@ -16,7 +16,7 @@ The intents that are necessary for your bot can only be dictated by yourself. Ea
 
 For example, if you want a bot that functions without spammy events like presences or typing then we could do the following:
 
-``` python3
+```python
 import rum
 intents = rum.Intents.default()
 intents.typing = False
@@ -33,7 +33,7 @@ Note that this doesn't enable `Intents.members` or `Intents.message_content` sin
 
 Another example showing a bot that only deals with messages and guild information:
 
-``` python3
+```python
 import rum
 intents = rum.Intents(messages=True, guilds=True)
 # If you also want reaction events enable the following:
@@ -145,7 +145,7 @@ Due to an `API change` Discord is now forcing developers who want member caching
 
 For example:
 
-``` python3
+```python
 import rum
 intents = rum.Intents.default()
 intents.members = True

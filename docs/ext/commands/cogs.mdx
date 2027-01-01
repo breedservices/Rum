@@ -18,7 +18,7 @@ It should be noted that cogs are typically used alongside with `ext_commands_ext
 
 This example cog defines a `Greetings` category for your commands, with a single `command` named `hello` as well as a listener to listen to an `Event`.
 
-``` python3
+```python
 class Greetings(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -51,7 +51,7 @@ A couple of technical notes to take into consideration:
 
 Once you have defined your cogs, you need to tell the bot to register the cogs to be used. We do this via the `.commands.Bot.add_cog` method.
 
-``` python3
+```python
 bot.add_cog(Greetings(bot))
 ```
 
@@ -59,7 +59,7 @@ This binds the cog to the bot, adding all commands and listeners to the bot auto
 
 Note that we reference the cog by name, which we can override through `ext_commands_cogs_meta_options`. So if we ever want to remove the cog eventually, we would have to do the following.
 
-``` python3
+```python
 bot.remove_cog('Greetings')
 ```
 
@@ -67,7 +67,7 @@ bot.remove_cog('Greetings')
 
 Just as we remove a cog by its name, we can also retrieve it by its name as well. This allows us to use a cog as an inter-command communication protocol to share data. For example:
 
-``` python3
+```python
 class Economy(commands.Cog):
     ...
 
@@ -116,7 +116,7 @@ You can visit the reference to get more detail.
 
 At the heart of a cog resides a metaclass, `.commands.CogMeta`, which can take various options to customise some of the behaviour. To do this, we pass keyword arguments to the class definition line. For example, to change the cog name we can pass the `name` keyword argument as follows:
 
-``` python3
+```python
 class MyCog(commands.Cog, name='My Cog'):
     pass
 ```

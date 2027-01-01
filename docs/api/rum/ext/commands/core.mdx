@@ -538,7 +538,7 @@ This allows you to refer to one before invoke hook for several commands that do 
 
 #### Example
 
-``` python3
+```python
 async def record_usage(ctx):
     print(ctx.author, 'used', ctx.command, 'at', ctx.message.created_at)
 
@@ -627,7 +627,7 @@ If an exception should be thrown in the predicate then it should be a subclass o
 
 A special attribute named `predicate` is bound to the value returned by this decorator to retrieve the predicate passed to the decorator. This allows the following introspection and chaining to be done:
 
-``` python3
+```python
 def owner_or_permissions(**perms):
     original = commands.has_permissions(**perms).predicate
     async def extended_check(ctx):
@@ -646,7 +646,7 @@ def owner_or_permissions(**perms):
 
 Creating a basic check to see if the command invoker is you.
 
-``` python3
+```python
 def check_if_it_is_me(ctx):
     return ctx.message.author.id == 85309593344815104
 
@@ -658,7 +658,7 @@ async def only_for_me(ctx):
 
 Transforming common checks into its own decorator:
 
-``` python3
+```python
 def is_me():
     def predicate(ctx):
         return ctx.message.author.id == 85309593344815104
@@ -694,7 +694,7 @@ If all checks fail then `.CheckAnyFailure` is raised to signal the failure. It i
 
 Creating a basic check to see if it's the bot owner or the server owner:
 
-``` python3
+```python
 def is_guild_owner():
     def predicate(ctx):
         return ctx.guild is not None and ctx.guild.owner_id == ctx.author.id
@@ -860,7 +860,7 @@ An argument list of names or IDs to check that the member has roles wise.
 
 #### Example
 
-``` python3
+```python
 @bot.command()
 @commands.has_any_role('Library Devs', 'Moderators', 492212595072434186)
 async def cool(ctx):
@@ -902,7 +902,7 @@ An argument list of permissions to check for.
 
 #### Example
 
-``` python3
+```python
 @bot.command()
 @commands.has_permissions(manage_messages=True)
 async def test(ctx):

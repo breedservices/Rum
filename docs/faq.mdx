@@ -151,7 +151,7 @@ await channel.send(files=my_files)
 
 If you want to upload something from a URL, you will have to use an HTTP request using [aiohttp](https://docs.aiohttp.org/en/stable/) and then pass an `io.BytesIO` instance to `File` like so:
 
-``` python3
+```python
 import io
 import aiohttp
 

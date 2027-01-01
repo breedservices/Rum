@@ -11,7 +11,7 @@ Commands are defined by attaching it to a regular Python function. The command i
 
 For example, in the given command definition:
 
-``` python3
+```python
 @bot.command()
 async def foo(ctx, arg):
     await ctx.send(arg)
@@ -19,7 +19,7 @@ async def foo(ctx, arg):
 
 With the following prefix (`$`), it would be invoked by the user via:
 
-``` none
+```text
 $foo abc
 ```
 
@@ -51,7 +51,7 @@ Since the `.Bot.command` decorator is shorter and easier to comprehend, it will 
 
 Any parameter that is accepted by the `.Command` constructor can be passed into the decorator. For example, to change the name to something other than the function would be as simple as doing this:
 
-``` python3
+```python
 @bot.command(name='list')
 async def _list(ctx, arg):
     pass
@@ -67,7 +67,7 @@ Certain parameter types do different things in the user side and most forms of p
 
 The most basic form of parameter passing is the positional parameter. This is where we pass a parameter as-is:
 
-``` python3
+```python
 @bot.command()
 async def test(ctx, arg):
     await ctx.send(arg)
@@ -87,7 +87,7 @@ As a note of warning, if you omit the quotes, you will only get the first word:
 
 Since positional arguments are just regular Python arguments, you can have as many as you want:
 
-``` python3
+```python
 @bot.command()
 async def test(ctx, arg1, arg2):
     await ctx.send(f'You passed {arg1} and {arg2}')
@@ -97,7 +97,7 @@ async def test(ctx, arg1, arg2):
 
 Sometimes you want users to pass in an undetermined number of parameters. The library supports this similar to how variable list parameters are done in Python:
 
-``` python3
+```python
 @bot.command()
 async def test(ctx, *args):
     arguments = ', '.join(args)
@@ -124,7 +124,7 @@ Since the `args` variable is a `tuple`, you can do anything you would usually do
 
 When you want to handle parsing of the argument yourself or do not feel like you want to wrap multi-word user input into quotes, you can ask the library to give you the rest as a single argument. We do this by using a **keyword-only argument**, seen below:
 
-``` python3
+```python
 @bot.command()
 async def test(ctx, *, arg):
     await ctx.send(arg)
@@ -174,7 +174,7 @@ At its core, a basic converter is a callable that takes in an argument and turns
 
 For example, if we wanted to add two numbers together, we could request that they are turned into integers for us by specifying the converter:
 
-``` python3
+```python
 @bot.command()
 async def add(ctx, a: int, b: int):
     await ctx.send(a + b)
@@ -184,7 +184,7 @@ We specify converters by using something called a **function annotation**. This 
 
 This works with any callable, such as a function that would convert a string to all upper-case:
 
-``` python3
+```python
 def to_upper(argument):
     return argument.upper()
 
@@ -197,7 +197,7 @@ async def up(ctx, *, content: to_upper):
 
 Unlike the other basic converters, the `bool` converter is treated slightly different. Instead of casting directly to the `bool` type, which would result in any non-empty argument returning `True`, it instead evaluates the argument as `True` or `False` based on its given content:
 
-``` python3
+```python
 if lowered in ('yes', 'y', 'true', 't', '1', 'enable', 'on'):
     return True
 elif lowered in ('no', 'n', 'false', 'f', '0', 'disable', 'off'):
@@ -212,7 +212,7 @@ For this, the library provides the `ext.commands.Converter` interface. This allo
 
 An example converter:
 
-``` python3
+```python
 import random
 
 class Slapper(commands.Converter):
@@ -227,7 +227,7 @@ async def slap(ctx, *, reason: Slapper):
 
 The converter provided can either be constructed or not. Essentially these two are equivalent:
 
-``` python3
+```python
 @bot.command()
 async def slap(ctx, *, reason: Slapper):
     await ctx.send(reason)
@@ -241,7 +241,7 @@ async def slap(ctx, *, reason: Slapper()):
 
 Having the possibility of the converter be constructed allows you to set up some state in the converter's `__init__` for fine tuning the converter. An example of this is actually in the library, `ext.commands.clean_content`.
 
-``` python3
+```python
 @bot.command()
 async def clean(ctx, *, content: commands.clean_content):
     await ctx.send(content)
@@ -261,7 +261,7 @@ If we don't want to inherit from `ext.commands.Converter`, we can still provide 
 
 For example, a common idiom would be to have a class and a converter for that class:
 
-``` python3
+```python
 class JoinDistance:
     def __init__(self, joined, created):
         self.joined = joined
@@ -287,7 +287,7 @@ async def delta(ctx, *, member: JoinDistanceConverter):
 
 This can get tedious, so an inline advanced converter is possible through a `classmethod` inside the type:
 
-``` python3
+```python
 class JoinDistance:
     def __init__(self, joined, created):
         self.joined = joined
@@ -317,7 +317,7 @@ Working with `discord_api_models` is a fairly common thing when defining command
 
 For example, to receive a `Member` you can just pass it as a converter:
 
-``` python3
+```python
 @bot.command()
 async def joined(ctx, *, member: rum.Member):
     await ctx.send(f'{member} joined on {member.joined_at}')
@@ -423,7 +423,7 @@ Under the hood, these are implemented by the `ext_commands_adv_converters` inter
 
 By providing the converter it allows us to use them as building blocks for another converter:
 
-``` python3
+```python
 class MemberRoles(commands.MemberConverter):
     async def convert(self, ctx, argument):
         member = await super().convert(ctx, argument)
@@ -443,7 +443,7 @@ The command extension also has support for certain converters to allow for more 
 
 A `typing.Union` is a special type hint that allows for the command to take in any of the specific types instead of a singular type. For example, given the following:
 
-``` python3
+```python
 import typing
 
 @bot.command()
@@ -461,7 +461,7 @@ A `typing.Optional` is a special type hint that allows for "back-referencing" be
 
 Consider the following example:
 
-``` python3
+```python
 import typing
 
 @bot.command()
@@ -480,7 +480,7 @@ In this example, since the argument could not be converted into an `int`, the de
 
 A `typing.Literal` is a special type hint that requires the passed parameter to be equal to one of the listed values after being converted to the same type. For example, given the following:
 
-``` python3
+```python
 from typing import Literal
 
 @bot.command()
@@ -498,7 +498,7 @@ The `ext.commands.Greedy` converter is a generalisation of the `typing.Optional`
 
 Consider the following example:
 
-``` python3
+```python
 @bot.command()
 async def slap(ctx, members: commands.Greedy[rum.Member], *, reason='no reason'):
     slapped = ", ".join(x.name for x in members)
@@ -519,7 +519,7 @@ The type passed when using this converter depends on the parameter type that it 
 
 When mixed with the `typing.Optional` converter you can provide simple and expressive command invocation syntaxes:
 
-``` python3
+```python
 import typing
 
 @bot.command()
@@ -532,7 +532,7 @@ async def ban(ctx, members: commands.Greedy[rum.Member],
 
 This command can be invoked any of the following ways:
 
-``` none
+```text
 $ban @Member @Member2 spam bot
 $ban @Member @Member2 7 spam bot
 $ban @Member spam
@@ -553,7 +553,7 @@ A `ext.commands.FlagConverter` allows the user to specify user-friendly "flags" 
 
 For example, the following code:
 
-``` python3
+```python
 from rum.ext import commands
 import rum
 
@@ -578,7 +578,7 @@ Internally, the `ext.commands.FlagConverter` class examines the class to find fl
 
 For most use cases, no extra work is required to define flags. However, if customisation is needed to control the flag name or the default value then the `ext.commands.flag` function can come in handy:
 
-``` python3
+```python
 from typing import List
 
 class BanFlags(commands.FlagConverter):
@@ -589,7 +589,7 @@ This tells the parser that the `members` attribute is mapped to a flag named `me
 
 Flags can also be positional. This means that the flag does not require a corresponding value to be passed in by the user. This is useful for flags that are either optional or have a default value. For example, in the following code:
 
-``` python3
+```python
 class BanFlags(commands.FlagConverter):
     members: List[rum.Member] = commands.flag(name='member', positional=True)
     reason: str = commands.flag(default='no reason')
@@ -600,7 +600,7 @@ The `members` flag is marked as positional, meaning that the user can invoke the
 
 In order to customise the flag syntax we also have a few options that can be passed to the class parameter list:
 
-``` python3
+```python
 # --hello world syntax
 class PosixLikeFlags(commands.FlagConverter, delimiter=' ', prefix='--'):
     hello: str
@@ -632,7 +632,7 @@ If a list is given as a flag annotation it tells the parser that the argument ca
 
 For example, augmenting the example above:
 
-``` python3
+```python
 from rum.ext import commands
 from typing import List
 import rum
@@ -660,7 +660,7 @@ This is called by repeatedly specifying the flag:
 
 Since the above syntax can be a bit repetitive when specifying a flag many times, the `tuple` type annotation allows for "greedy-like" semantics using a variadic tuple:
 
-``` python3
+```python
 from rum.ext import commands
 from typing import Tuple
 import rum
@@ -677,7 +677,7 @@ This allows the previous `ban` command to be called like this:
 
 The `tuple` annotation also allows for parsing of pairs. For example, given the following code:
 
-``` python3
+```python
 # point: 10 11 point: 12 13
 class Coordinates(commands.FlagConverter):
     point: Tuple[int, int]
@@ -698,7 +698,7 @@ In order to handle our errors, we must use something called an error handler. Th
 
 Most of the time however, we want to handle an error local to the command itself. Luckily, commands come with local error handlers that allow us to do just that. First we decorate an error handler function with `.Command.error`:
 
-``` python3
+```python
 @bot.command()
 async def info(ctx, *, member: rum.Member):
     """Tells you some info about the member."""
@@ -729,7 +729,7 @@ A check is a basic predicate that can take in a `.Context` as its sole parameter
 
 To register a check for a command, we would have two ways of doing so. The first is using the `ext.commands.check` decorator. For example:
 
-``` python3
+```python
 async def is_owner(ctx):
     return ctx.author.id == 316026178463072268
 
@@ -742,7 +742,7 @@ async def _eval(ctx, *, code):
 
 This would only evaluate the command if the function `is_owner` returns `True`. Sometimes we reuse a check often and want to split it into its own decorator. To do that we can just add another level of depth:
 
-``` python3
+```python
 def is_owner():
     async def predicate(ctx):
         return ctx.author.id == 316026178463072268
@@ -757,7 +757,7 @@ async def _eval(ctx, *, code):
 
 Since an owner check is so common, the library provides it for you (`ext.commands.is_owner`):
 
-``` python3
+```python
 @bot.command(name='eval')
 @commands.is_owner()
 async def _eval(ctx, *, code):
@@ -767,7 +767,7 @@ async def _eval(ctx, *, code):
 
 When multiple checks are specified, **all** of them must be `True`:
 
-``` python3
+```python
 def is_in_guild(guild_id):
     async def predicate(ctx):
         return ctx.guild and ctx.guild.id == guild_id
@@ -785,7 +785,7 @@ If any of those checks fail in the example above, then the command will not be r
 
 When an error happens, the error is propagated to the `error handlers`. If you do not raise a custom `ext.commands.CommandError` derived exception, then it will get wrapped up into a `ext.commands.CheckFailure` exception as so:
 
-``` python3
+```python
 @bot.command()
 @commands.is_owner()
 @is_in_guild(41771983423143937)
@@ -801,7 +801,7 @@ async def secretguilddata_error(ctx, error):
 
 If you want a more robust error system, you can derive from the exception and raise it instead of returning `False`:
 
-``` python3
+```python
 class NoPrivateMessages(commands.CheckFailure):
     pass
 
@@ -834,7 +834,7 @@ Global checks work similarly to regular checks except they are registered with t
 
 For example, to block all DMs we could do the following:
 
-``` python3
+```python
 @bot.check
 async def globally_block_dms(ctx):
     return ctx.guild is not None

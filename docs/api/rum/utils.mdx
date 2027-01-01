@@ -152,7 +152,7 @@ A wrapped callback for the autocomplete.
 
 Basic usage:
 
-``` python3
+```python
 Option(str, "color", autocomplete=basic_autocomplete(("red", "green", "blue")))
 
 # or
@@ -165,7 +165,7 @@ Option(str, "name", autocomplete=basic_autocomplete(autocomplete))
 
 With filter parameter:
 
-``` python3
+```python
 Option(str, "color", autocomplete=basic_autocomplete(("red", "green", "blue"), filter=lambda c, i: str(c.value or "") in i))
 ```
 
@@ -301,7 +301,7 @@ Key to value pairs where the key's contents would be moved to the value, or if t
 
 #### Example
 
-``` python3
+```python
 >>> params = {"param1": 12, "param2": 13}
 >>> filter_params(params, param1="param3", param2=None)
 {'param3': 12}
@@ -452,19 +452,19 @@ If nothing is found that matches the attributes passed, then `None` is returned.
 
 Basic usage:
 
-``` python3
+```python
 member = discord.utils.get(message.guild.members, name='Foo')
 ```
 
 Multiple attribute matching:
 
-``` python3
+```python
 channel = discord.utils.get(guild.voice_channels, name='Foo', bitrate=64000)
 ```
 
 Nested attribute matching:
 
-``` python3
+```python
 channel = discord.utils.get(client.get_all_channels(), guild__name='Cool', name='general')
 ```
 
@@ -764,7 +764,7 @@ Whether to attach the handler to the root logger instead of only to the `rum` lo
 
 #### Examples
 
-``` python3
+```python
 import logging
 
 import rum

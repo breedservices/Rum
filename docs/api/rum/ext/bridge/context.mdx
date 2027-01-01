@@ -24,7 +24,7 @@ The base context class for compatibility commands. This class is an `abstract ba
 
 When this is passed to a command, it will either be passed as `BridgeExtContext`, or `BridgeApplicationContext`. Since they are two separate classes, it's easy to use the `BridgeContext.is_app` attribute. to make different functionality for each context. For example, if you want to respond to a command with the command type that it was invoked with, you can do the following:
 
-``` python3
+```python
 @bot.bridge_command()
 async def example(ctx: BridgeContext):
     if ctx.is_app:

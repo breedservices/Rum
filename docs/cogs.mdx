@@ -16,7 +16,7 @@ The gist:
 
 This example cog defines a `Greetings` category for your commands, with a single slash command named `hello` as well as a listener to listen to an `Event`.
 
-``` python3
+```python
 class Greetings(rum.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -49,7 +49,7 @@ A couple of technical notes to take into consideration:
 
 Once you have defined your cogs, you need to tell the bot to register the cogs to be used. We do this via the `.Bot.add_cog` method.
 
-``` python3
+```python
 bot.add_cog(Greetings(bot))
 ```
 
@@ -59,7 +59,7 @@ This binds the cog to the bot, adding all commands and listeners to the bot auto
 
 Just as we remove a cog by its name, we can also retrieve it by its name as well. This allows us to use a cog as an inter-command communication protocol to share data. For example:
 
-``` python3
+```python
 class Economy(rum.Cog):
     ...
 

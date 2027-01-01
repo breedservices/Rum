@@ -16,7 +16,7 @@ The goal of this rum extension is to abstract all these worries away from you.
 
 A simple background task in a `rum.ext.commands.Cog`:
 
-``` python3
+```python
 from rum.ext import tasks, commands
 
 class MyCog(commands.Cog):
@@ -35,7 +35,7 @@ class MyCog(commands.Cog):
 
 Adding an exception to handle during reconnect:
 
-``` python3
+```python
 import asyncpg
 from rum.ext import tasks, commands
 
@@ -58,7 +58,7 @@ class MyCog(commands.Cog):
 
 Looping a certain amount of times before exiting:
 
-``` python3
+```python
 from rum.ext import tasks
 
 @tasks.loop(seconds=5.0, count=5)
@@ -74,7 +74,7 @@ slow_count.start()
 
 Waiting until the bot is ready before the loop starts:
 
-``` python3
+```python
 from rum.ext import tasks, commands
 
 class MyCog(commands.Cog):
@@ -99,7 +99,7 @@ class MyCog(commands.Cog):
 
 Doing something during cancellation:
 
-``` python3
+```python
 from rum.ext import tasks, commands
 import asyncio
 
