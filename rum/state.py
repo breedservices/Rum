@@ -467,8 +467,10 @@ class ConnectionState:
         self, guild_id: int, nonce: str | None, members: list[Member], complete: bool
     ) -> None:
         removed = []
+        matched = False
         for key, request in self._chunk_requests.items():
             if request.guild_id == guild_id and request.nonce == nonce:
+                matched = True
                 request.add_members(members)
                 if complete:
                     request.done()
@@ -476,6 +478,23 @@ class ConnectionState:
 
         for key in removed:
             del self._chunk_requests[key]
+
+        if not matched:
+            self._cache_orphan_chunk_members(guild_id, members)
+
+    def _cache_orphan_chunk_members(
+        self, guild_id: int, members: list[Member]
+    ) -> None:
+        flags = getattr(self, "member_cache_flags", None)
+        if flags is None or not flags.joined:
+            return
+        guild = self._get_guild(guild_id)
+        if guild is None:
+            return
+        for member in members:
+            existing = guild.get_member(member.id)
+            if existing is None or existing.joined_at is None:
+                guild._add_member(member)
 
     def process_info_requests(
         self, guild_id: int, channel_info: list[ChannelInfo]
