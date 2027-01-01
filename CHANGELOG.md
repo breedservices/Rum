@@ -14,9 +14,14 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Changed
 
-- Added Python 3.15 support, including updated packaging metadata, lockfile wheels, and CI test coverage.
-
 ### Fixed
+
+## [0.5.1] - 2027-01-01
+
+### Added
+
+- Added Python 3.15 support, including updated packaging metadata, lockfile wheels, and CI test coverage.
+- Added optional ETF gateway encoding via `Client(gateway_encoding="etf")`, backed by the native Rust extension, and moved gateway zstd stream decompression to Rust with the existing pure-Python fallback.
 
 ## [0.4.0] - 2026-12-29
 
@@ -157,7 +162,8 @@ These changes are available on the `master` branch, but have not yet been releas
   packaging files (`setup.py`, `MANIFEST.in`, `requirements/*.txt`) replaced by the
   Hatchling configuration.
 
-[unreleased]: https://github.com/breedservices/Rum/compare/v0.4.0...HEAD
+[unreleased]: https://github.com/breedservices/Rum/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/breedservices/Rum/releases/tag/v0.5.1
 [0.4.0]: https://github.com/breedservices/Rum/releases/tag/v0.4.0
 [0.3.0]: https://github.com/breedservices/Rum/releases/tag/v0.3.0
 [0.2.5]: https://github.com/breedservices/Rum/releases/tag/v0.2.5

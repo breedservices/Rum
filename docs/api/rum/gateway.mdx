@@ -5,7 +5,7 @@
 ### `DiscordWebSocket`
 
 ```python
-class DiscordWebSocket(socket: Any, *, loop: asyncio.AbstractEventLoop) -> None
+class DiscordWebSocket(socket: Any, *, loop: asyncio.AbstractEventLoop, encoding: str = 'json') -> None
 ```
 
 Implements a WebSocket for Discord's gateway v6.
@@ -73,13 +73,13 @@ poll_event() -> None
 #### `debug_send()`
 
 ```python
-debug_send(data: str, /) -> None
+debug_send(data: str | bytes, /) -> None
 ```
 
 #### `send()`
 
 ```python
-send(data: str, /) -> None
+send(data: str | bytes, /) -> None
 ```
 
 #### `send_as_json()`

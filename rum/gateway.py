@@ -37,9 +37,11 @@ import time
 import traceback
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, NamedTuple
+from urllib.parse import parse_qsl, parse_qs, urlencode, urlsplit, urlunsplit
 
 from . import utils
 from .activity import BaseActivity
+from .cache import _native as _native_cache
 from .errors import ConnectionClosed, InvalidArgument
 from .types.channel import RequestChannelInfoField
 
@@ -54,6 +56,19 @@ _log = logging.getLogger(__name__)
 _JSON_DECODER = json.JSONDecoder()
 
 
+def _gateway_url_with_params(gateway: str, encoding: str) -> str:
+    from .http import API_VERSION
+
+    parts = urlsplit(gateway)
+    query = dict(parse_qsl(parts.query, keep_blank_values=True))
+    query.setdefault("encoding", encoding)
+    query.setdefault("v", str(API_VERSION))
+    query.setdefault("compress", "zstd-stream")
+    return urlunsplit(
+        (parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment)
+    )
+
+
 class _ZstdStream:
     """Decompresses the zstd stream of the gateway.
 
@@ -62,14 +77,25 @@ class _ZstdStream:
     it, so the decompressor has to keep its state between the messages.
     """
 
-    __slots__ = ("_buffer", "_decompressor")
+    __slots__ = ("_buffer", "_decompressor", "_encoding")
 
-    def __init__(self) -> None:
+    def __init__(self, encoding: str = "json") -> None:
+        if encoding not in ("json", "etf"):
+            raise ValueError("gateway encoding must be 'json' or 'etf'")
+        if encoding == "etf" and (
+            _native_cache is None or not hasattr(_native_cache, "etf_unpack_prefix")
+        ):
+            raise RuntimeError("ETF gateway encoding requires the native extension")
+        self._encoding = encoding
         self._buffer = bytearray()
         self._decompressor = self._new()
 
     @staticmethod
     def _new() -> Any:
+        if _native_cache is not None and hasattr(
+            _native_cache, "ZstdDecompressor"
+        ):
+            return _native_cache.ZstdDecompressor()
         try:
             from compression import zstd
         except ImportError:  # pragma: no cover
@@ -85,9 +111,18 @@ class _ZstdStream:
             self._decompressor = self._new()
             return self._decompressor.decompress(data)
 
-    def message(self, data: bytes) -> str | None:
+    def message(self, data: bytes) -> Any | None:
         """Returns the gateway message of a part of the stream, if it is complete."""
         self._buffer.extend(self.decompress(data))
+        if self._encoding == "etf":
+            if not self._buffer:
+                return None
+            result = _native_cache.etf_unpack_prefix(self._buffer)  # type: ignore[union-attr]
+            if result is None:
+                return None
+            payload, consumed = result
+            del self._buffer[:consumed]
+            return payload
         try:
             text = self._buffer.decode("utf-8")
         except UnicodeDecodeError:
@@ -359,7 +394,17 @@ class DiscordWebSocket:
         socket: Any,
         *,
         loop: asyncio.AbstractEventLoop,
+        encoding: str = "json",
     ) -> None:
+        if encoding not in ("json", "etf"):
+            raise ValueError("gateway encoding must be 'json' or 'etf'")
+        if encoding == "etf" and (
+            _native_cache is None
+            or not hasattr(_native_cache, "etf_pack")
+            or not hasattr(_native_cache, "etf_unpack_prefix")
+        ):
+            raise RuntimeError("ETF gateway encoding requires the native extension")
+        self._encoding: str = encoding
         # Accept a raw websockets connection or an adapter
         if isinstance(socket, _WebSocketAdapter):
             self.socket = socket
@@ -381,7 +426,7 @@ class DiscordWebSocket:
         self.sequence: int | None = None
         self.resume_gateway_url: str | None = None
 
-        self._zstd: _ZstdStream = _ZstdStream()
+        self._zstd: _ZstdStream = _ZstdStream(encoding)
         self._close_code: int | None = None
         self._rate_limiter: GatewayRatelimiter = GatewayRatelimiter()
 
@@ -415,9 +460,21 @@ class DiscordWebSocket:
         resume: bool = False,
     ) -> Self:
         """Creates a main websocket for Discord from a :class:`Client`."""
-        gateway = gateway or await client.http.get_gateway()
+        encoding = getattr(
+            getattr(client, "_connection", None), "gateway_encoding", "json"
+        )
+        if gateway is None:
+            if encoding == "json":
+                gateway = await client.http.get_gateway()
+            else:
+                gateway = await client.http.get_gateway(encoding=encoding)
+        else:
+            query_encoding = parse_qs(urlsplit(gateway).query).get("encoding", [None])[0]
+            if query_encoding in ("json", "etf"):
+                encoding = query_encoding
+        gateway = _gateway_url_with_params(gateway, encoding)
         socket = await client.http.ws_connect(gateway)
-        ws = cls(socket, loop=client.loop)
+        ws = cls(socket, loop=client.loop, encoding=encoding)
 
         # dynamically add attributes needed
         ws.token = client.http.token
@@ -541,10 +598,14 @@ class DiscordWebSocket:
             message = self._zstd.message(bytes(msg))
             if message is None:
                 return
-            msg = message
-
-        self.log_receive(msg)
-        msg = utils._from_json(msg)
+            self.log_receive(message)
+            if self._encoding == "etf":
+                msg = message
+            else:
+                msg = utils._from_json(message)
+        else:
+            self.log_receive(msg)
+            msg = utils._from_json(msg)
 
         _log.debug("For Shard ID %s: WebSocket Event: %s", self.shard_id, msg)
         event = msg.get("t")
@@ -729,18 +790,31 @@ class DiscordWebSocket:
                 ) from e
             raise
 
-    async def debug_send(self, data: str, /) -> None:
+    def _encode_payload(self, data: Any) -> str | bytes:
+        if self._encoding == "etf":
+            if _native_cache is None:
+                raise RuntimeError("ETF gateway encoding requires the native extension")
+            return _native_cache.etf_pack(data)
+        return utils._to_json(data)
+
+    async def debug_send(self, data: str | bytes, /) -> None:
         await self._rate_limiter.block()
         self._dispatch("socket_raw_send", data)
-        await self.socket.send_str(data)
+        if isinstance(data, bytes):
+            await self.socket.send_bytes(data)
+        else:
+            await self.socket.send_str(data)
 
-    async def send(self, data: str, /) -> None:
+    async def send(self, data: str | bytes, /) -> None:
         await self._rate_limiter.block()
-        await self.socket.send_str(data)
+        if isinstance(data, bytes):
+            await self.socket.send_bytes(data)
+        else:
+            await self.socket.send_str(data)
 
     async def send_as_json(self, data: Any) -> None:
         try:
-            await self.send(utils._to_json(data))
+            await self.send(self._encode_payload(data))
         except Exception as exc:
             if not self._can_handle_close():
                 raise ConnectionClosed(self.socket, shard_id=self.shard_id) from exc
@@ -750,7 +824,11 @@ class DiscordWebSocket:
         if self._keep_alive:
             self._keep_alive._last_send = time.perf_counter()
         try:
-            await self.socket.send_str(utils._to_json(data))
+            payload = self._encode_payload(data)
+            if isinstance(payload, bytes):
+                await self.socket.send_bytes(payload)
+            else:
+                await self.socket.send_str(payload)
         except Exception as exc:
             if not self._can_handle_close():
                 raise ConnectionClosed(self.socket, shard_id=self.shard_id) from exc
@@ -782,7 +860,7 @@ class DiscordWebSocket:
             },
         }
 
-        sent = utils._to_json(payload)
+        sent = self._encode_payload(payload)
         _log.debug('Sending "%s" to change status', sent)
         await self.send(sent)
 

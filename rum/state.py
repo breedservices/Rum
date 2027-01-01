@@ -263,6 +263,17 @@ class ConnectionState:
     ) -> None:
         self.loop: asyncio.AbstractEventLoop = loop
         self.http: HTTPClient = http
+        gateway_encoding = options.pop("gateway_encoding", "json")
+        if gateway_encoding not in ("json", "etf"):
+            raise ValueError("gateway_encoding must be 'json' or 'etf'")
+        if gateway_encoding == "etf":
+            from .cache import _native as native
+
+            if native is None or not hasattr(native, "etf_pack"):
+                raise RuntimeError(
+                    "gateway_encoding='etf' requires the native extension"
+                )
+        self.gateway_encoding: str = gateway_encoding
         self.max_messages: int | None = options.get("max_messages", 1000)
         if self.max_messages is not None and self.max_messages <= 0:
             self.max_messages = 1000

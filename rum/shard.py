@@ -474,11 +474,20 @@ class AutoShardedClient(Client):
         ``shard_count`` is passed to the client that endpoint is not called, so
         shards are identified one at a time.
         """
+        encoding = self._connection.gateway_encoding
         if self.shard_count is None:
-            shard_count, gateway, max_concurrency = await self.http.get_bot_gateway()
+            if encoding == "json":
+                shard_count, gateway, max_concurrency = await self.http.get_bot_gateway()
+            else:
+                shard_count, gateway, max_concurrency = (
+                    await self.http.get_bot_gateway(encoding=encoding)
+                )
             self.shard_count = shard_count
         else:
-            gateway = await self.http.get_gateway()
+            if encoding == "json":
+                gateway = await self.http.get_gateway()
+            else:
+                gateway = await self.http.get_gateway(encoding=encoding)
             # Without the bot gateway call the concurrency Discord allows is
             # unknown, so identify one shard at a time.
             max_concurrency = 1

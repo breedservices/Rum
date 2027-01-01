@@ -220,6 +220,11 @@ class Client:
         sync your system clock to Google's NTP server.
 
         .. versionadded:: 1.3
+    gateway_encoding: :class:`str`
+        The gateway payload encoding to use. Either ``"json"`` (default) or
+        ``"etf"``. ETF requires the native extension.
+
+        .. versionadded:: 2.10
     enable_debug_events: :class:`bool`
         Whether to enable events that are useful only for debugging gateway related information.
 
@@ -296,6 +301,7 @@ class Client:
 
         self._enable_debug_events: bool = options.pop("enable_debug_events", False)
         self._connection: ConnectionState = self._get_state(**options)
+        self.gateway_encoding: str = self._connection.gateway_encoding
         self._connection.shard_count = self.shard_count
         self._closed: bool = False
         self._ready: asyncio.Event = asyncio.Event()

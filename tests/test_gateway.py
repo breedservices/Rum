@@ -37,10 +37,14 @@ from wsproto.connection import Connection as WSConnection
 from wsproto.events import Message
 from wsproto.utilities import generate_accept_token
 
-from rum import AutoShardedClient, Intents
+from rum import AutoShardedClient, Client, Intents
+from rum.cache import _native as native
 from rum.gateway import DiscordWebSocket, _WebSocketAdapter, _ZstdStream
 from rum.http import HTTPClient
 from rum.state import ConnectionState
+
+HAS_ETF = native is not None and hasattr(native, "etf_pack")
+requires_etf = pytest.mark.skipif(not HAS_ETF, reason="native ETF support is unavailable")
 
 try:  # Python 3.14 and later
     from compression import zstd
@@ -288,3 +292,157 @@ async def test_from_client_wires_disabled_events(monkeypatch):
 
     ws = await DiscordWebSocket.from_client(client)
     assert ws._disabled_events == frozenset({"TYPING_START"})
+
+
+@requires_etf
+def test_etf_pack_unpack_roundtrip():
+    event = {
+        "op": 0,
+        "t": "MESSAGE_CREATE",
+        "s": 1,
+        "d": {
+            "content": "héllo",
+            "id": "123456789012345678",
+            "flags": 0,
+            "ok": True,
+            "empty": None,
+            "ratio": 1.5,
+            "items": [1, 2, 3],
+            "tags": ["a", "b"],
+            "tuple": (1, "x"),
+            "raw": b"\xff\x00",
+        },
+    }
+    packed = native.etf_pack(event)
+    assert isinstance(packed, bytes)
+    assert packed[0] == 131
+    assert native.etf_unpack(packed) == event
+
+
+@requires_etf
+def test_etf_unpack_prefix_handles_partial_terms():
+    packed = native.etf_pack({"op": 1, "d": 3})
+    assert native.etf_unpack_prefix(packed[:3]) is None
+    payload, consumed = native.etf_unpack_prefix(packed + b"trailing")
+    assert payload == {"op": 1, "d": 3}
+    assert consumed == len(packed)
+
+
+@requires_etf
+def test_etf_unpack_maps_atoms_to_python_values():
+    packed = b"\x83t\x00\x00\x00\x01w\x02okw\x04true"
+    assert native.etf_unpack(packed) == {"ok": True}
+
+
+@requires_etf
+@pytest.mark.asyncio
+async def test_the_gateway_decodes_etf_zstd_messages():
+    gateway = DiscordWebSocket(
+        object(), loop=asyncio.get_running_loop(), encoding="etf"
+    )
+    gateway.shard_id = 0
+    gateway._discord_parsers = {}
+    received = []
+    gateway._dispatch = lambda event, *args: received.append((event, args))
+
+    event = {"op": 0, "t": "RESUMED", "s": 3, "d": {"x": 1}}
+    await gateway.received_message(compress(native.etf_pack(event)))
+
+    assert received == [("socket_event_type", ("RESUMED",))]
+
+
+@requires_etf
+@pytest.mark.asyncio
+async def test_the_gateway_reads_an_etf_message_over_several_messages():
+    stream = _ZstdStream("etf")
+    event = {"op": 0, "t": "RESUMED", "s": 3, "d": {}}
+    compressed = compress(native.etf_pack(event))
+
+    assert stream.message(compressed[:5]) is None
+    assert stream.message(compressed[5:]) == event
+
+
+@requires_etf
+@pytest.mark.asyncio
+async def test_the_gateway_sends_etf_payloads():
+    class FakeSocket:
+        closed = False
+        close_code = None
+
+        def __init__(self):
+            self.sent = []
+
+        async def send(self, data):
+            self.sent.append(data)
+
+    socket = FakeSocket()
+    gateway = DiscordWebSocket(
+        socket, loop=asyncio.get_running_loop(), encoding="etf"
+    )
+    gateway.shard_id = 0
+
+    await gateway.send_as_json({"op": 1, "d": None})
+    await gateway.send_heartbeat({"op": 1, "d": 3})
+
+    assert isinstance(socket.sent[0], bytes)
+    assert native.etf_unpack(socket.sent[0]) == {"op": 1, "d": None}
+    assert native.etf_unpack(socket.sent[1]) == {"op": 1, "d": 3}
+
+
+@requires_etf
+def test_native_zstd_decompressor_handles_a_split_stream():
+    data = b"hello world" * 100
+    compressed = compress(data)
+    decompressor = native.ZstdDecompressor()
+    output = bytearray()
+    for index in range(0, len(compressed), 3):
+        output.extend(decompressor.decompress(compressed[index : index + 3]))
+    assert bytes(output) == data
+
+
+@requires_etf
+def test_client_accepts_etf_gateway_encoding():
+    client = Client(intents=Intents.default(), gateway_encoding="etf")
+    assert client.gateway_encoding == "etf"
+    assert client._connection.gateway_encoding == "etf"
+
+
+@requires_etf
+@pytest.mark.asyncio
+async def test_from_client_uses_etf_gateway_encoding(monkeypatch):
+    state = make_state(gateway_encoding="etf")
+
+    class FakeHTTP:
+        token = "token"
+        encoding = None
+        gateway = None
+
+        async def get_gateway(self, *, encoding="json"):
+            self.encoding = encoding
+            self.gateway = f"wss://example.invalid?encoding={encoding}"
+            return self.gateway
+
+        async def ws_connect(self, gateway):
+            return object()
+
+    http = FakeHTTP()
+    client = SimpleNamespace(
+        http=http,
+        loop=asyncio.get_running_loop(),
+        _connection=state,
+        dispatch=lambda *args: None,
+        _enable_debug_events=False,
+    )
+
+    async def noop(self, *args, **kwargs):
+        return None
+
+    monkeypatch.setattr(DiscordWebSocket, "poll_event", noop)
+    monkeypatch.setattr(DiscordWebSocket, "identify", noop)
+
+    ws = await DiscordWebSocket.from_client(client)
+    assert ws._encoding == "etf"
+    assert http.encoding == "etf"
+    assert ws.gateway.startswith("wss://example.invalid?")
+    assert "encoding=etf" in ws.gateway
+    assert "compress=zstd-stream" in ws.gateway

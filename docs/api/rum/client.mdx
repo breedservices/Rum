@@ -87,6 +87,11 @@ Whether to assume the system clock is unsynced. This applies to the ratelimit ha
 
 *Added in 1.3.*
 
+gateway_encoding: `str`  
+The gateway payload encoding to use. Either `"json"` (default) or `"etf"`. ETF requires the native extension.
+
+*Added in 2.10.*
+
 enable_debug_events: `bool`  
 Whether to enable events that are useful only for debugging gateway related information.
 

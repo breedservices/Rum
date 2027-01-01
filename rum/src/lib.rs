@@ -4,6 +4,7 @@
 //! store the LRU links, TTL stamps and sizes in Rust memory. The audio
 //! helpers cover PCM volume, Ogg parsing, RTP headers, and libopus bindings.
 
+mod etf;
 mod key;
 mod lru;
 mod native_dict;
@@ -15,6 +16,7 @@ mod pcm;
 mod rtp;
 mod trim;
 mod util;
+mod zstd_stream;
 
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
@@ -33,6 +35,10 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<ogg::OggStream>()?;
     m.add_class::<opus::OpusEncoder>()?;
     m.add_class::<opus::OpusDecoder>()?;
+    m.add_class::<zstd_stream::ZstdDecompressor>()?;
+    m.add_function(wrap_pyfunction!(etf::etf_pack, m)?)?;
+    m.add_function(wrap_pyfunction!(etf::etf_unpack, m)?)?;
+    m.add_function(wrap_pyfunction!(etf::etf_unpack_prefix, m)?)?;
     m.add_function(wrap_pyfunction!(pcm::pcm_volume, m)?)?;
     m.add_function(wrap_pyfunction!(trim::trim_fields, m)?)?;
     m.add_function(wrap_pyfunction!(rtp::parse_rtp, m)?)?;
