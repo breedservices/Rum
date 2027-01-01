@@ -53,6 +53,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(markdown::escape_markdown, m)?)?;
     m.add_function(wrap_pyfunction!(types::message::decode_message_json, m)?)?;
     m.add_function(wrap_pyfunction!(types::message::decode_message_etf, m)?)?;
+    m.add_function(wrap_pyfunction!(types::message::etf_unpack_gateway_prefix, m)?)?;
     m.add_function(wrap_pyfunction!(markdown::remove_markdown, m)?)?;
     m.add_function(wrap_pyfunction!(mentions::raw_mentions, m)?)?;
     m.add_function(wrap_pyfunction!(mentions::raw_channel_mentions, m)?)?;

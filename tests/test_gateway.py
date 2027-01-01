@@ -332,6 +332,41 @@ def test_etf_unpack_prefix_handles_partial_terms():
 
 
 @requires_etf
+def test_etf_unpack_gateway_uses_native_message_payload():
+    payload = {
+        "id": "123456789012345678",
+        "channel_id": "223456789012345678",
+        "author": {
+            "id": "323456789012345678",
+            "username": "tester",
+            "discriminator": "0",
+            "avatar": None,
+        },
+        "content": "hello",
+        "timestamp": "2024-01-01T00:00:00+00:00",
+        "edited_timestamp": None,
+        "tts": False,
+        "mention_everyone": False,
+        "mentions": [],
+        "mention_roles": [],
+        "attachments": [],
+        "embeds": [],
+        "pinned": False,
+        "type": 0,
+    }
+    event = {"op": 0, "t": "MESSAGE_CREATE", "s": 1, "d": payload}
+    packed = native.etf_pack(event)
+
+    decoded, consumed = native.etf_unpack_gateway_prefix(packed)
+
+    assert consumed == len(packed)
+    assert decoded["t"] == "MESSAGE_CREATE"
+    assert type(decoded["d"]).__name__ == "NativeMessagePayload"
+    assert decoded["d"]["content"] == "hello"
+    assert decoded["d"].get("flags") is None
+
+
+@requires_etf
 def test_etf_unpack_maps_atoms_to_python_values():
     packed = b"\x83t\x00\x00\x00\x01w\x02okw\x04true"
     assert native.etf_unpack(packed) == {"ok": True}

@@ -1,6 +1,6 @@
 //! Typed native message payload used by the payload representation experiment.
 
-use eetf::Term;
+use eetf::{DecodeError, Term};
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -206,6 +206,21 @@ impl NativeMessagePayload {
         put_opt(py, &mut fields, 34, &payload.reactions)?;
         Ok(Self { fields })
     }
+
+    fn from_term(py: Python<'_>, term: &Term) -> PyResult<Self> {
+        let Term::Map(map) = term else {
+            return Err(PyValueError::new_err("ETF message payload is not a map"));
+        };
+        let mut fields: Vec<Option<Py<PyAny>>> = (0..FIELD_COUNT).map(|_| None).collect();
+        for (key, value) in &map.map {
+            if let Some(key) = term_key(key) {
+                if let Some(index) = field_index(key) {
+                    fields[index] = Some(crate::etf::term_to_py(py, value, 0)?);
+                }
+            }
+        }
+        Ok(Self { fields })
+    }
 }
 
 #[pymethods]
@@ -246,10 +261,10 @@ pub(crate) fn decode_message_json(
     NativeMessagePayload::from_payload(py, payload)
 }
 
-fn term_key(term: &Term) -> Option<String> {
+fn term_key(term: &Term) -> Option<&str> {
     match term {
-        Term::Binary(value) => String::from_utf8(value.bytes.clone()).ok(),
-        Term::Atom(value) => Some(value.name.clone()),
+        Term::Binary(value) => std::str::from_utf8(&value.bytes).ok(),
+        Term::Atom(value) => Some(value.name.as_str()),
         _ => None,
     }
 }
@@ -267,16 +282,57 @@ pub(crate) fn decode_message_etf(
             data.len()
         )));
     }
-    let Term::Map(map) = term else {
-        return Err(PyValueError::new_err("ETF message payload is not a map"));
+    NativeMessagePayload::from_term(py, &term)
+}
+
+#[pyfunction]
+pub(crate) fn etf_unpack_gateway_prefix(
+    py: Python<'_>,
+    data: &Bound<'_, PyAny>,
+) -> PyResult<Option<(Py<PyAny>, usize)>> {
+    let bytes = data.extract::<Vec<u8>>()?;
+    if bytes.is_empty() {
+        return Ok(None);
+    }
+    let (term, consumed) = match crate::etf::decode_term(&bytes) {
+        Ok(result) => result,
+        Err(DecodeError::Io(err)) if err.kind() == std::io::ErrorKind::UnexpectedEof => {
+            return Ok(None)
+        }
+        Err(err) => {
+            return Err(PyValueError::new_err(format!("invalid ETF: {err}")))
+        }
     };
-    let mut fields: Vec<Option<Py<PyAny>>> = (0..FIELD_COUNT).map(|_| None).collect();
-    for (key, value) in &map.map {
-        if let Some(key) = term_key(key) {
-            if let Some(index) = field_index(&key) {
-                fields[index] = Some(crate::etf::term_to_py(py, value, 0)?);
+    if let Term::Map(map) = &term {
+        let mut event = None;
+        let mut data_term = None;
+        for (key, value) in &map.map {
+            match term_key(key) {
+                Some("t") => event = term_key(value),
+                Some("d") => data_term = Some(value),
+                _ => {}
+            }
+        }
+        if event == Some("MESSAGE_CREATE") {
+            if let Some(data_term) = data_term {
+                if let Ok(payload) = NativeMessagePayload::from_term(py, data_term) {
+                    let payload = Py::new(py, payload)?;
+                    let envelope = PyDict::new(py);
+                    for (key, value) in &map.map {
+                        let Some(key_text) = term_key(key) else {
+                            continue;
+                        };
+                        if key_text == "d" {
+                            envelope.set_item(key_text, &payload)?;
+                        } else {
+                            envelope.set_item(key_text, crate::etf::term_to_py(py, value, 0)?)?;
+                        }
+                    }
+                    return Ok(Some((envelope.into_py_any(py)?, consumed)));
+                }
             }
         }
     }
-    Ok(NativeMessagePayload { fields })
+    let value = crate::etf::term_to_py(py, &term, 0)?;
+    Ok(Some((value, consumed)))
 }

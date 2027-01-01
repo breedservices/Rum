@@ -130,7 +130,12 @@ class _ZstdStream:
         if self._encoding == "etf":
             if not self._buffer:
                 return None
-            result = _native_cache.etf_unpack_prefix(self._buffer)  # type: ignore[union-attr]
+            unpack = getattr(
+                _native_cache,
+                "etf_unpack_gateway_prefix",
+                _native_cache.etf_unpack_prefix,
+            )  # type: ignore[union-attr]
+            result = unpack(self._buffer)
             if result is None:
                 return None
             payload, consumed = result
