@@ -1,6 +1,6 @@
 ---
 title: "MCP server"
-description: "Connect AI tools to the rum documentation with the Mintlify MCP server."
+description: "Connect Claude Code, Codex, OpenCode, Cursor, VS Code, Gemini CLI, and other coding agents to the rum documentation."
 ---
 
 The rum documentation is published with Mintlify. Mintlify automatically hosts a
@@ -12,25 +12,82 @@ Mintlify URL, for example `https://<your-site>.mintlify.app/mcp`. It exposes too
 to search the docs and query the docs filesystem, and it indexes every page in the
 navigation.
 
-## Connect an AI tool
-
 Use the contextual menu on any page to copy the MCP server URL, install it in Cursor
-or VS Code, or copy the install command. To configure a client manually:
+or VS Code, or copy the `npx add-mcp` install command.
 
-<CodeGroup>
+## Coding agents
 
-```json Claude Desktop / Cursor
+Replace `https://<your-site>.mintlify.app/mcp` below with your deployed docs URL.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http rum https://<your-site>.mintlify.app/mcp
+```
+
+Add `--scope project` to share the server with everyone using the repository, or
+`--scope user` to enable it in every project.
+
+### Claude Desktop
+
+Open **Settings → Connectors → Add custom connector**, then enter:
+
+- Name: `rum`
+- URL: `https://<your-site>.mintlify.app/mcp`
+
+### Codex CLI
+
+```bash
+codex mcp add rum --url https://<your-site>.mintlify.app/mcp
+```
+
+Or add it to `~/.codex/config.toml` (or `.codex/config.toml` in a trusted project):
+
+```toml
+[mcp_servers.rum]
+url = "https://<your-site>.mintlify.app/mcp"
+```
+
+### OpenCode
+
+```bash
+opencode mcp add rum --url https://<your-site>.mintlify.app/mcp
+```
+
+Or edit `~/.config/opencode/opencode.json` (or `opencode.json` in the project):
+
+```json
 {
-  "mcpServers": {
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
     "rum": {
-      "type": "http",
+      "type": "remote",
       "url": "https://<your-site>.mintlify.app/mcp"
     }
   }
 }
 ```
 
-```json VS Code
+### Cursor
+
+Add to `.cursor/mcp.json` in the project or `~/.cursor/mcp.json` globally:
+
+```json
+{
+  "mcpServers": {
+    "rum": {
+      "url": "https://<your-site>.mintlify.app/mcp"
+    }
+  }
+}
+```
+
+### VS Code / GitHub Copilot
+
+Create `.vscode/mcp.json` in the workspace, or use the `GitHub Copilot: Add MCP
+Server` command:
+
+```json
 {
   "servers": {
     "rum": {
@@ -41,15 +98,202 @@ or VS Code, or copy the install command. To configure a client manually:
 }
 ```
 
-```bash Claude Code
-claude mcp add --transport http rum https://<your-site>.mintlify.app/mcp
+### GitHub Copilot CLI
+
+```bash
+copilot mcp add --transport http rum https://<your-site>.mintlify.app/mcp
 ```
 
-```toml Codex CLI
-[mcp_servers.rum]
-url = "https://<your-site>.mintlify.app/mcp"
+The command writes to `~/.copilot/mcp-config.json`.
+
+### Gemini CLI
+
+Add to `~/.gemini/settings.json` or `.gemini/settings.json`. Gemini CLI uses
+`httpUrl` for Streamable HTTP (plain `url` means SSE):
+
+```json
+{
+  "mcpServers": {
+    "rum": {
+      "httpUrl": "https://<your-site>.mintlify.app/mcp"
+    }
+  }
+}
 ```
 
-</CodeGroup>
+Or run:
+
+```bash
+gemini mcp add --transport http rum https://<your-site>.mintlify.app/mcp
+```
+
+### Qwen Code
+
+Add to `~/.qwen/settings.json` or `.qwen/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "rum": {
+      "httpUrl": "https://<your-site>.mintlify.app/mcp"
+    }
+  }
+}
+```
+
+### Windsurf / Devin Desktop
+
+Add to `~/.codeium/windsurf/mcp_config.json` on older Windsurf builds, or
+`~/.config/devin/mcp_config.json` for Devin Desktop and the Devin CLI:
+
+```json
+{
+  "mcpServers": {
+    "rum": {
+      "url": "https://<your-site>.mintlify.app/mcp",
+      "transport": "http"
+    }
+  }
+}
+```
+
+On Windsurf builds that still use `serverUrl`, replace `url` with `serverUrl`.
+
+### Cline
+
+Open **MCP Servers → Configure → Configure MCP Servers** or edit
+`cline_mcp_settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "rum": {
+      "type": "streamableHttp",
+      "url": "https://<your-site>.mintlify.app/mcp"
+    }
+  }
+}
+```
+
+CLI alternative:
+
+```bash
+cline mcp add rum https://<your-site>.mintlify.app/mcp --transport http
+```
+
+### Roo Code
+
+Add to `.roo/mcp.json` in the project or the global Roo MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "rum": {
+      "type": "streamable-http",
+      "url": "https://<your-site>.mintlify.app/mcp"
+    }
+  }
+}
+```
+
+### Zed
+
+Add to Zed's `settings.json` under `context_servers`:
+
+```json
+{
+  "context_servers": {
+    "rum": {
+      "url": "https://<your-site>.mintlify.app/mcp"
+    }
+  }
+}
+```
+
+### Kiro
+
+Add to `.kiro/settings/mcp.json` in the workspace or the user-level Kiro MCP
+configuration:
+
+```json
+{
+  "mcpServers": {
+    "rum": {
+      "url": "https://<your-site>.mintlify.app/mcp",
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+
+### Warp
+
+Add to `~/.warp/.mcp.json` globally or `.warp/.mcp.json` in the project:
+
+```json
+{
+  "mcpServers": {
+    "rum": {
+      "url": "https://<your-site>.mintlify.app/mcp"
+    }
+  }
+}
+```
+
+### Amp
+
+Add to Amp's `settings.json`:
+
+```json
+{
+  "amp.mcpServers": {
+    "rum": {
+      "url": "https://<your-site>.mintlify.app/mcp"
+    }
+  }
+}
+```
+
+### Continue
+
+Add to `~/.continue/config.yaml`:
+
+```yaml
+mcpServers:
+  - name: rum
+    type: streamable-http
+    url: https://<your-site>.mintlify.app/mcp
+```
+
+### Goose
+
+Run `goose configure`, choose **Add Extension → Remote Extension (Streamable
+HTTP)**, and enter the URL. Or add to `~/.config/goose/config.yaml`:
+
+```yaml
+extensions:
+  rum:
+    enabled: true
+    name: rum
+    type: streamable_http
+    uri: https://<your-site>.mintlify.app/mcp
+```
+
+## Other clients
+
+Any MCP client that supports Streamable HTTP can connect to the same URL. If the
+client uses the common `mcpServers` shape, this is usually enough:
+
+```json
+{
+  "mcpServers": {
+    "rum": {
+      "type": "http",
+      "url": "https://<your-site>.mintlify.app/mcp"
+    }
+  }
+}
+```
 
 For more details, see Mintlify's [docs MCP server documentation](https://www.mintlify.com/docs/ai/model-context-protocol).
