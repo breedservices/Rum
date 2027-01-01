@@ -16,6 +16,17 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Fixed
 
+## [0.5.2] - 2027-01-01
+
+### Added
+
+- Added AVIF support to `Asset` via `with_format`, `replace`, and `with_static_format`, preserving existing query parameters and adding `animated=true` for animated AVIF assets.
+
+### Changed
+
+- Permission overwrites, guild/channel permission resolution, and member guild permissions now use the native Rust extension when available, keeping the pure-Python fallback unchanged.
+- Native zstd stream decompression now creates decoders lazily and writes directly into the output buffer.
+
 ## [0.5.1] - 2027-01-01
 
 ### Added
@@ -162,7 +173,8 @@ These changes are available on the `master` branch, but have not yet been releas
   packaging files (`setup.py`, `MANIFEST.in`, `requirements/*.txt`) replaced by the
   Hatchling configuration.
 
-[unreleased]: https://github.com/breedservices/Rum/compare/v0.5.1...HEAD
+[unreleased]: https://github.com/breedservices/Rum/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/breedservices/Rum/releases/tag/v0.5.2
 [0.5.1]: https://github.com/breedservices/Rum/releases/tag/v0.5.1
 [0.4.0]: https://github.com/breedservices/Rum/releases/tag/v0.4.0
 [0.3.0]: https://github.com/breedservices/Rum/releases/tag/v0.3.0

@@ -38,7 +38,9 @@ from wsproto.events import Message
 from wsproto.utilities import generate_accept_token
 
 from rum import AutoShardedClient, Client, Intents
+from rum.activity import Activity
 from rum.cache import _native as native
+from rum.enums import ActivityType
 from rum.gateway import DiscordWebSocket, _WebSocketAdapter, _ZstdStream
 from rum.http import HTTPClient
 from rum.state import ConnectionState
@@ -387,6 +389,42 @@ async def test_the_gateway_sends_etf_payloads():
     assert isinstance(socket.sent[0], bytes)
     assert native.etf_unpack(socket.sent[0]) == {"op": 1, "d": None}
     assert native.etf_unpack(socket.sent[1]) == {"op": 1, "d": 3}
+
+
+@requires_etf
+@pytest.mark.asyncio
+async def test_the_gateway_sends_etf_presence_payloads():
+    class FakeSocket:
+        closed = False
+        close_code = None
+
+        def __init__(self):
+            self.sent = []
+
+        async def send(self, data):
+            self.sent.append(data)
+
+    socket = FakeSocket()
+    gateway = DiscordWebSocket(
+        socket, loop=asyncio.get_running_loop(), encoding="etf"
+    )
+    gateway.shard_id = 0
+
+    activity = Activity(name="Custom Status", type=ActivityType.custom, state="hello")
+    await gateway.change_presence(activity=activity, status="online")
+
+    assert len(socket.sent) == 1
+    assert isinstance(socket.sent[0], bytes)
+    payload = native.etf_unpack(socket.sent[0])
+    assert payload == {
+        "op": DiscordWebSocket.PRESENCE,
+        "d": {
+            "activities": [activity.to_dict()],
+            "afk": False,
+            "since": 0.0,
+            "status": "online",
+        },
+    }
 
 
 @requires_etf
