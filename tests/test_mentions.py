@@ -74,3 +74,27 @@ def test_setters() -> None:
         "users": [1],
         "replied_user": True,
     }
+
+
+def test_raw_mention_helpers() -> None:
+    text = "<@123> <@!456> <#789> <@&321> <@not-an-id>"
+    assert discord.utils.raw_mentions(text) == [123, 456]
+    assert discord.utils.raw_channel_mentions(text) == [789]
+    assert discord.utils.raw_role_mentions(text) == [321]
+
+    huge = "123456789012345678901234567890"
+    assert discord.utils.raw_mentions(f"<@{huge}>") == [int(huge)]
+
+
+def test_escape_mentions() -> None:
+    text = (
+        "@everyone @here <@123456789012345678> "
+        "@!12345678901234567 @&12345678901234567 "
+        "@12345678901234567890 @1234567890123456"
+    )
+    escaped = discord.utils.escape_mentions(text)
+    assert escaped == (
+        "@\u200beveryone @\u200bhere <@\u200b123456789012345678> "
+        "@\u200b!12345678901234567 @\u200b&12345678901234567 "
+        "@\u200b12345678901234567890 @1234567890123456"
+    )

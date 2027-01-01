@@ -9,6 +9,7 @@ mod key;
 mod lru;
 mod native_dict;
 mod ruled;
+mod mentions;
 mod message_cache;
 mod ogg;
 mod opus;
@@ -46,6 +47,10 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(permissions::resolve_permissions, m)?)?;
     m.add_function(wrap_pyfunction!(permissions::resolve_guild_permissions, m)?)?;
     m.add_function(wrap_pyfunction!(trim::trim_fields, m)?)?;
+    m.add_function(wrap_pyfunction!(mentions::raw_mentions, m)?)?;
+    m.add_function(wrap_pyfunction!(mentions::raw_channel_mentions, m)?)?;
+    m.add_function(wrap_pyfunction!(mentions::raw_role_mentions, m)?)?;
+    m.add_function(wrap_pyfunction!(mentions::escape_mentions, m)?)?;
     m.add_function(wrap_pyfunction!(rtp::parse_rtp, m)?)?;
     m.add_function(wrap_pyfunction!(rtp::parse_rtp_raw, m)?)?;
     m.add_function(wrap_pyfunction!(rtp::adjust_rtpsize, m)?)?;

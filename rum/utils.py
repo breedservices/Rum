@@ -88,6 +88,7 @@ if TYPE_CHECKING:
         VoiceChannel,
     )
 
+from .cache import _native as _native_cache
 from .errors import HTTPException, InvalidArgument, InvalidData
 
 __all__ = (
@@ -1323,6 +1324,8 @@ def escape_mentions(text: str) -> str:
     :class:`str`
         The text with the mentions removed.
     """
+    if _native_cache is not None:
+        return _native_cache.escape_mentions(text)
     return re.sub(r"@(everyone|here|[!&]?[0-9]{17,20})", "@\u200b\\1", text)
 
 
@@ -1341,6 +1344,8 @@ def raw_mentions(text: str) -> list[int]:
     List[:class:`int`]
         A list of user IDs found in the string.
     """
+    if _native_cache is not None:
+        return _native_cache.raw_mentions(text)
     return [int(x) for x in re.findall(r"<@!?([0-9]+)>", text)]
 
 
@@ -1359,6 +1364,8 @@ def raw_channel_mentions(text: str) -> list[int]:
     List[:class:`int`]
         A list of channel IDs found in the string.
     """
+    if _native_cache is not None:
+        return _native_cache.raw_channel_mentions(text)
     return [int(x) for x in re.findall(r"<#([0-9]+)>", text)]
 
 
@@ -1377,6 +1384,8 @@ def raw_role_mentions(text: str) -> list[int]:
     List[:class:`int`]
         A list of role IDs found in the string.
     """
+    if _native_cache is not None:
+        return _native_cache.raw_role_mentions(text)
     return [int(x) for x in re.findall(r"<@&([0-9]+)>", text)]
 
 
