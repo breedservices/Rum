@@ -29,6 +29,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 
+from .cache import _native as _native_cache
 from .flags import BaseFlags, alias_flag_value, fill_with_flags, flag_value
 
 __all__ = (
@@ -691,6 +692,10 @@ class Permissions(BaseFlags):
         return 1 << 52
 
 
+_ALL_PERMISSIONS = Permissions.all().value
+_ALL_CHANNEL_PERMISSIONS = Permissions.all_channel().value
+
+
 PO = TypeVar("PO", bound="PermissionOverwrite")
 
 
@@ -900,3 +905,7 @@ class PermissionOverwrite:
     def __iter__(self) -> Iterator[tuple[str, bool | None]]:
         for key in self.PURE_FLAGS:
             yield key, self._values.get(key)
+
+
+if _native_cache is not None and hasattr(_native_cache, "PermissionOverwrite"):
+    PermissionOverwrite = _native_cache.PermissionOverwrite  # type: ignore[misc,assignment]

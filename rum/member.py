@@ -39,13 +39,14 @@ import rum.abc
 from . import utils
 from .activity import ActivityTypes, create_activity
 from .asset import Asset
+from .cache import _native as _native_cache
 from .collectibles import Collectibles
 from .colour import Colour
 from .enums import DisplayNameEffect, DisplayNameFont, Status, try_enum
 from .errors import InvalidArgument
 from .flags import MemberFlags
 from .object import Object
-from .permissions import Permissions
+from .permissions import _ALL_PERMISSIONS, Permissions
 from .primary_guild import PrimaryGuild
 from .role import RoleColours
 from .types.collectibles import AvatarDecoration
@@ -844,6 +845,22 @@ class Member(rum.abc.Messageable, _UserTag):
         This does take into consideration guild ownership and the
         administrator implication.
         """
+
+        if _native_cache is not None and hasattr(
+            _native_cache, "resolve_guild_permissions"
+        ):
+            guild = self.guild
+            default = guild.default_role
+            return Permissions(
+                _native_cache.resolve_guild_permissions(
+                    guild.owner_id,
+                    self.id,
+                    default._permissions if default else 0,
+                    self._roles,
+                    guild._roles,
+                    _ALL_PERMISSIONS,
+                )
+            )
 
         if self.guild.owner_id == self.id:
             return Permissions.all()

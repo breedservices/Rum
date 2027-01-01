@@ -41,6 +41,7 @@ from typing import (
 )
 
 from . import utils
+from .cache import _native as _native_cache
 from .context_managers import Typing
 from .enums import ChannelType
 from .errors import ClientException, InvalidArgument
@@ -51,7 +52,12 @@ from .iterators import HistoryIterator, MessagePinIterator
 from .mentions import AllowedMentions
 from .object import Object
 from .partial_emoji import PartialEmoji, _EmojiTag
-from .permissions import PermissionOverwrite, Permissions
+from .permissions import (
+    _ALL_CHANNEL_PERMISSIONS,
+    _ALL_PERMISSIONS,
+    PermissionOverwrite,
+    Permissions,
+)
 from .role import Role
 from .scheduled_events import ScheduledEvent
 from .sticker import GuildSticker, StickerItem
@@ -279,31 +285,35 @@ class PrivateChannel(Snowflake, Protocol):
     me: ClientUser
 
 
-class _Overwrites:
-    __slots__ = ("id", "allow", "deny", "type")
+if _native_cache is not None and hasattr(_native_cache, "Overwrite"):
+    _Overwrites = _native_cache.Overwrite  # type: ignore[misc,assignment]
+else:
 
-    ROLE = 0
-    MEMBER = 1
+    class _Overwrites:
+        __slots__ = ("id", "allow", "deny", "type")
 
-    def __init__(self, data: PermissionOverwritePayload):
-        self.id: int = int(data["id"])
-        self.allow: int = int(data.get("allow", 0))
-        self.deny: int = int(data.get("deny", 0))
-        self.type: OverwriteType = data["type"]
+        ROLE = 0
+        MEMBER = 1
 
-    def _asdict(self) -> PermissionOverwritePayload:
-        return {
-            "id": self.id,
-            "allow": str(self.allow),
-            "deny": str(self.deny),
-            "type": self.type,
-        }
+        def __init__(self, data: PermissionOverwritePayload):
+            self.id: int = int(data["id"])
+            self.allow: int = int(data.get("allow", 0))
+            self.deny: int = int(data.get("deny", 0))
+            self.type: OverwriteType = data["type"]
 
-    def is_role(self) -> bool:
-        return self.type == self.ROLE
+        def _asdict(self) -> PermissionOverwritePayload:
+            return {
+                "id": self.id,
+                "allow": str(self.allow),
+                "deny": str(self.deny),
+                "type": self.type,
+            }
 
-    def is_member(self) -> bool:
-        return self.type == self.MEMBER
+        def is_role(self) -> bool:
+            return self.type == self.ROLE
+
+        def is_member(self) -> bool:
+            return self.type == self.MEMBER
 
 
 GCH = TypeVar("GCH", bound="GuildChannel")
@@ -765,6 +775,28 @@ class GuildChannel:
 
         # The operation first takes into consideration the denied
         # and then the allowed.
+
+        if _native_cache is not None and hasattr(
+            _native_cache, "resolve_permissions"
+        ):
+            guild = self.guild
+            is_role = isinstance(obj, Role)
+            default = guild.default_role
+            return Permissions(
+                _native_cache.resolve_permissions(
+                    guild.owner_id,
+                    obj.id,
+                    is_role,
+                    obj._permissions if is_role else 0,
+                    default._permissions if default else 0,
+                    guild.id,
+                    self._overwrites,
+                    _ALL_PERMISSIONS,
+                    _ALL_CHANNEL_PERMISSIONS,
+                    None if is_role else guild._roles,
+                    None if is_role else obj._roles,
+                )
+            )
 
         if self.guild.owner_id == obj.id:
             return Permissions.all()

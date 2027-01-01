@@ -7,30 +7,42 @@ use pyo3::prelude::*;
 use pyo3::types::PyBytes;
 use zstd::stream::raw::{Decoder, InBuffer, Operation, OutBuffer};
 
+const MIN_OUTPUT_CAPACITY: usize = 4096;
+
 #[pyclass(module = "rum._native", name = "ZstdDecompressor", unsendable)]
 pub(crate) struct ZstdDecompressor {
-    decoder: Decoder<'static>,
-    buffer: Vec<u8>,
+    decoder: Option<Decoder<'static>>,
 }
 
 impl ZstdDecompressor {
+    fn decoder(&mut self) -> io::Result<&mut Decoder<'static>> {
+        if self.decoder.is_none() {
+            self.decoder = Some(Decoder::new()?);
+        }
+        Ok(self.decoder.as_mut().expect("decoder was just created"))
+    }
+
     fn decompress_bytes(&mut self, data: &[u8]) -> io::Result<Vec<u8>> {
         let mut output = Vec::new();
         let mut remaining = data;
         loop {
-            let mut input = InBuffer::around(remaining);
-            let mut out = OutBuffer::around(&mut self.buffer);
-            self.decoder.run(&mut input, &mut out)?;
-            let read = input.pos();
-            let written = out.pos();
-            if written > 0 {
-                output.extend_from_slice(&self.buffer[..written]);
+            if output.len() == output.capacity() {
+                let extra = MIN_OUTPUT_CAPACITY.max(output.capacity());
+                output.reserve(extra);
             }
+            let start = output.len();
+            let capacity = output.capacity() - start;
+            let mut input = InBuffer::around(remaining);
+            let mut out = OutBuffer::around_pos(&mut output, start);
+            let decoder = self.decoder()?;
+            decoder.run(&mut input, &mut out)?;
+            let read = input.pos();
+            let written = out.pos() - start;
             remaining = &remaining[read..];
             if read == 0 && written == 0 {
                 break;
             }
-            if remaining.is_empty() && written < self.buffer.len() {
+            if remaining.is_empty() && written < capacity {
                 break;
             }
         }
@@ -42,12 +54,7 @@ impl ZstdDecompressor {
 impl ZstdDecompressor {
     #[new]
     fn new() -> PyResult<Self> {
-        let decoder = Decoder::new()
-            .map_err(|err| PyRuntimeError::new_err(format!("zstd init failed: {err}")))?;
-        Ok(Self {
-            decoder,
-            buffer: vec![0; 64 * 1024],
-        })
+        Ok(Self { decoder: None })
     }
 
     fn decompress<'py>(
@@ -63,9 +70,11 @@ impl ZstdDecompressor {
     }
 
     fn reset(&mut self) -> PyResult<()> {
-        self.decoder
-            .reinit()
-            .map_err(|err| PyRuntimeError::new_err(format!("zstd reset failed: {err}")))?;
+        if let Some(decoder) = &mut self.decoder {
+            decoder
+                .reinit()
+                .map_err(|err| PyRuntimeError::new_err(format!("zstd reset failed: {err}")))?;
+        }
         Ok(())
     }
 }

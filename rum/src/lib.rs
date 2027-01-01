@@ -13,6 +13,7 @@ mod message_cache;
 mod ogg;
 mod opus;
 mod pcm;
+mod permissions;
 mod rtp;
 mod trim;
 mod util;
@@ -31,6 +32,8 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<NativeDict>()?;
     m.add_class::<RuledCache>()?;
     m.add_class::<message_cache::MessageCache>()?;
+    m.add_class::<permissions::PermissionOverwrite>()?;
+    m.add_class::<permissions::Overwrite>()?;
     m.add_class::<ogg::OggPage>()?;
     m.add_class::<ogg::OggStream>()?;
     m.add_class::<opus::OpusEncoder>()?;
@@ -40,6 +43,8 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(etf::etf_unpack, m)?)?;
     m.add_function(wrap_pyfunction!(etf::etf_unpack_prefix, m)?)?;
     m.add_function(wrap_pyfunction!(pcm::pcm_volume, m)?)?;
+    m.add_function(wrap_pyfunction!(permissions::resolve_permissions, m)?)?;
+    m.add_function(wrap_pyfunction!(permissions::resolve_guild_permissions, m)?)?;
     m.add_function(wrap_pyfunction!(trim::trim_fields, m)?)?;
     m.add_function(wrap_pyfunction!(rtp::parse_rtp, m)?)?;
     m.add_function(wrap_pyfunction!(rtp::parse_rtp_raw, m)?)?;
