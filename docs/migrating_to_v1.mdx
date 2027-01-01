@@ -1,4 +1,6 @@
-# Migrating to v1.0
+---
+title: "Migrating to v1.0"
+---
 
 v1.0 is one of the biggest breaking changes in the library due to a complete redesign.
 
@@ -20,7 +22,7 @@ Before v1.0, all snowflakes (the `id` attribute) were strings. This has been cha
 
 Quick example:
 
-```
+```python
 # before
 ch = client.get_channel('84319995256905728')
 if message.author.id == '80528701850124288':
@@ -389,7 +391,7 @@ The only way to access voice attributes is via the `Member.voice` attribute. Not
 
 Quick example:
 
-```
+```python
 # before
 member.deaf
 member.voice.voice_channel
@@ -426,19 +428,19 @@ The types are split into two different `discord_api_abcs`:
 
 So to check if something is a guild channel you would do:
 
-```
+```python
 isinstance(channel, rum.abc.GuildChannel)
 ```
 
 And to check if it's a private channel you would do:
 
-```
+```python
 isinstance(channel, rum.abc.PrivateChannel)
 ```
 
 Of course, if you're looking for only a specific type you can pass that too, e.g.
 
-```
+```python
 isinstance(channel, rum.TextChannel)
 ```
 
@@ -548,7 +550,7 @@ One of the changes that were done was the merger of the previous `Client.send_me
 
 Basically:
 
-```
+```python
 # before
 await client.send_message(channel, 'Hello')
 
@@ -558,14 +560,14 @@ await channel.send('Hello')
 
 This supports everything that the old `send_message` supported such as embeds:
 
-```
+```python
 e = rum.Embed(title='foo')
 await channel.send('Hello', embed=e)
 ```
 
 There is a caveat with sending files however, as this functionality was expanded to support multiple file attachments, you must now use a `File` pseudo-namedtuple to upload a single file.
 
-```
+```python
 # before
 await client.send_file(channel, 'cool.png', filename='testing.png', content='Hello')
 
@@ -575,7 +577,7 @@ await channel.send('Hello', file=rum.File('cool.png', 'testing.png'))
 
 This change was to facilitate multiple file uploads:
 
-```
+```python
 my_files = [
     rum.File('cool.png', 'testing.png'),
     rum.File(some_fp, 'cool_filename.png'),
@@ -592,14 +594,14 @@ In v1.0, this change has been reverted and will now return a singular type meeti
 
 This allows you to iterate over it like normal:
 
-```
+```python
 async for message in channel.history():
     print(message)
 ```
 
 Or turn it into a list:
 
-```
+```python
 messages = await channel.history().flatten()
 for message in messages:
     print(message)
@@ -607,7 +609,7 @@ for message in messages:
 
 A handy aspect of returning `AsyncIterator` is that it allows you to chain functions together such as `AsyncIterator.map` or `AsyncIterator.filter`:
 
-```
+```python
 async for m_id in channel.history().filter(lambda m: m.author == client.user).map(lambda m: m.id):
     print(m_id)
 ```
@@ -616,7 +618,7 @@ The functions passed to `AsyncIterator.map` or `AsyncIterator.filter` can be eit
 
 You can also get single elements a la `rum.utils.find` or `rum.utils.get` via `AsyncIterator.get` or `AsyncIterator.find`:
 
-```
+```python
 my_last_message = await channel.history().get(author=client.user)
 ```
 
@@ -660,13 +662,13 @@ The `on_voice_state_update` event has received an argument change.
 
 Before:
 
-```
+```python
 async def on_voice_state_update(before, after)
 ```
 
 After:
 
-```
+```python
 async def on_voice_state_update(member, before, after)
 ```
 
@@ -676,13 +678,13 @@ The `on_guild_emojis_update` event has received an argument change.
 
 Before:
 
-```
+```python
 async def on_guild_emojis_update(before, after)
 ```
 
 After:
 
-```
+```python
 async def on_guild_emojis_update(guild, before, after)
 ```
 
@@ -692,13 +694,13 @@ The `on_member_ban` event has received an argument change as well:
 
 Before:
 
-```
+```python
 async def on_member_ban(member)
 ```
 
 After:
 
-```
+```python
 async def on_member_ban(guild, user)
 ```
 
@@ -744,7 +746,7 @@ Basically:
 
 Before:
 
-```
+```python
 vc = await client.join_voice_channel(channel)
 player = vc.create_ffmpeg_player('testing.mp3', after=lambda: print('done'))
 player.start()
@@ -758,7 +760,7 @@ player.stop()
 
 After:
 
-```
+```python
 vc = await channel.connect()
 vc.play(rum.FFmpegPCMAudio('testing.mp3'), after=lambda e: print('done', e))
 vc.is_playing()
@@ -772,7 +774,7 @@ With the changed `AudioSource` design, you can now change the source that the `V
 
 For example, you can add a `PCMVolumeTransformer` to allow changing the volume:
 
-```
+```python
 vc.source = rum.PCMVolumeTransformer(vc.source)
 vc.source.volume = 0.6
 ```
@@ -792,7 +794,7 @@ In v1.0 the concept of waiting for another event has been generalised to work wi
 
 For example, to wait for a message:
 
-```
+```python
 # before
 msg = await client.wait_for_message(author=message.author, channel=message.channel)
 
@@ -807,7 +809,7 @@ To facilitate multiple returns, `Client.wait_for` returns either a single argume
 
 For example, to wait for a reaction:
 
-```
+```python
 reaction, user = await client.wait_for('reaction_add', check=lambda r, u: u.id == 176995180300206080)
 
 # use user and reaction
@@ -846,7 +848,7 @@ Of the most significant for common users is the removal of helper functions such
 
 It is recommended that you create a session instead:
 
-```
+```python
 async with aiohttp.ClientSession() as sess:
     async with sess.get('url') as resp:
         # work with resp
@@ -866,7 +868,7 @@ It should be noted that **the sharded client does not support user accounts**. T
 
 Usage is as simple as doing:
 
-```
+```python
 client = rum.AutoShardedClient()
 ```
 
@@ -876,7 +878,7 @@ This will launch as many shards as your bot needs using the `/gateway/bot` endpo
 
 If you want more control over the sharding you can specify `shard_count` and `shard_ids`.
 
-```
+```python
 # launch 10 shards regardless
 client = rum.AutoShardedClient(shard_count=10)
 
@@ -1056,7 +1058,7 @@ All command extension events have changed.
 
 Before:
 
-```
+```python
 on_command(command, ctx)
 on_command_completion(command, ctx)
 on_command_error(error, ctx)
@@ -1064,7 +1066,7 @@ on_command_error(error, ctx)
 
 After:
 
-```
+```python
 on_command(ctx)
 on_command_completion(ctx)
 on_command_error(ctx, error)
@@ -1211,7 +1213,7 @@ They are on a global, per-cog, or per-command basis.
 
 Basically:
 
-```
+```python
 # global hooks:
 
 @bot.before_invoke
@@ -1229,7 +1231,7 @@ The "after" invocation hook is always called, **regardless of an error in the co
 
 The per-command registration is as follows:
 
-```
+```python
 @bot.command()
 async def foo(ctx):
     await ctx.send('foo')
@@ -1282,7 +1284,7 @@ In v1.0 this converter system was revamped to allow instances of `ext.commands.C
 
 Essentially, before:
 
-```
+```python
 class MyConverter(commands.Converter):
     def convert(self):
         return self.ctx.message.server.me
@@ -1290,7 +1292,7 @@ class MyConverter(commands.Converter):
 
 After:
 
-```
+```python
 class MyConverter(commands.Converter):
     async def convert(self, ctx, argument):
         return ctx.me

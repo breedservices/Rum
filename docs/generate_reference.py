@@ -141,7 +141,7 @@ def members(cls: type) -> list[tuple[str, Any]]:
 def module_page(module: Any, paths: dict[str, str]) -> str:
     name = module.__name__
     is_package = hasattr(module, "__path__")
-    lines = [f"# `{name}`", ""]
+    lines = ["---", f'title: "{name}"', "---", ""]
 
     module_doc = docstring(module)
     if module_doc:
@@ -252,7 +252,14 @@ def main() -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(module_page(module, paths), encoding="utf-8")
 
-    index = ["# API Reference", "", "Generated from the docstrings in `rum`.", ""]
+    index = [
+        "---",
+        'title: "API Reference"',
+        "---",
+        "",
+        "Generated from the docstrings in `rum`.",
+        "",
+    ]
     for name in sorted(paths):
         index.append(f"- [`{name}`]({paths[name]}.mdx)")
 

@@ -1,4 +1,6 @@
-# Installing rum
+---
+title: "Installing rum"
+---
 
 This is the documentation for rum, a library for Python to aid in creating applications that utilise the Discord API.
 
@@ -11,7 +13,7 @@ rum works with Python 3.11 or higher. Support for earlier versions of Python is 
 > [!NOTE]
 > rum is not published on PyPI. Install it directly from the repository URL.
 
-```
+```python
 python3 -m pip install -U "git+https://github.com/breedservices/Rum.git"
 
 For Windows users, this command should be used to install the pre-release: ::
@@ -21,13 +23,13 @@ py -3 -m pip install -U "git+https://github.com/breedservices/Rum.git"
 
 You can get the library directly from the repository:
 
-```
+```python
 python3 -m pip install -U "git+https://github.com/breedservices/Rum.git"
 ```
 
 If you are using Windows, then the following should be used instead:
 
-```
+```python
 py -3 -m pip install -U "git+https://github.com/breedservices/Rum.git"
 ```
 
@@ -36,7 +38,7 @@ For optional extras, install `rum[voice]` (voice support) or `rum[music]`.
 
 To get voice support, you should use `rum[voice]` instead of `rum`, e.g.
 
-```
+```python
 python3 -m pip install -U "rum[voice] @ git+https://github.com/breedservices/Rum.git"
 ```
 
@@ -93,7 +95,7 @@ Congratulations. You now have a virtual environment all set up.
 
 To work on rum itself, clone the repository and install it in editable mode
 
-```
+```python
 $ git clone git@github.com:breedservices/Rum.git
 $ cd Rum
 $ pip install -e ".[voice]"
@@ -104,7 +106,7 @@ $ pip install -e ".[voice]"
 
 Alternatively, use [uv](https://docs.astral.sh/uv/) which handles extras without any quoting
 
-```
+```python
 $ uv sync --group dev --group test --extra voice
 ```
 

@@ -1,4 +1,6 @@
-# Cogs
+---
+title: "Cogs"
+---
 
 There comes a point in your bot's development when you want to organize a collection of commands, listeners, and some state into one class. Cogs allow you to do just that.
 
@@ -127,7 +129,7 @@ Since cogs ultimately are classes, we have some tools to help us inspect certain
 
 To get a `list` of commands, we can use `.Cog.get_commands`.
 
-```
+```python
 >>> cog = bot.get_cog('Greetings')
 >>> commands = cog.get_commands()
 >>> print([c.name for c in commands])
@@ -135,13 +137,13 @@ To get a `list` of commands, we can use `.Cog.get_commands`.
 
 If we want to get the subcommands as well, we can use the `.Cog.walk_commands` generator.
 
-```
+```python
 >>> print([c.qualified_name for c in cog.walk_commands()])
 ```
 
 To do the same with listeners, we can query them with `.Cog.get_listeners`. This returns a list of tuples -- the first element being the listener name and the second one being the actual function itself.
 
-```
+```python
 >>> for name, func in cog.get_listeners():
 ...     print(name, '->', func)
 ```
