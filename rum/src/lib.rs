@@ -18,6 +18,7 @@ mod pcm;
 mod permissions;
 mod rtp;
 mod trim;
+mod types;
 mod util;
 mod zstd_stream;
 
@@ -41,6 +42,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<opus::OpusEncoder>()?;
     m.add_class::<opus::OpusDecoder>()?;
     m.add_class::<zstd_stream::ZstdDecompressor>()?;
+    m.add_class::<types::message::NativeMessagePayload>()?;
     m.add_function(wrap_pyfunction!(etf::etf_pack, m)?)?;
     m.add_function(wrap_pyfunction!(etf::etf_unpack, m)?)?;
     m.add_function(wrap_pyfunction!(etf::etf_unpack_prefix, m)?)?;
@@ -49,6 +51,8 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(permissions::resolve_guild_permissions, m)?)?;
     m.add_function(wrap_pyfunction!(trim::trim_fields, m)?)?;
     m.add_function(wrap_pyfunction!(markdown::escape_markdown, m)?)?;
+    m.add_function(wrap_pyfunction!(types::message::decode_message_json, m)?)?;
+    m.add_function(wrap_pyfunction!(types::message::decode_message_etf, m)?)?;
     m.add_function(wrap_pyfunction!(markdown::remove_markdown, m)?)?;
     m.add_function(wrap_pyfunction!(mentions::raw_mentions, m)?)?;
     m.add_function(wrap_pyfunction!(mentions::raw_channel_mentions, m)?)?;

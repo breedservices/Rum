@@ -15,7 +15,7 @@ use pyo3::IntoPyObjectExt;
 
 const MAX_DEPTH: usize = 512;
 
-fn term_to_py<'py>(py: Python<'py>, term: &Term, depth: usize) -> PyResult<Py<PyAny>> {
+pub(crate) fn term_to_py<'py>(py: Python<'py>, term: &Term, depth: usize) -> PyResult<Py<PyAny>> {
     if depth > MAX_DEPTH {
         return Err(PyValueError::new_err("ETF nesting is too deep"));
     }
@@ -157,7 +157,7 @@ fn py_to_term(obj: &Bound<'_, PyAny>, depth: usize) -> PyResult<Term> {
     )))
 }
 
-fn decode_term(data: &[u8]) -> Result<(Term, usize), DecodeError> {
+pub(crate) fn decode_term(data: &[u8]) -> Result<(Term, usize), DecodeError> {
     let mut cursor = Cursor::new(data);
     let term = Term::decode(&mut cursor)?;
     Ok((term, cursor.position() as usize))

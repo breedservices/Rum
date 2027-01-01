@@ -16,6 +16,9 @@ sys.path.insert(0, str(ROOT / 'benchmark'))
 import benchmark as b
 import msgspec
 import rum
+from rum.cache import _native
+
+NATIVE = _native is not None and hasattr(_native, 'decode_message_json')
 
 
 class MessagePayload(msgspec.Struct):
@@ -94,33 +97,58 @@ def main() -> None:
     dmsg = rum.Message(state=state, channel=state.get_channel(int(dict_payload['channel_id'])), data=dict_payload)
     smsg = rum.Message(state=state, channel=state.get_channel(int(struct_payload['channel_id'])), data=struct_payload)
     print('same_message', (dmsg.id, dmsg.content, dmsg.author.id, dmsg.flags) == (smsg.id, smsg.content, smsg.author.id, smsg.flags))
+    if NATIVE:
+        native_payload = _native.decode_message_json(raw)
+        nmsg = rum.Message(state=state, channel=state.get_channel(int(native_payload['channel_id'])), data=native_payload)
+        print('same_native_message', (dmsg.id, dmsg.content, dmsg.author.id, dmsg.flags) == (nmsg.id, nmsg.content, nmsg.author.id, nmsg.flags))
+
+    paths = [('dict', lambda data: msgspec.json.decode(data)), ('struct', lambda data: msgspec.json.decode(data, type=MessagePayload))]
+    if NATIVE:
+        paths.append(('native_rust', _native.decode_message_json))
 
     iterations = 20000
-    for name, typ in [('dict', None), ('struct', MessagePayload)]:
+    for name, decode in paths:
         t0 = time.perf_counter()
-        if typ is None:
-            for _ in range(iterations):
-                state.parse_message_create(msgspec.json.decode(raw))
-        else:
-            for _ in range(iterations):
-                state.parse_message_create(msgspec.json.decode(raw, type=typ))
+        for _ in range(iterations):
+            state.parse_message_create(decode(raw))
         elapsed = time.perf_counter() - t0
         print(f'{name}_us={elapsed / iterations * 1e6:.2f}')
+
+    if NATIVE and hasattr(_native, 'decode_message_etf'):
+        etf_raw = _native.etf_pack(dict_payload)
+        etf_paths = [
+            ('dict_etf', _native.etf_unpack),
+            ('native_rust_etf', _native.decode_message_etf),
+        ]
+        for name, decode in etf_paths:
+            t0 = time.perf_counter()
+            for _ in range(iterations):
+                state.parse_message_create(decode(etf_raw))
+            elapsed = time.perf_counter() - t0
+            print(f'{name}_us={elapsed / iterations * 1e6:.2f}')
 
     raw_payloads = []
     for i in range(5000):
         payload = b.message_payload(i, 1, 25)
         raw_payloads.append(msgspec.json.encode(payload))
-    for name, typ in [('dict', None), ('struct', MessagePayload)]:
+    for name, decode in paths[:-1] if NATIVE else paths:
         gc.collect()
         tracemalloc.start()
-        if typ is None:
+        if name == 'dict':
             kept = [msgspec.json.decode(raw) for raw in raw_payloads]
         else:
-            kept = [msgspec.json.decode(raw, type=typ) for raw in raw_payloads]
+            kept = [msgspec.json.decode(raw, type=MessagePayload) for raw in raw_payloads]
         current, peak = tracemalloc.get_traced_memory()
         tracemalloc.stop()
         print(f'{name}_payload_bytes_per_item={current / len(kept):.1f}')
+        del kept
+    if NATIVE:
+        gc.collect()
+        tracemalloc.start()
+        kept = [_native.decode_message_json(raw) for raw in raw_payloads]
+        current, peak = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        print(f'native_rust_payload_bytes_per_item={current / len(kept):.1f} (python-visible only)')
         del kept
 
 
