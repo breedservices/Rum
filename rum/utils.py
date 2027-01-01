@@ -1244,6 +1244,9 @@ def remove_markdown(text: str, *, ignore_links: bool = True) -> str:
         The text with the markdown special characters removed.
     """
 
+    if _native_cache is not None:
+        return _native_cache.remove_markdown(text, ignore_links)
+
     def replacement(match):
         groupdict = match.groupdict()
         return groupdict.get("url", "")
@@ -1280,6 +1283,9 @@ def escape_markdown(
     :class:`str`
         The text with the markdown special characters escaped with a slash.
     """
+
+    if _native_cache is not None:
+        return _native_cache.escape_markdown(text, as_needed, ignore_links)
 
     if not as_needed:
 

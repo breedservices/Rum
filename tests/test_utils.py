@@ -81,3 +81,31 @@ def test_get_match_at_end():
     result = discord.utils.get(items, name="baz")
     assert result is not None
     assert result.name == "baz"
+
+
+def test_remove_markdown_preserves_links_by_default():
+    text = "**bold** __underline__ [link](url) https://x.y/a_b_c"
+    assert discord.utils.remove_markdown(text) == (
+        "bold underline [link](url) https://x.y/a_b_c"
+    )
+    assert discord.utils.remove_markdown(text, ignore_links=False) == (
+        "bold underline [link](url) https://x.y/abc"
+    )
+
+
+def test_escape_markdown_variants():
+    text = "**bold** [link](url) https://x.y/a_b"
+    assert discord.utils.escape_markdown(text) == (
+        "\\*\\*bold\\*\\* \\[link](url) https://x.y/a_b"
+    )
+    assert discord.utils.escape_markdown(text, as_needed=True) == (
+        "\\*\\*bold** \\[link](url) https://x.y/a_b"
+    )
+
+
+def test_markdown_blockquotes():
+    text = "> quote\n>>> block\n>not quote"
+    assert discord.utils.remove_markdown(text) == "quote\nblock\n>not quote"
+    assert discord.utils.escape_markdown(text) == (
+        "\\> quote\n\\>>> block\n>not quote"
+    )
