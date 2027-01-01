@@ -70,22 +70,27 @@ class Item(Generic[T]):
         self.parent: Item | ItemInterface | None = None
 
     def to_component_dict(self) -> dict[str, Any]:
+        """Returns the component payload dictionary for this item."""
         if not self.underlying:
             raise NotImplementedError
         return self.underlying.to_dict()
 
     def refresh_component(self, component: Component) -> None:
+        """Updates this item to wrap the given component."""
         self.underlying = component
 
     def refresh_state(self, interaction: Interaction) -> None:
+        """Refreshes the item's state from incoming interaction data."""
         return None
 
     @classmethod
     def from_component(cls: type[I], component: Component) -> I:
+        """Creates an item from an existing component."""
         return cls()
 
     @property
     def underlying(self) -> Component:
+        """The underlying component this item wraps."""
         return self._underlying
 
     @underlying.setter
@@ -256,6 +261,7 @@ class ModalItem(Item[M]):
         self.parent: ModalItem | BaseModal | None = self.modal
 
     def refresh_from_modal(self, interaction: Interaction, data: dict) -> None:
+        """Refreshes the item's state from a modal submission."""
         return None
 
     @property
